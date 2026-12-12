@@ -7,6 +7,7 @@
   :root { --bg: #1d1d1b; --fg: #eee; --muted: #aaa; --line: #444; --accent: #66bb6a; --bad: #ef5350; }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* buttons set display, which would override the hidden attribute */
 body { margin: 0; background: var(--bg); color: var(--fg); }
 main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
 h1, h2 { margin: 0 0 .5rem; }
@@ -46,6 +47,7 @@ button:hover, .button:hover { border-color: var(--fg); }
 #status.good { color: var(--accent); }
 #status.bad { color: var(--bad); }
 .hint { color: var(--accent); }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .toggle { display: flex; gap: .5rem; align-items: center; min-height: 44px; margin-bottom: .5rem; }
 
 @media (max-width: 700px) {

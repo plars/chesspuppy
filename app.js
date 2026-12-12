@@ -78,14 +78,17 @@ const cg = Chessground($('board'), {
 let opening, chess, path, missed, hinted, lastMove;
 
 $('hints').checked = localStorage.getItem('hints') === 'on';
+$('hint-btn').hidden = $('hints').checked;
 $('hints').onchange = () => {
   localStorage.setItem('hints', $('hints').checked ? 'on' : 'off');
+  $('hint-btn').hidden = $('hints').checked;
   if (chess && d.sideToMove(path) === side && !missed) showHint();
 };
+$('hint-btn').onclick = () => showHint(true);
 
-/** Hint setting: show the book moves as arrows before the user moves. */
-function showHint() {
-  const on = $('hints').checked && !!d.nodeAt(tree, path).c;
+/** Show the book moves as arrows before the user moves: always with the setting on, once with the button. */
+function showHint(force = false) {
+  const on = (force || $('hints').checked) && !!d.nodeAt(tree, path).c;
   if (on) hinted = true;
   const moves = on ? allowedMoves() : [];
   cg.setAutoShapes(on ? arrowsFor(moves) : []);
@@ -155,11 +158,13 @@ function step() {
   const userTurn = d.sideToMove(path) === side;
   if (!node.c) {
     render(false);
+    $('hint-btn').disabled = true;
     $('moves').textContent = '';
     $('hint-text').textContent = '';
     return setStatus('Line complete: end of book. Press "Next line" for another branch.', 'good');
   }
   render(userTurn);
+  $('hint-btn').disabled = !userTurn;
   if (userTurn) {
     missed = false;
     hinted = false;
