@@ -41,6 +41,10 @@ let progress = JSON.parse(store.get('progress') ?? '{}');
 const save = () => store.set('progress', JSON.stringify(progress));
 const recommended = d.recommendedSides(openings);
 let sidePref = store.get('side') ?? 'auto'; // 'auto' | 'white' | 'black'
+const recFor = (name) => recommended.get(d.familyOf(name));
+const Cap = (c) => (c === 'white' ? 'White' : 'Black');
+/** True when the user drills the other side of an opening, e.g. White against the Dutch Defense. */
+const facing = (name, color) => !!recFor(name) && recFor(name) !== color;
 const sideFor = (o) => (sidePref === 'auto' ? recommended.get(d.familyOf(o.name)) : sidePref);
 let side; // the color being drilled
 
@@ -55,7 +59,11 @@ function openingRow(o, label, meta, cls = '') {
   btn.type = 'button';
   btn.innerHTML = '<span></span><span class="eco"></span>';
   btn.firstChild.textContent = label;
-  const tag = sidePref === 'auto' ? ` · ${color === 'white' ? 'White' : 'Black'}` : '';
+  if (facing(o.name, color)) {
+    btn.firstChild.insertAdjacentHTML('beforeend', ' <span class="pill">you face it</span>');
+    btn.title = `${Cap(recFor(o.name))}'s opening: the app plays it and you learn ${Cap(color)}'s replies.`;
+  }
+  const tag = sidePref === 'auto' ? ` · ${Cap(color)}` : '';
   btn.lastChild.textContent = `${o.eco}${tag}${meta}${total ? ` · ${due}/${total} due` : ''}`;
   btn.onclick = () => startDrill(o, color);
   li.append(btn);
@@ -157,6 +165,11 @@ function renderList() {
     ? `${families} opening families. Search finds variations by name or ECO code, e.g. Najdorf or B90.`
     : families ? `${families} famil${families === 1 ? 'y' : 'ies'}${variations ? `, ${variations} variation${variations === 1 ? '' : 's'}` : ''}`
       : 'No matches.';
+  if (sidePref !== 'auto') {
+    const other = sidePref === 'white' ? 'Black' : 'White';
+    $('hint').textContent += ` Playing ${Cap(sidePref)} in every opening: rows marked "you face it" are ${other}'s`
+      + ` openings, so the app plays them and you learn ${Cap(sidePref)}'s replies.`;
+  }
   $('openings').replaceChildren(...[...sections].map(([letter, rows]) => sectionEl(letter, rows, !!q)));
 }
 
@@ -236,8 +249,14 @@ function startDrill(o, color) {
   side = color;
   show('drill');
   makeBoard();
-  $('subtitle').textContent = `${o.eco} · playing ${side}`;
+  $('subtitle').textContent = subtitleText(o.eco);
   newLine();
+}
+
+function subtitleText(eco) {
+  return facing(root.name, side)
+    ? `${eco} · you play ${Cap(side)} against the ${d.familyOf(root.name)}`
+    : `${eco} · playing ${side}`;
 }
 
 function newLine() {
@@ -338,7 +357,7 @@ function render(userTurn) {
   renderLines();
   const { name, eco } = d.nameAt(tree, path);
   $('title').textContent = name || opening.name;
-  if (eco) $('subtitle').textContent = `${eco} · playing ${side}`;
+  if (eco) $('subtitle').textContent = subtitleText(eco);
   const { total, due } = d.countPositions(d.nodeAt(tree, opening.path), opening.path, side, progress, Date.now());
   $('due').textContent = total ? `${due} of ${total} positions in this line due for review.` : '';
 }

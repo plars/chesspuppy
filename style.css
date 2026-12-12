@@ -13,6 +13,10 @@ main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
 h1, h2 { margin: 0 0 .5rem; }
 h2 { font-size: 1.2rem; }
 .muted { color: var(--muted); }
+.pill {
+  display: inline-block; margin-left: .4rem; padding: 0 .45rem; border: 1px solid currentColor; border-radius: 999px;
+  font-size: .75rem; color: var(--muted); vertical-align: middle; white-space: nowrap;
+}
 .badge { font-size: .9rem; vertical-align: middle; padding: .1rem .5rem; border-radius: 4px; background: var(--bad); color: #fff; }
 
 button, .button {
