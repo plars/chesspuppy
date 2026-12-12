@@ -8,7 +8,10 @@ const openings = d.listOpenings(tree);
 
 let progress = JSON.parse(localStorage.getItem('progress') ?? '{}');
 const save = () => localStorage.setItem('progress', JSON.stringify(progress));
-let side = localStorage.getItem('side') ?? 'white';
+const recommended = d.recommendedSides(openings);
+let sidePref = localStorage.getItem('side') ?? 'auto'; // 'auto' | 'white' | 'black'
+const sideFor = (o) => (sidePref === 'auto' ? recommended.get(d.familyOf(o.name)) : sidePref);
+let side; // the color being drilled
 
 // ---------- Picker ----------
 
@@ -23,22 +26,24 @@ function renderList() {
     : 'Opening families. Search to find variations.';
   const now = Date.now();
   $('openings').replaceChildren(...shown.map((o) => {
-    const { total, due } = d.countPositions(d.nodeAt(tree, o.path), o.path, side, progress, now);
+    const color = sideFor(o);
+    const { total, due } = d.countPositions(d.nodeAt(tree, o.path), o.path, color, progress, now);
     const li = document.createElement('li');
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.innerHTML = '<span></span><span class="eco"></span>';
     btn.firstChild.textContent = o.name;
-    btn.lastChild.textContent = `${o.eco} · ${due}/${total} due`;
-    btn.onclick = () => startDrill(o);
+    const tag = sidePref === 'auto' ? ` · ${color === 'white' ? 'White' : 'Black'}` : '';
+    btn.lastChild.textContent = `${o.eco}${tag} · ${due}/${total} due`;
+    btn.onclick = () => startDrill(o, color);
     li.append(btn);
     return li;
   }));
 }
 
 for (const r of document.querySelectorAll('input[name=side]')) {
-  r.checked = r.value === side;
-  r.onchange = () => { side = r.value; localStorage.setItem('side', side); renderList(); };
+  r.checked = r.value === sidePref;
+  r.onchange = () => { sidePref = r.value; localStorage.setItem('side', sidePref); renderList(); };
 }
 $('search').oninput = renderList;
 
@@ -100,8 +105,9 @@ function show(view) {
   if (view === 'drill') cg.redrawAll(); // board was measured while hidden
 }
 
-function startDrill(o) {
+function startDrill(o, color) {
   opening = o;
+  side = color;
   cg.set({ orientation: side }); // before show() so redrawAll draws coordinates for this side
   show('drill');
   $('subtitle').textContent = `${o.eco} · playing ${side}`;
@@ -256,12 +262,8 @@ function renderProgress() {
     btn.querySelector('.line').textContent = `${d.formatLine(w.path) || 'First move'} · as ${color}`;
     btn.querySelector('.eco').textContent = `missed ${w.misses}× · box ${w.box}`;
     btn.title = 'Practice this position';
-    btn.onclick = () => {
-      side = color; // practicing a position means playing the side to move there
-      localStorage.setItem('side', side);
-      for (const r of document.querySelectorAll('input[name=side]')) r.checked = r.value === side;
-      startDrill({ name: name || 'Starting position', eco, path: w.path });
-    };
+    // practicing a position means playing the side to move there
+    btn.onclick = () => startDrill({ name: name || 'Starting position', eco, path: w.path }, color);
     li.append(btn);
     return li;
   }));

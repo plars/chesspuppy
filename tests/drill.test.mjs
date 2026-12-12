@@ -48,3 +48,15 @@ test('progress summary and weak positions', () => {
   assert.deepEqual(d.weakPositions(progress).map((w) => [w.path, w.misses]), [[['e4'], 2], [['e4', 'e5'], 1]]);
   assert.equal(d.formatLine(['e4', 'e5', 'Nf3']), '1. e4 e5 2. Nf3');
 });
+
+test('recommended sides on the real opening list', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sides = d.recommendedSides(d.listOpenings(JSON.parse(readFileSync('data/tree.json'))));
+  const expect = {
+    'Caro-Kann Defense': 'black', 'Sicilian Defense': 'black', "King's Indian Defense": 'black',
+    "Queen's Gambit Declined": 'black', 'Englund Gambit': 'black', 'Benko Gambit': 'black',
+    'Italian Game': 'white', 'Ruy Lopez': 'white', "King's Gambit": 'white',
+    'London System': 'white', "King's Indian Attack": 'white', 'English Opening': 'white',
+  };
+  for (const [name, side] of Object.entries(expect)) assert.equal(sides.get(name), side, name);
+});

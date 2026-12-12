@@ -21,7 +21,7 @@ button, .button {
 }
 button:hover, .button:hover { border-color: var(--fg); }
 
-.side { border: 0; padding: 0; margin: 0 0 1rem; display: flex; gap: 1rem; align-items: center; }
+.side { border: 0; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: center; }
 .side legend { float: left; margin-right: .5rem; }
 .side label { padding: .4rem 0; }
 .search { display: block; margin-bottom: .5rem; }
