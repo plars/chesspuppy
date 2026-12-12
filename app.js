@@ -5,6 +5,7 @@ import * as d from './lib/drill.js';
 const $ = (id) => document.getElementById(id);
 const tree = await (await fetch('data/tree.json')).json();
 const openings = d.listOpenings(tree);
+const groups = d.groupOpenings(openings);
 
 // Saved settings are prefixed: GitHub Pages project sites share one origin, so bare keys could collide.
 const store = {
@@ -37,29 +38,59 @@ let side; // the color being drilled
 
 // ---------- Picker ----------
 
+function openingRow(o, label, meta, cls = '') {
+  const color = sideFor(o);
+  const { total, due } = d.countPositions(d.nodeAt(tree, o.path), o.path, color, progress, Date.now());
+  const li = document.createElement('li');
+  li.className = cls;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.innerHTML = '<span></span><span class="eco"></span>';
+  btn.firstChild.textContent = label;
+  const tag = sidePref === 'auto' ? ` · ${color === 'white' ? 'White' : 'Black'}` : '';
+  btn.lastChild.textContent = `${o.eco}${tag}${meta}${total ? ` · ${due}/${total} due` : ''}`;
+  btn.onclick = () => startDrill(o, color);
+  li.append(btn);
+  return li;
+}
+
+/** Families in ECO sections; a search shows matching families, or the matching variations under their family. */
 function renderList() {
   const q = $('search').value.trim().toLowerCase();
-  const hits = q
-    ? openings.filter((o) => o.name.toLowerCase().includes(q) || o.eco.toLowerCase().startsWith(q))
-    : openings.filter((o) => !o.name.includes(':')); // families only until the user searches
-  const shown = hits.slice(0, 100);
-  $('hint').textContent = q
-    ? `${hits.length} match${hits.length === 1 ? '' : 'es'}${hits.length > 100 ? ', showing 100' : ''}`
-    : 'Opening families. Search to find variations.';
-  const now = Date.now();
-  $('openings').replaceChildren(...shown.map((o) => {
-    const color = sideFor(o);
-    const { total, due } = d.countPositions(d.nodeAt(tree, o.path), o.path, color, progress, now);
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.innerHTML = '<span></span><span class="eco"></span>';
-    btn.firstChild.textContent = o.name;
-    const tag = sidePref === 'auto' ? ` · ${color === 'white' ? 'White' : 'Black'}` : '';
-    btn.lastChild.textContent = `${o.eco}${tag} · ${due}/${total} due`;
-    btn.onclick = () => startDrill(o, color);
-    li.append(btn);
-    return li;
+  const hit = (o) => o.name.toLowerCase().includes(q) || o.eco.toLowerCase().startsWith(q);
+  const sections = new Map();
+  let families = 0, variations = 0;
+  for (const g of groups) {
+    const familyHit = !q || g.name.toLowerCase().includes(q) || hit(g.root);
+    const vars = familyHit ? [] : g.variations.filter(hit);
+    if (!familyHit && !vars.length) continue;
+    families++;
+    variations += vars.length;
+    const n = g.variations.length;
+    const rows = [openingRow(g.root, g.name, n ? ` · ${n} variation${n === 1 ? '' : 's'}` : '')];
+    for (const v of vars.slice(0, 5)) rows.push(openingRow(v, d.shortName(v.name, g.root.name), '', 'variation'));
+    if (vars.length > 5) {
+      const more = document.createElement('li');
+      more.className = 'variation muted more';
+      more.textContent = `${vars.length - 5} more matching variations. Refine the search or open ${g.name}.`;
+      rows.push(more);
+    }
+    const letter = g.root.eco[0];
+    if (!sections.has(letter)) sections.set(letter, []);
+    sections.get(letter).push(...rows);
+  }
+  $('hint').textContent = !q
+    ? `${families} opening families. Search finds variations by name or ECO code, e.g. Najdorf or B90.`
+    : families ? `${families} famil${families === 1 ? 'y' : 'ies'}${variations ? `, ${variations} variation${variations === 1 ? '' : 's'}` : ''}`
+      : 'No matches.';
+  $('openings').replaceChildren(...[...sections].map(([letter, rows]) => {
+    const sec = document.createElement('section');
+    const h = document.createElement('h3');
+    h.textContent = `${d.ECO_SECTIONS[letter]} (${letter})`;
+    const ul = document.createElement('ul');
+    ul.append(...rows);
+    sec.append(h, ul);
+    return sec;
   }));
 }
 

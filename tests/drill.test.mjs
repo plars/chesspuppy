@@ -52,6 +52,31 @@ C55\tFour Knights Game: Italian Variation\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Nc3
   assert.equal(d.shortName('Italian Game', 'Italian Game'), 'Italian Game');
 });
 
+test('groups openings for the picker', async () => {
+  const list = [
+    { name: 'Polish Opening', eco: 'A00', path: ['b4'] },
+    { name: 'Polish Opening, with d5', eco: 'A00', path: ['b4', 'd5'] },
+    { name: 'Polish Opening: Baltic Defense', eco: 'A00', path: ['b4', 'd5', 'Bb2', 'Bf5'] },
+    { name: 'Caro-Kann Defense', eco: 'B10', path: ['e4', 'c6'] },
+    { name: 'Caro-Kann Defense', eco: 'B12', path: ['e4', 'c6', 'd4'] }, // repeated name deeper
+    { name: 'Caro-Kann Defense: Advance Variation', eco: 'B12', path: ['e4', 'c6', 'd4', 'd5', 'e5'] },
+  ];
+  const g = d.groupOpenings(list);
+  assert.deepEqual(g.map((x) => [x.name, x.root.name, x.variations.map((v) => v.name)]), [
+    ['Polish Opening', 'Polish Opening', ['Polish Opening, with d5', 'Polish Opening: Baltic Defense']],
+    ['Caro-Kann Defense', 'Caro-Kann Defense', ['Caro-Kann Defense: Advance Variation']],
+  ]);
+  // every opening lands in exactly one group, and the real data makes a manageable list
+  const { readFileSync } = await import('node:fs');
+  const all = d.listOpenings(JSON.parse(readFileSync('data/tree.json')));
+  const real = d.groupOpenings(all);
+  assert.ok(real.length < 150, `${real.length} groups`);
+  assert.ok(real.every((x) => d.ECO_SECTIONS[x.root.eco[0]]));
+  const qg = real.find((x) => x.name === "Queen's Gambit");
+  assert.ok(qg.variations.some((v) => v.name.startsWith("Queen's Gambit Declined")));
+  assert.equal(real.find((x) => x.root.eco[0] === 'B').name, 'Sicilian Defense'); // biggest first
+});
+
 test('grade moves boxes', () => {
   const a = d.grade(undefined, true, 0);
   assert.equal(a.box, 1);
