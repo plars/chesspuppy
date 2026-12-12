@@ -1,10 +1,13 @@
-# Publishes the site to GitHub Pages on every push to main.
+# Publishes GitHub Pages on every push to main or test:
+#   main -> https://plars.github.io/chesspuppy/
+#   test -> https://plars.github.io/chesspuppy/test/
+# Pages takes one bundle per site, so each run assembles both from the latest of each branch.
 # The only "build": tag our file URLs with the commit id (?v=dev -> ?v=<sha>) so browsers
 # never combine a freshly fetched file with a stale cached one.
 name: Pages
 on:
   push:
-    branches: [main]
+    branches: [main, test]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +15,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: true # a newer run builds both branches anyway
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -21,17 +24,28 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main, path: site }
+      - uses: actions/checkout@v4
+        with: { ref: test, path: test-src }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test
-      - name: Stamp file URLs with the commit id
+      - name: Test both branches
         run: |
-          sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" index.html app.js
-          ! grep -n '?v=dev' index.html app.js  # fail if any tag was missed
+          (cd site && node --test)
+          (cd test-src && node --test)
+      - name: Stamp file URLs with each branch's commit id, put test under /test/
+        run: |
+          for dir in site test-src; do
+            sha=$(git -C "$dir" rev-parse --short=8 HEAD)
+            sed -i "s/?v=dev/?v=$sha/g" "$dir/index.html" "$dir/app.js"
+            ! grep -n '?v=dev' "$dir/index.html" "$dir/app.js"  # fail if any tag was missed
+          done
+          rm -rf test-src/.git test-src/.github
+          mv test-src site/test
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
       - id: deploy
         uses: actions/deploy-pages@v4

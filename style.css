@@ -13,6 +13,7 @@ main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
 h1, h2 { margin: 0 0 .5rem; }
 h2 { font-size: 1.2rem; }
 .muted { color: var(--muted); }
+.badge { font-size: .9rem; vertical-align: middle; padding: .1rem .5rem; border-radius: 4px; background: var(--bad); color: #fff; }
 
 button, .button {
   font: inherit; padding: .6rem 1rem; min-height: 44px; border: 1px solid var(--line);

@@ -9,10 +9,17 @@ const openings = d.listOpenings(tree);
 const groups = d.groupOpenings(openings);
 
 // Saved settings are prefixed: GitHub Pages project sites share one origin, so bare keys could collide.
+// The test site (/chesspuppy/test/) keeps its own copy so experiments can't touch real progress.
+const isTestSite = /\/test\/$/.test(location.pathname.replace(/index\.html$/, ''));
+const PREFIX = isTestSite ? 'chesspuppy-test:' : 'chesspuppy:';
 const store = {
-  get: (k) => localStorage.getItem(`chesspuppy:${k}`),
-  set: (k, v) => localStorage.setItem(`chesspuppy:${k}`, v),
+  get: (k) => localStorage.getItem(PREFIX + k),
+  set: (k, v) => localStorage.setItem(PREFIX + k, v),
 };
+if (isTestSite) {
+  document.title += ' (test)';
+  document.querySelector('h1').insertAdjacentHTML('beforeend', ' <span class="badge">test</span>');
+}
 // Carry over values saved before the prefix existed. Copy only values shaped like ours and never
 // delete: on a shared origin, a bare key may belong to another app.
 const looksOurs = {
