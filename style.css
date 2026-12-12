@@ -46,9 +46,9 @@ button:hover, .button:hover { border-color: var(--fg); }
 #weak .line { display: block; color: var(--muted); font-size: .9rem; }
 #drill header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 #drill header p { margin: 0; }
-.layout { display: flex; gap: 1.5rem; align-items: flex-start; }
+.layout { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
 .board { width: min(100%, 75vh, 600px); aspect-ratio: 1; flex: none; }
-.panel { flex: 1; min-width: 0; }
+.panel { flex: 1 1 18rem; min-width: 0; } /* wraps under the board when there's no room beside it */
 #status { font-size: 1.15rem; font-weight: 600; margin-top: 0; }
 #status.good { color: var(--accent); }
 #status.bad { color: var(--bad); }

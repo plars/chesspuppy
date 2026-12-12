@@ -74,13 +74,21 @@ $('import').onchange = async (e) => {
 
 // ---------- Drill ----------
 
-const cg = Chessground($('board'), {
-  animation: { duration: 250 },
-  premovable: { enabled: false },
-  movable: { free: false, showDests: true, events: { after: onUserMove } },
-});
-
+// A fresh board per drill, created once the drill page is visible and facing the right side.
+// Rebuilding a live board (redrawAll, or an orientation flip) lets a redraw queued before the
+// rebuild mark the new arrows as drawn, so the first hint never appeared.
+let cg;
+function makeBoard() {
+  cg?.destroy();
+  cg = Chessground($('board'), {
+    orientation: side,
+    animation: { duration: 250 },
+    premovable: { enabled: false },
+    movable: { free: false, showDests: true, events: { after: onUserMove } },
+  });
+}
 let root, opening, chess, path, missed, hinted, lastMove; // root: picked opening; opening: focused variation
+let pendingMove; // timer for the opponent's delayed reply
 
 $('hints').checked = localStorage.getItem('hints') === 'on';
 $('hint-btn').hidden = $('hints').checked;
@@ -102,19 +110,19 @@ function showHint(force = false) {
 
 function show(view) {
   for (const v of ['picker', 'progress', 'drill']) $(v).hidden = view !== v;
-  if (view === 'drill') cg.redrawAll(); // board was measured while hidden
 }
 
 function startDrill(o, color) {
   root = opening = o;
   side = color;
-  cg.set({ orientation: side }); // before show() so redrawAll draws coordinates for this side
   show('drill');
+  makeBoard();
   $('subtitle').textContent = `${o.eco} · playing ${side}`;
   newLine();
 }
 
 function newLine() {
+  clearTimeout(pendingMove); // a reply queued for the previous line must not land on this one
   chess = new Chess();
   path = [];
   lastMove = undefined;
@@ -244,7 +252,7 @@ function step() {
   const san = inTrunk()
     ? opening.path[path.length]
     : d.pickOpponentMove(node, path, side, progress, Date.now());
-  setTimeout(() => play(san), 450);
+  pendingMove = setTimeout(() => play(san), 450);
 }
 
 function play(san) {
