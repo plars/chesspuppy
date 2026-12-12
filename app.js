@@ -6,10 +6,32 @@ const $ = (id) => document.getElementById(id);
 const tree = await (await fetch('data/tree.json')).json();
 const openings = d.listOpenings(tree);
 
-let progress = JSON.parse(localStorage.getItem('progress') ?? '{}');
-const save = () => localStorage.setItem('progress', JSON.stringify(progress));
+// Saved settings are prefixed: GitHub Pages project sites share one origin, so bare keys could collide.
+const store = {
+  get: (k) => localStorage.getItem(`chesspuppy:${k}`),
+  set: (k, v) => localStorage.setItem(`chesspuppy:${k}`, v),
+};
+// Carry over values saved before the prefix existed. Copy only values shaped like ours and never
+// delete: on a shared origin, a bare key may belong to another app.
+const looksOurs = {
+  side: (v) => ['auto', 'white', 'black'].includes(v),
+  hints: (v) => v === 'on' || v === 'off',
+  progress: (v) => {
+    try {
+      const p = JSON.parse(v);
+      return p && typeof p === 'object' && Object.values(p).every((e) => Number.isInteger(e?.box));
+    } catch { return false; }
+  },
+};
+for (const [k, ok] of Object.entries(looksOurs)) {
+  const old = localStorage.getItem(k);
+  if (old !== null && store.get(k) === null && ok(old)) store.set(k, old);
+}
+
+let progress = JSON.parse(store.get('progress') ?? '{}');
+const save = () => store.set('progress', JSON.stringify(progress));
 const recommended = d.recommendedSides(openings);
-let sidePref = localStorage.getItem('side') ?? 'auto'; // 'auto' | 'white' | 'black'
+let sidePref = store.get('side') ?? 'auto'; // 'auto' | 'white' | 'black'
 const sideFor = (o) => (sidePref === 'auto' ? recommended.get(d.familyOf(o.name)) : sidePref);
 let side; // the color being drilled
 
@@ -43,7 +65,7 @@ function renderList() {
 
 for (const r of document.querySelectorAll('input[name=side]')) {
   r.checked = r.value === sidePref;
-  r.onchange = () => { sidePref = r.value; localStorage.setItem('side', sidePref); renderList(); };
+  r.onchange = () => { sidePref = r.value; store.set('side', sidePref); renderList(); };
 }
 $('search').oninput = renderList;
 
@@ -90,10 +112,10 @@ function makeBoard() {
 let root, opening, chess, path, missed, hinted, lastMove; // root: picked opening; opening: focused variation
 let pendingMove; // timer for the opponent's delayed reply
 
-$('hints').checked = localStorage.getItem('hints') === 'on';
+$('hints').checked = store.get('hints') === 'on';
 $('hint-btn').hidden = $('hints').checked;
 $('hints').onchange = () => {
-  localStorage.setItem('hints', $('hints').checked ? 'on' : 'off');
+  store.set('hints', $('hints').checked ? 'on' : 'off');
   $('hint-btn').hidden = $('hints').checked;
   if (chess && d.sideToMove(path) === side && !missed) showHint();
 };

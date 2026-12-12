@@ -1,0 +1,26 @@
+# chesspuppy
+
+A browser-based chess opening trainer. Pick an opening, and chesspuppy plays the other side,
+choosing among the known book variations so you learn what to do when your opponent deviates.
+Misses come back sooner (spaced repetition); progress is stored in your browser.
+
+## Run locally
+
+No build step and no dependencies to install:
+
+```sh
+python3 -m http.server
+# open http://localhost:8000
+```
+
+Tests (Node 18+, built-in runner): `node --test`
+
+Rebuild the opening tree after updating `data/raw/*.tsv`: `node scripts/build-tree.mjs`
+
+## Credits and license
+
+- Opening names and lines: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0)
+- Board: [chessground](https://github.com/lichess-org/chessground) (GPL-3.0-or-later)
+- Move rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause)
+
+chesspuppy is licensed under the GNU GPL v3 or later; see [LICENSE](LICENSE).
