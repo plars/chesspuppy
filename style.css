@@ -33,7 +33,11 @@ button:hover, .button:hover { border-color: var(--fg); }
 
 #openings ul, #weak { list-style: none; padding: 0; margin: 0; }
 #openings h3 { margin: 0; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; margin: 1.25rem 0 .25rem; }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; margin: 1.25rem 0 .25rem; cursor: pointer; list-style: none; }
+.section-head::-webkit-details-marker { display: none; }
+.section-head::before { content: '▾'; width: 1rem; color: var(--muted); }
+details:not([open]) > .section-head::before { content: '▸'; }
+.section-head > .moves { padding-left: 1.5rem; }
 .section-head > .moves { flex-basis: 100%; margin: .1rem 0 0; font-size: .9rem; color: var(--muted); }
 /* #openings prefix: outranks the full-width list-row style of "#openings button" */
 #openings .section-head .info {

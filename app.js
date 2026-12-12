@@ -96,23 +96,36 @@ const SECTION_HELP = {
   },
 };
 
-/** Section heading with its first moves and an ⓘ button that opens the explanation. */
-function sectionHeader(letter) {
+const collapsed = new Set(JSON.parse(store.get('collapsed') ?? '[]')); // section letters the user folded
+
+/**
+ * A collapsible section: heading (with its first moves and an ⓘ button) and its rows.
+ * Open unless the user folded it; always open while searching so no match is hidden.
+ */
+function sectionEl(letter, rows, searching) {
   const help = SECTION_HELP[letter];
   const id = `section-help-${letter}`;
-  const head = document.createElement('div');
-  head.className = 'section-head';
-  head.innerHTML = `<h3></h3><button type="button" class="info" popovertarget="${id}"
-      aria-label="What are ${d.ECO_SECTIONS[letter].toLowerCase()}?">i</button>
-    <p class="moves"></p>
+  const sec = document.createElement('section');
+  // The popover sits outside <summary>: clicks inside it would otherwise fold the section.
+  sec.innerHTML = `<details><summary class="section-head"><h3></h3><button type="button" class="info"
+      popovertarget="${id}" aria-label="What are ${d.ECO_SECTIONS[letter].toLowerCase()}?">i</button>
+      <p class="moves"></p></summary><ul></ul></details>
     <div popover id="${id}" class="help"><h4></h4><p class="moves"></p><p class="text"></p>
       <p class="muted small">Sections follow the ECO codes (A–E) that chess books and databases use.</p>
       <button type="button" popovertarget="${id}" popovertargetaction="hide">Close</button></div>`;
-  head.querySelector('h3').textContent = `${d.ECO_SECTIONS[letter]} (${letter})`;
-  head.querySelector('.help h4').textContent = d.ECO_SECTIONS[letter];
-  for (const el of head.querySelectorAll('.moves')) el.textContent = help.moves;
-  head.querySelector('.help .text').textContent = help.text;
-  return head;
+  sec.querySelector('h3').textContent = `${d.ECO_SECTIONS[letter]} (${letter})`;
+  sec.querySelector('.help h4').textContent = d.ECO_SECTIONS[letter];
+  for (const el of sec.querySelectorAll('.moves')) el.textContent = help.moves;
+  sec.querySelector('.help .text').textContent = help.text;
+  sec.querySelector('ul').append(...rows);
+  const det = sec.querySelector('details');
+  det.open = searching || !collapsed.has(letter);
+  det.ontoggle = () => {
+    if (searching) return; // forced open for search; don't overwrite the saved choice
+    if (det.open) collapsed.delete(letter); else collapsed.add(letter);
+    store.set('collapsed', JSON.stringify([...collapsed]));
+  };
+  return sec;
 }
 
 /** Families in ECO sections; a search shows matching families, or the matching variations under their family. */
@@ -144,13 +157,7 @@ function renderList() {
     ? `${families} opening families. Search finds variations by name or ECO code, e.g. Najdorf or B90.`
     : families ? `${families} famil${families === 1 ? 'y' : 'ies'}${variations ? `, ${variations} variation${variations === 1 ? '' : 's'}` : ''}`
       : 'No matches.';
-  $('openings').replaceChildren(...[...sections].map(([letter, rows]) => {
-    const sec = document.createElement('section');
-    const ul = document.createElement('ul');
-    ul.append(...rows);
-    sec.append(sectionHeader(letter), ul);
-    return sec;
-  }));
+  $('openings').replaceChildren(...[...sections].map(([letter, rows]) => sectionEl(letter, rows, !!q)));
 }
 
 for (const r of document.querySelectorAll('input[name=side]')) {
