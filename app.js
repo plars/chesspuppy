@@ -62,6 +62,59 @@ function openingRow(o, label, meta, cls = '') {
   return li;
 }
 
+/** Plain-language help for each ECO section: which first moves it covers, and what that means. */
+const SECTION_HELP = {
+  A: {
+    moves: '1.c4, 1.Nf3, other first moves, and 1.d4 sidelines',
+    text: 'White opens with something other than 1.e4 or 1.d4 (most often 1.c4, the English, or 1.Nf3), '
+      + 'or plays 1.d4 and Black answers in an unusual way (Dutch, Benoni, Benko). Instead of putting pawns '
+      + 'straight in the center, these openings fight for it from the sides, so games tend to be slower and more strategic.',
+  },
+  B: {
+    moves: '1.e4 answered by anything except 1…e5 or 1…e6',
+    text: 'White plays 1.e4 and Black lets White take the center at first, then counterattacks it: the Sicilian (1…c5), '
+      + 'Caro-Kann (1…c6), Scandinavian (1…d5), Pirc and Modern (1…d6, 1…g6), Alekhine (1…Nf6). '
+      + 'Only one side has a pawn in the center, so positions are often unbalanced and sharp.',
+  },
+  C: {
+    moves: '1.e4 e5, and the French (1.e4 e6)',
+    text: 'Both sides put a pawn in the center with 1.e4 e5. Lines open quickly and the pieces come out fast: '
+      + 'the Italian, Ruy Lopez, Scotch, King\'s Gambit and Petrov are all here. The best place to start if you are new. '
+      + 'The French Defense (1.e4 e6) is filed here by tradition, although it plays more like a closed game.',
+  },
+  D: {
+    moves: '1.d4 d5',
+    text: 'Both sides claim the center with the queen\'s pawn (1.d4 d5). Pawns tend to lock together, so plans build '
+      + 'slowly around controlling key squares: the Queen\'s Gambit (2.c4), Slav, Semi-Slav and Tarrasch. '
+      + 'The Grünfeld (1.d4 Nf6 2.c4 g6 3.Nc3 d5) is here too.',
+  },
+  E: {
+    moves: '1.d4 Nf6 2.c4',
+    text: 'Black answers 1.d4 with 1…Nf6, holds back …d5 and often puts a bishop on the long diagonal (g7 or b7). '
+      + 'Black lets White build a big center and then challenges it: the King\'s Indian, Nimzo-Indian, Queen\'s Indian '
+      + 'and Bogo-Indian, plus White\'s Catalan.',
+  },
+};
+
+/** Section heading with its first moves and an ⓘ button that opens the explanation. */
+function sectionHeader(letter) {
+  const help = SECTION_HELP[letter];
+  const id = `section-help-${letter}`;
+  const head = document.createElement('div');
+  head.className = 'section-head';
+  head.innerHTML = `<h3></h3><button type="button" class="info" popovertarget="${id}"
+      aria-label="What are ${d.ECO_SECTIONS[letter].toLowerCase()}?">i</button>
+    <p class="moves"></p>
+    <div popover id="${id}" class="help"><h4></h4><p class="moves"></p><p class="text"></p>
+      <p class="muted small">Sections follow the ECO codes (A–E) that chess books and databases use.</p>
+      <button type="button" popovertarget="${id}" popovertargetaction="hide">Close</button></div>`;
+  head.querySelector('h3').textContent = `${d.ECO_SECTIONS[letter]} (${letter})`;
+  head.querySelector('.help h4').textContent = d.ECO_SECTIONS[letter];
+  for (const el of head.querySelectorAll('.moves')) el.textContent = help.moves;
+  head.querySelector('.help .text').textContent = help.text;
+  return head;
+}
+
 /** Families in ECO sections; a search shows matching families, or the matching variations under their family. */
 function renderList() {
   const q = $('search').value.trim().toLowerCase();
@@ -93,11 +146,9 @@ function renderList() {
       : 'No matches.';
   $('openings').replaceChildren(...[...sections].map(([letter, rows]) => {
     const sec = document.createElement('section');
-    const h = document.createElement('h3');
-    h.textContent = `${d.ECO_SECTIONS[letter]} (${letter})`;
     const ul = document.createElement('ul');
     ul.append(...rows);
-    sec.append(h, ul);
+    sec.append(sectionHeader(letter), ul);
     return sec;
   }));
 }

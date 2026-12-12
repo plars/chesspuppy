@@ -32,7 +32,27 @@ button:hover, .button:hover { border-color: var(--fg); }
 }
 
 #openings ul, #weak { list-style: none; padding: 0; margin: 0; }
-#openings h3 { margin: 1.25rem 0 .25rem; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+#openings h3 { margin: 0; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; margin: 1.25rem 0 .25rem; }
+.section-head > .moves { flex-basis: 100%; margin: .1rem 0 0; font-size: .9rem; color: var(--muted); }
+/* #openings prefix: outranks the full-width list-row style of "#openings button" */
+#openings .section-head .info {
+  border: 1px solid var(--line);
+  min-height: 0; width: 1.6rem; height: 1.6rem; padding: 0; justify-content: center; border-radius: 50%;
+  font: italic 600 .95rem/1 Georgia, serif; color: var(--muted);
+}
+/* the button stays small but gets a finger-sized hit area */
+#openings .section-head .info { position: relative; }
+.section-head .info::after { content: ''; position: absolute; inset: -.6rem; }
+.help {
+  max-width: min(32rem, calc(100vw - 2rem)); padding: 1rem 1.25rem; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--bg); color: var(--fg); box-shadow: 0 10px 40px rgb(0 0 0 / .35);
+}
+.help::backdrop { background: rgb(0 0 0 / .3); }
+.help h4 { margin: 0 0 .25rem; font-size: 1.1rem; }
+.help .moves { margin: 0 0 .75rem; font-weight: 600; color: var(--accent); }
+.help .text { margin: 0 0 .75rem; }
+#openings .help button { width: auto; border: 1px solid var(--line); border-radius: 6px; }
 #openings .variation button { padding-left: 2rem; font-size: .95rem; }
 #openings .more { padding: .4rem 0 .4rem 2rem; font-size: .9rem; }
 #openings button, #weak button {
