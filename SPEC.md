@@ -27,12 +27,17 @@ the opponent does not always follow the main line, and you must know the book re
 
 ## Features (v1)
 
-1. **Pick**: search/browse openings by name or ECO; choose White or Black.
+1. **Pick**: search/browse openings by name or ECO. Side defaults to **Recommended** (from the
+   opening's name, e.g. "Defense" → Black, "Opening"/"Game"/"Attack"/"System" → White; otherwise
+   whoever plays the line's last move); White or Black overrides it.
 2. **Drill**: the app plays the opponent's moves, choosing a random book branch, so deviations
    come up. On your turn any book move is correct; the app then shows the other book moves.
    A wrong move shows the book moves and you retry. The drill ends when the tree runs out.
    Hints: a "Show hints" setting draws the book moves before you move; with it off, a "Hint"
    button shows them once. Hinted answers don't count toward review, so the position stays due.
+   Book moves are labeled with the variation each leads to, e.g. "Ng5 (Knight Attack)".
+   **Variations panel**: the named lines still reachable from the current position; clicking one
+   drills only that line.
 3. **Spaced repetition**: track per position (Leitner boxes); missed positions come back sooner.
 4. **Progress**: which openings/positions are due or weak.
 

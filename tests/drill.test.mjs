@@ -33,6 +33,25 @@ test('named variation tree', () => {
   assert.equal(d.namedTree(tree, ['e4']).kids[0].name, 'Italian Game'); // unnamed root, named descendants
 });
 
+test('names for upcoming moves', () => {
+  const t = buildTree(parseTsv(`eco\tname\tpgn
+C50\tItalian Game\t1. e4 e5 2. Nf3 Nc6 3. Bc4
+C55\tItalian Game: Two Knights Defense\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6
+C57\tItalian Game: Two Knights Defense, Knight Attack\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5
+C57\tItalian Game: Two Knights Defense, Fritz Variation\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nd4
+C55\tFour Knights Game: Italian Variation\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Nc3`));
+  const tk = [...italian, 'Nf6'];
+  // shallowest name under Ng5 is Knight Attack (ply 9), not the deeper Fritz Variation
+  assert.equal(d.nearestName(d.nodeAt(t, [...tk, 'Ng5'])).name, 'Italian Game: Two Knights Defense, Knight Attack');
+  assert.equal(d.nearestName(d.nodeAt(t, tk)).name, 'Italian Game: Two Knights Defense');
+  assert.equal(d.nearestName({ c: { a: {} } }), null);
+  const ctx = 'Italian Game: Two Knights Defense';
+  assert.equal(d.shortName('Italian Game: Two Knights Defense, Knight Attack', ctx), 'Knight Attack');
+  assert.equal(d.shortName('Italian Game: Giuoco Pianissimo', ctx), 'Giuoco Pianissimo');
+  assert.equal(d.shortName('Four Knights Game: Italian Variation', ctx), 'Four Knights Game: Italian Variation');
+  assert.equal(d.shortName('Italian Game', 'Italian Game'), 'Italian Game');
+});
+
 test('grade moves boxes', () => {
   const a = d.grade(undefined, true, 0);
   assert.equal(a.box, 1);

@@ -127,7 +127,7 @@ function showHint(force = false) {
   if (on) hinted = true;
   const moves = on ? allowedMoves() : [];
   cg.setAutoShapes(on ? arrowsFor(moves) : []);
-  $('hint-text').textContent = on ? `Hint: ${moves.join(' or ')}` : '';
+  $('hint-text').textContent = on ? `Hint: ${labelMoves(moves)}` : '';
 }
 
 function show(view) {
@@ -152,71 +152,72 @@ function newLine() {
   setStatus('');
   $('moves').textContent = '';
   $('hint-text').textContent = '';
-  renderLines();
   step();
 }
 
-/** Variation tree for the picked opening, as nested <details>; rows drill that variation. */
+/** Book moves with where each leads, e.g. "Ng5 (Knight Attack) · d4 (Open Variation)". */
+function labelMoves(sans) {
+  const here = d.nameAt(tree, path).name;
+  return sans.map((san) => {
+    const next = d.nearestName(d.nodeAt(tree, [...path, san]));
+    return next && next.name !== here ? `${san} (${d.shortName(next.name, here)})` : san;
+  }).join(' · ');
+}
+
+/**
+ * Variations panel: the named lines still reachable from the current position (or from the
+ * focused variation while its moves are being played). Rows drill that variation.
+ */
 function renderLines() {
   const now = Date.now();
   const focusKey = d.keyOf(opening.path);
-  const row = (item, from, isRoot) => {
+  const from = path.length >= opening.path.length ? path : opening.path;
+  const context = d.nameAt(tree, from).name;
+  const row = (item, label, movesFrom) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'row';
-    btn.dataset.key = d.keyOf(item.path);
-    btn.classList.toggle('selected', btn.dataset.key === focusKey);
-    const label = isRoot ? `All of ${root.name}` : item.name.split(': ').slice(1).join(': ') || item.name;
+    btn.classList.toggle('selected', d.keyOf(item.path) === focusKey);
     const { total, due } = d.countPositions(d.nodeAt(tree, item.path), item.path, side, progress, now);
     btn.innerHTML = '<span><span class="nm"></span> <span class="mv"></span></span><span class="cnt"></span>';
     btn.querySelector('.nm').textContent = label;
-    btn.querySelector('.mv').textContent = isRoot ? '' : d.formatLine(item.path, from);
+    btn.querySelector('.mv').textContent = movesFrom === null ? '' : d.formatLine(item.path, movesFrom);
     btn.querySelector('.cnt').textContent = total ? `${due}/${total} due` : '';
     btn.onclick = (e) => {
       e.preventDefault(); // don't toggle the surrounding <details>
-      opening = isRoot ? root : { name: item.name, eco: item.eco, path: item.path };
+      opening = item === root ? root : { name: item.name, eco: item.eco, path: item.path };
       newLine();
     };
     return btn;
   };
-  const build = (item, from, isRoot = false) => {
+  const build = (item, movesFrom) => {
+    const label = d.shortName(item.name, context);
     if (!item.kids.length) {
       const div = document.createElement('div');
       div.className = 'leaf';
-      div.append(row(item, from, isRoot));
+      div.append(row(item, label, movesFrom));
       return div;
     }
     const det = document.createElement('details');
-    // open the root and every ancestor of the focused variation
-    det.open = isRoot || focusKey.startsWith(d.keyOf(item.path));
     const sum = document.createElement('summary');
-    sum.append(row(item, from, isRoot));
+    sum.append(row(item, label, movesFrom));
     const kids = document.createElement('div');
     kids.className = 'kids';
     kids.append(...item.kids.map((k) => build(k, item.path.length)));
     det.append(sum, kids);
     return det;
   };
-  $('lines').replaceChildren(build(d.namedTree(tree, root.path), root.path.length, true));
-}
-
-/** Highlight the deepest variation row on the current path. */
-function markCurrent() {
-  const rows = new Map([...$('lines').querySelectorAll('.row')].map((r) => [r.dataset.key, r]));
-  for (const r of rows.values()) r.classList.remove('current');
-  for (let i = path.length; i >= 0; i--) {
-    const r = rows.get(d.keyOf(path.slice(0, i)));
-    if (r) {
-      r.classList.add('current');
-      for (let el = r.closest('details'); el; el = el.parentElement.closest('details')) el.open = true;
-      // scroll only the list; scrollIntoView would also scroll the page on phones
-      const box = $('lines');
-      if (r.offsetTop < box.scrollTop || r.offsetTop + r.offsetHeight > box.scrollTop + box.clientHeight) {
-        box.scrollTop = r.offsetTop - box.clientHeight / 3;
-      }
-      break;
-    }
-  }
+  const ahead = d.namedTree(tree, from).kids;
+  const all = document.createElement('div');
+  all.className = 'leaf';
+  all.append(row(root, `All of ${root.name}`, null));
+  const note = document.createElement('p');
+  note.className = 'muted small';
+  note.textContent = ahead.length
+    ? `${ahead.length} variation${ahead.length === 1 ? '' : 's'} ahead from here:`
+    : 'No named variations ahead from here.';
+  $('lines').replaceChildren(all, note, ...ahead.map((k) => build(k, from.length)));
+  $('lines').scrollTop = 0;
 }
 
 function setStatus(text, cls = '') {
@@ -237,7 +238,7 @@ function render(userTurn) {
     check: chess.inCheck(),
     movable: { color: userTurn ? side : undefined, dests },
   });
-  markCurrent();
+  renderLines();
   const { name, eco } = d.nameAt(tree, path);
   $('title').textContent = name || opening.name;
   if (eco) $('subtitle').textContent = `${eco} · playing ${side}`;
@@ -302,7 +303,7 @@ function onUserMove(orig, dest) {
       save();
     }
     const others = inTrunk() ? [] : allowed.filter((s) => s !== m.san);
-    $('moves').textContent = others.length ? `Also book here: ${others.join(', ')}` : '';
+    $('moves').textContent = others.length ? `Also book here: ${labelMoves(others)}` : '';
     setStatus(missed ? `${m.san} — correct on retry.` : `${m.san} ✓`, 'good');
     cg.setAutoShapes([]);
     $('hint-text').textContent = '';
@@ -321,7 +322,7 @@ function onUserMove(orig, dest) {
   setStatus(offBook
     ? `${m.san} is not book. Try again.`
     : `${m.san} is book, but this drill is the ${opening.name}.`, 'bad');
-  $('moves').textContent = `Book: ${allowed.join(', ')}`;
+  $('moves').textContent = `Book: ${labelMoves(allowed)}`;
   render(true);
   cg.setAutoShapes(arrowsFor(allowed));
 }
