@@ -1,9 +1,10 @@
-import { Chess } from './vendor/chess.js';
-import { Chessground } from './vendor/chessground/chessground.min.js';
-import * as d from './lib/drill.js';
+// ?v=dev on our own files is replaced with the commit id at deploy (.github/workflows/pages.yml) so browsers never mix cached versions.
+import { Chess } from './vendor/chess.js?v=dev';
+import { Chessground } from './vendor/chessground/chessground.min.js?v=dev';
+import * as d from './lib/drill.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
-const tree = await (await fetch('data/tree.json')).json();
+const tree = await (await fetch('data/tree.json?v=dev')).json();
 const openings = d.listOpenings(tree);
 const groups = d.groupOpenings(openings);
 
