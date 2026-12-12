@@ -30,14 +30,20 @@ button:hover, .button:hover { border-color: var(--fg); }
   border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit;
 }
 
-#openings { list-style: none; padding: 0; margin: 0; }
-#openings button {
+#openings, #weak { list-style: none; padding: 0; margin: 0; }
+#openings button, #weak button {
   width: 100%; justify-content: space-between; gap: 1rem; text-align: left;
   border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
 }
 .eco { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .backup { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
 
+.bar { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.bar h2 { margin: 0; }
+.summary { border-collapse: collapse; margin-bottom: .5rem; }
+.summary th, .summary td { padding: .4rem .8rem; text-align: right; border-bottom: 1px solid var(--line); }
+.summary th:first-child, .summary td:first-child { text-align: left; }
+#weak .line { display: block; color: var(--muted); font-size: .9rem; }
 #drill header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 #drill header p { margin: 0; }
 .layout { display: flex; gap: 1.5rem; align-items: flex-start; }

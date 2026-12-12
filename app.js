@@ -96,8 +96,7 @@ function showHint(force = false) {
 }
 
 function show(view) {
-  $('picker').hidden = view !== 'picker';
-  $('drill').hidden = view !== 'drill';
+  for (const v of ['picker', 'progress', 'drill']) $(v).hidden = view !== v;
   if (view === 'drill') cg.redrawAll(); // board was measured while hidden
 }
 
@@ -227,6 +226,46 @@ function onUserMove(orig, dest) {
 }
 
 $('back').onclick = () => { show('picker'); renderList(); };
+$('progress-back').onclick = $('back').onclick;
+$('show-progress').onclick = () => { renderProgress(); show('progress'); };
+
+function renderProgress() {
+  const s = d.summary(progress);
+  $('summary').replaceChildren(...['white', 'black'].map((c) => {
+    const tr = document.createElement('tr');
+    for (const v of [`As ${c}`, s[c].seen, s[c].learned, s[c].missed]) {
+      tr.insertCell().textContent = v;
+    }
+    return tr;
+  }));
+  const weak = d.weakPositions(progress);
+  if (!weak.length) {
+    const li = document.createElement('li');
+    li.className = 'muted';
+    li.textContent = 'No missed positions yet.';
+    return $('weak').replaceChildren(li);
+  }
+  $('weak').replaceChildren(...weak.map((w) => {
+    const { name, eco } = d.nameAt(tree, w.path);
+    const color = d.sideToMove(w.path);
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = '<span><span class="name"></span><span class="line"></span></span><span class="eco"></span>';
+    btn.querySelector('.name').textContent = name || 'Starting position';
+    btn.querySelector('.line').textContent = `${d.formatLine(w.path) || 'First move'} · as ${color}`;
+    btn.querySelector('.eco').textContent = `missed ${w.misses}× · box ${w.box}`;
+    btn.title = 'Practice this position';
+    btn.onclick = () => {
+      side = color; // practicing a position means playing the side to move there
+      localStorage.setItem('side', side);
+      for (const r of document.querySelectorAll('input[name=side]')) r.checked = r.value === side;
+      startDrill({ name: name || 'Starting position', eco, path: w.path });
+    };
+    li.append(btn);
+    return li;
+  }));
+}
 $('next').onclick = newLine;
 
 renderList();

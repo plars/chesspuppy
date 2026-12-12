@@ -24,9 +24,24 @@
     <p id="hint" class="muted"></p>
     <ul id="openings"></ul>
     <footer class="backup">
+      <button id="show-progress" type="button">Progress</button>
       <button id="export" type="button">Export progress</button>
       <label class="button">Import progress <input id="import" type="file" accept="application/json" hidden></label>
     </footer>
+  </main>
+
+  <main id="progress" hidden>
+    <header class="bar">
+      <button id="progress-back" type="button">← Openings</button>
+      <h2>Progress</h2>
+    </header>
+    <table class="summary">
+      <thead><tr><th></th><th>Seen</th><th>Learned</th><th>Missed</th></tr></thead>
+      <tbody id="summary"></tbody>
+    </table>
+    <p class="muted">Learned: answered right at least twice in a row. Missed: wrong at least once.</p>
+    <h3>Weakest positions</h3>
+    <ul id="weak"></ul>
   </main>
 
   <main id="drill" hidden>
