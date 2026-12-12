@@ -19,10 +19,20 @@ Tests (Node 18+, built-in runner): `node --test`
 
 Rebuild the opening tree after updating `data/raw/*.tsv`: `node scripts/build-tree.mjs`
 
+## Accounts (optional)
+
+Everything works without an account; progress is kept in the browser. Signing in with GitHub
+syncs progress across devices through [Supabase](https://supabase.com). Guests never load the
+Supabase library.
+
+- Database setup: run `supabase/schema.sql` once in the Supabase SQL editor.
+- `.github/workflows/keepalive.yml` pings the database every 3 days so the free project isn't paused.
+
 ## Credits and license
 
 - Opening names and lines: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0)
 - Board: [chessground](https://github.com/lichess-org/chessground) (GPL-3.0-or-later)
 - Move rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause)
+- Accounts: [supabase-js](https://github.com/supabase/supabase-js) (MIT)
 
 chesspuppy is licensed under the GNU GPL v3 or later; see [LICENSE](LICENSE).

@@ -81,7 +81,7 @@ test('grade moves boxes', () => {
   const a = d.grade(undefined, true, 0);
   assert.equal(a.box, 1);
   assert.equal(a.due, d.INTERVALS[1]);
-  assert.deepEqual(d.grade({ box: 4, due: 0 }, false, 5), { box: 0, due: 5, misses: 1 });
+  assert.deepEqual(d.grade({ box: 4, due: 0 }, false, 5), { box: 0, due: 5, misses: 1, t: 5 });
   assert.equal(d.grade({ box: 5 }, true, 0).box, 5);
 });
 

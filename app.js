@@ -2,6 +2,7 @@
 import { Chess } from './vendor/chess.js?v=dev';
 import { Chessground } from './vendor/chessground/chessground.min.js?v=dev';
 import * as d from './lib/drill.js?v=dev';
+import { mergeProgress, mergeSettings, countChanged } from './lib/sync.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
 const tree = await (await fetch('data/tree.json?v=dev')).json();
@@ -38,7 +39,7 @@ for (const [k, ok] of Object.entries(looksOurs)) {
 }
 
 let progress = JSON.parse(store.get('progress') ?? '{}');
-const save = () => store.set('progress', JSON.stringify(progress));
+const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSync(); };
 const recommended = d.recommendedSides(openings);
 let sidePref = store.get('side') ?? 'auto'; // 'auto' | 'white' | 'black'
 const recFor = (name) => recommended.get(d.familyOf(name));
@@ -132,6 +133,7 @@ function sectionEl(letter, rows, searching) {
     if (searching) return; // forced open for search; don't overwrite the saved choice
     if (det.open) collapsed.delete(letter); else collapsed.add(letter);
     store.set('collapsed', JSON.stringify([...collapsed]));
+    touchSettings();
   };
   return sec;
 }
@@ -175,7 +177,7 @@ function renderList() {
 
 for (const r of document.querySelectorAll('input[name=side]')) {
   r.checked = r.value === sidePref;
-  r.onchange = () => { sidePref = r.value; store.set('side', sidePref); renderList(); };
+  r.onchange = () => { sidePref = r.value; store.set('side', sidePref); touchSettings(); renderList(); };
 }
 $('search').oninput = renderList;
 
@@ -226,6 +228,7 @@ $('hints').checked = store.get('hints') === 'on';
 $('hint-btn').hidden = $('hints').checked;
 $('hints').onchange = () => {
   store.set('hints', $('hints').checked ? 'on' : 'off');
+  touchSettings();
   $('hint-btn').hidden = $('hints').checked;
   if (chess && d.sideToMove(path) === side && !missed) showHint();
 };
@@ -481,5 +484,155 @@ function renderProgress() {
   }));
 }
 $('next').onclick = newLine;
+
+
+// ---------- Account and sync (optional) ----------
+// Guests never load Supabase: the library is fetched only when someone signs in or has signed in before.
+const SB_URL = 'https://auxafwswxcwznzstrdgf.supabase.co';
+const SB_KEY = 'sb_publishable_izy_yJ9-VTpFVZ668DLOvQ_wsaZ_Nhm'; // publishable key: public by design; row-level security limits access
+const SITE = isTestSite ? 'test' : 'main';
+let sb, session, syncTimer, syncing = false, syncAgain = false;
+
+function touchSettings() {
+  store.set('settingsT', String(Date.now()));
+  scheduleSync();
+}
+const localSettings = () => ({
+  side: sidePref, hints: $('hints').checked ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
+});
+function applySettings(s) {
+  if (['auto', 'white', 'black'].includes(s.side)) sidePref = s.side;
+  if (s.hints === 'on' || s.hints === 'off') $('hints').checked = s.hints === 'on';
+  if (Array.isArray(s.collapsed)) { collapsed.clear(); for (const l of s.collapsed) collapsed.add(l); }
+  store.set('side', sidePref);
+  store.set('hints', $('hints').checked ? 'on' : 'off');
+  store.set('collapsed', JSON.stringify([...collapsed]));
+  store.set('settingsT', String(s.t));
+  for (const r of document.querySelectorAll('input[name=side]')) r.checked = r.value === sidePref;
+  $('hint-btn').hidden = $('hints').checked;
+}
+
+function scheduleSync() {
+  if (!session) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(sync, 2000); // batch a burst of answers into one upload
+}
+
+/** Pull the account copy, merge (newest answer per position wins), keep the result here, upload if needed. */
+async function sync() {
+  if (!session) return;
+  if (syncing) { syncAgain = true; return; }
+  syncing = true;
+  clearTimeout(syncTimer);
+  syncTimer = undefined;
+  setSyncState('Syncing…');
+  try {
+    const { data, error } = await sb.from('user_data').select('progress, settings').eq('site', SITE).maybeSingle();
+    if (error) throw error;
+    const merged = mergeProgress(progress, data?.progress);
+    const local = localSettings();
+    const settings = mergeSettings(local, data?.settings);
+    let changedHere = false;
+    if (countChanged(merged, progress)) {
+      progress = merged;
+      store.set('progress', JSON.stringify(progress));
+      changedHere = true;
+    }
+    if (settings !== local) { applySettings(settings); changedHere = true; }
+    if (changedHere && !$('picker').hidden) renderList();
+    if (!data || countChanged(merged, data.progress) || (data.settings?.t ?? 0) !== settings.t) {
+      const { error: upErr } = await sb.from('user_data').upsert({
+        user_id: session.user.id, site: SITE, progress: merged, settings, updated_at: new Date().toISOString(),
+      });
+      if (upErr) throw upErr;
+    }
+    setSyncState(`Synced at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`);
+  } catch (err) {
+    console.error('sync failed', err);
+    setSyncState('Sync failed. Progress is still saved in this browser; it will retry after your next answer.');
+  } finally {
+    syncing = false;
+    if (syncAgain) { syncAgain = false; scheduleSync(); }
+  }
+}
+// Leaving the page: upload anything still waiting instead of dropping it.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && syncTimer) sync();
+});
+
+function setSyncState(text) {
+  const el = document.querySelector('#account .sync-state');
+  if (el) el.textContent = text;
+}
+
+function renderAccount(message = '') {
+  const box = $('account');
+  if (session) {
+    const m = session.user.user_metadata ?? {};
+    box.innerHTML = `<p>Signed in as <strong class="who"></strong>. <span class="sync-state muted"></span></p>
+      <p class="account-actions"><button type="button" class="sign-out">Sign out</button>
+      <button type="button" class="delete">Delete account</button></p>`;
+    box.querySelector('.who').textContent = m.user_name ?? m.preferred_username ?? m.full_name ?? 'GitHub user';
+    box.querySelector('.sign-out').onclick = async () => {
+      await sb.auth.signOut();
+      renderAccount('Signed out. Your progress stays in this browser.');
+    };
+    box.querySelector('.delete').onclick = async () => {
+      if (!confirm('Delete your chesspuppy account and the progress saved to it? Progress in this browser is kept.')) return;
+      const { error } = await sb.rpc('delete_my_account');
+      if (error) return alert(`Could not delete the account: ${error.message}`);
+      await sb.auth.signOut();
+      renderAccount('Account deleted. Your progress stays in this browser.');
+    };
+  } else {
+    box.innerHTML = `<p>Playing as a guest: progress is saved in this browser.
+      <button type="button" class="sign-in">Sign in with GitHub</button> to sync it across your devices.</p>
+      <p class="muted small note"></p>`;
+    box.querySelector('.sign-in').onclick = async () => {
+      try {
+        await initAuth();
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'github', options: { redirectTo: location.origin + location.pathname },
+        });
+        if (error) throw error;
+      } catch (err) {
+        renderAccount(`Sign-in failed: ${err.message}`);
+      }
+    };
+  }
+  const note = box.querySelector('.note');
+  if (note) note.textContent = message;
+}
+
+async function initAuth() {
+  if (sb) return;
+  await new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'vendor/supabase.js?v=dev';
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('could not load the sign-in library'));
+    document.head.append(s);
+  });
+  sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { flowType: 'pkce' } });
+  sb.auth.onAuthStateChange((event, s) => {
+    session = s;
+    if (event === 'SIGNED_OUT') { clearTimeout(syncTimer); syncTimer = undefined; }
+    if (event !== 'TOKEN_REFRESHED') renderAccount();
+    if (s && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) setTimeout(sync); // not awaited inside the auth callback
+  });
+  await sb.auth.getSession(); // finishes the GitHub redirect (?code=...) before the URL is tidied
+  const params = new URLSearchParams(location.search);
+  if (params.has('code') || params.has('error')) {
+    if (params.has('error')) renderAccount(`Sign-in failed: ${params.get('error_description') ?? params.get('error')}`);
+    history.replaceState(null, '', location.pathname);
+  }
+}
+
+const returningUser = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k));
+const params = new URLSearchParams(location.search);
+renderAccount();
+if (returningUser || params.has('code') || params.has('error')) {
+  initAuth().catch((err) => renderAccount(`Sign-in unavailable: ${err.message}`));
+}
 
 renderList();

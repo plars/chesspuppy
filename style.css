@@ -13,6 +13,10 @@ main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
 h1, h2 { margin: 0 0 .5rem; }
 h2 { font-size: 1.2rem; }
 .muted { color: var(--muted); }
+.account { margin: 0 0 1rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 8px; }
+.account p { margin: .25rem 0; }
+.account button { min-height: 36px; padding: .3rem .7rem; }
+.account-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .pill {
   display: inline-block; margin-left: .4rem; padding: 0 .45rem; border: 1px solid currentColor; border-radius: 999px;
   font-size: .75rem; color: var(--muted); vertical-align: middle; white-space: nowrap;

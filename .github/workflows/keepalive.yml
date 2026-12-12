@@ -1,0 +1,22 @@
+# Supabase pauses free projects after 7 days with little activity. This runs a tiny database
+# function every 3 days so the project stays awake. A failed run means the project needs a look
+# (paused, or the keepalive() function from supabase/schema.sql is missing).
+name: Supabase keep-alive
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call keepalive()
+        env:
+          URL: https://auxafwswxcwznzstrdgf.supabase.co
+          KEY: sb_publishable_izy_yJ9-VTpFVZ668DLOvQ_wsaZ_Nhm # publishable, same key the site ships
+        run: |
+          body=$(curl -sS --fail-with-body -X POST "$URL/rest/v1/rpc/keepalive" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
+          echo "keepalive -> $body"
+          test "$body" = "1"
