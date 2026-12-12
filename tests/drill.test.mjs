@@ -26,6 +26,13 @@ test('counts user positions and prefers due branches', () => {
   assert.equal(d.pickOpponentMove(d.nodeAt(tree, [...italian, 'Nf6', 'Ng5']), [], 'white', {}, 0), null);
 });
 
+test('named variation tree', () => {
+  const t = d.namedTree(tree, italian);
+  assert.equal(t.name, 'Italian Game');
+  assert.deepEqual(t.kids.map((k) => [k.name, k.path.length]), [['Two Knights', 7], ['Giuoco Piano', 7]]);
+  assert.equal(d.namedTree(tree, ['e4']).kids[0].name, 'Italian Game'); // unnamed root, named descendants
+});
+
 test('grade moves boxes', () => {
   const a = d.grade(undefined, true, 0);
   assert.equal(a.box, 1);
@@ -47,6 +54,7 @@ test('progress summary and weak positions', () => {
   });
   assert.deepEqual(d.weakPositions(progress).map((w) => [w.path, w.misses]), [[['e4'], 2], [['e4', 'e5'], 1]]);
   assert.equal(d.formatLine(['e4', 'e5', 'Nf3']), '1. e4 e5 2. Nf3');
+  assert.equal(d.formatLine(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'Ng5'], 5), '3... Nf6 4. Ng5');
 });
 
 test('recommended sides on the real opening list', async () => {

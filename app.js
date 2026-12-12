@@ -80,7 +80,7 @@ const cg = Chessground($('board'), {
   movable: { free: false, showDests: true, events: { after: onUserMove } },
 });
 
-let opening, chess, path, missed, hinted, lastMove;
+let root, opening, chess, path, missed, hinted, lastMove; // root: picked opening; opening: focused variation
 
 $('hints').checked = localStorage.getItem('hints') === 'on';
 $('hint-btn').hidden = $('hints').checked;
@@ -106,7 +106,7 @@ function show(view) {
 }
 
 function startDrill(o, color) {
-  opening = o;
+  root = opening = o;
   side = color;
   cg.set({ orientation: side }); // before show() so redrawAll draws coordinates for this side
   show('drill');
@@ -122,7 +122,71 @@ function newLine() {
   setStatus('');
   $('moves').textContent = '';
   $('hint-text').textContent = '';
+  renderLines();
   step();
+}
+
+/** Variation tree for the picked opening, as nested <details>; rows drill that variation. */
+function renderLines() {
+  const now = Date.now();
+  const focusKey = d.keyOf(opening.path);
+  const row = (item, from, isRoot) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'row';
+    btn.dataset.key = d.keyOf(item.path);
+    btn.classList.toggle('selected', btn.dataset.key === focusKey);
+    const label = isRoot ? `All of ${root.name}` : item.name.split(': ').slice(1).join(': ') || item.name;
+    const { total, due } = d.countPositions(d.nodeAt(tree, item.path), item.path, side, progress, now);
+    btn.innerHTML = '<span><span class="nm"></span> <span class="mv"></span></span><span class="cnt"></span>';
+    btn.querySelector('.nm').textContent = label;
+    btn.querySelector('.mv').textContent = isRoot ? '' : d.formatLine(item.path, from);
+    btn.querySelector('.cnt').textContent = total ? `${due}/${total} due` : '';
+    btn.onclick = (e) => {
+      e.preventDefault(); // don't toggle the surrounding <details>
+      opening = isRoot ? root : { name: item.name, eco: item.eco, path: item.path };
+      newLine();
+    };
+    return btn;
+  };
+  const build = (item, from, isRoot = false) => {
+    if (!item.kids.length) {
+      const div = document.createElement('div');
+      div.className = 'leaf';
+      div.append(row(item, from, isRoot));
+      return div;
+    }
+    const det = document.createElement('details');
+    // open the root and every ancestor of the focused variation
+    det.open = isRoot || focusKey.startsWith(d.keyOf(item.path));
+    const sum = document.createElement('summary');
+    sum.append(row(item, from, isRoot));
+    const kids = document.createElement('div');
+    kids.className = 'kids';
+    kids.append(...item.kids.map((k) => build(k, item.path.length)));
+    det.append(sum, kids);
+    return det;
+  };
+  $('lines').replaceChildren(build(d.namedTree(tree, root.path), root.path.length, true));
+}
+
+/** Highlight the deepest variation row on the current path. */
+function markCurrent() {
+  const rows = new Map([...$('lines').querySelectorAll('.row')].map((r) => [r.dataset.key, r]));
+  for (const r of rows.values()) r.classList.remove('current');
+  for (let i = path.length; i >= 0; i--) {
+    const r = rows.get(d.keyOf(path.slice(0, i)));
+    if (r) {
+      r.classList.add('current');
+      for (let el = r.closest('details'); el; el = el.parentElement.closest('details')) el.open = true;
+      // scroll only the list; scrollIntoView would also scroll the page on phones
+      const box = $('lines');
+      if (r.offsetTop < box.scrollTop || r.offsetTop + r.offsetHeight > box.scrollTop + box.clientHeight) {
+        box.scrollTop = r.offsetTop - box.clientHeight / 3;
+      }
+      break;
+    }
+  }
 }
 
 function setStatus(text, cls = '') {
@@ -143,11 +207,12 @@ function render(userTurn) {
     check: chess.inCheck(),
     movable: { color: userTurn ? side : undefined, dests },
   });
+  markCurrent();
   const { name, eco } = d.nameAt(tree, path);
   $('title').textContent = name || opening.name;
   if (eco) $('subtitle').textContent = `${eco} · playing ${side}`;
   const { total, due } = d.countPositions(d.nodeAt(tree, opening.path), opening.path, side, progress, Date.now());
-  $('due').textContent = `${due} of ${total} positions in this opening due for review.`;
+  $('due').textContent = total ? `${due} of ${total} positions in this line due for review.` : '';
 }
 
 const inTrunk = () => path.length < opening.path.length;
