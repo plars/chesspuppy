@@ -1,0 +1,227 @@
+import { Chess } from './vendor/chess.js';
+import { Chessground } from './vendor/chessground/chessground.min.js';
+import * as d from './lib/drill.js';
+
+const $ = (id) => document.getElementById(id);
+const tree = await (await fetch('data/tree.json')).json();
+const openings = d.listOpenings(tree);
+
+let progress = JSON.parse(localStorage.getItem('progress') ?? '{}');
+const save = () => localStorage.setItem('progress', JSON.stringify(progress));
+let side = localStorage.getItem('side') ?? 'white';
+
+// ---------- Picker ----------
+
+function renderList() {
+  const q = $('search').value.trim().toLowerCase();
+  const hits = q
+    ? openings.filter((o) => o.name.toLowerCase().includes(q) || o.eco.toLowerCase().startsWith(q))
+    : openings.filter((o) => !o.name.includes(':')); // families only until the user searches
+  const shown = hits.slice(0, 100);
+  $('hint').textContent = q
+    ? `${hits.length} match${hits.length === 1 ? '' : 'es'}${hits.length > 100 ? ', showing 100' : ''}`
+    : 'Opening families. Search to find variations.';
+  const now = Date.now();
+  $('openings').replaceChildren(...shown.map((o) => {
+    const { total, due } = d.countPositions(d.nodeAt(tree, o.path), o.path, side, progress, now);
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = '<span></span><span class="eco"></span>';
+    btn.firstChild.textContent = o.name;
+    btn.lastChild.textContent = `${o.eco} · ${due}/${total} due`;
+    btn.onclick = () => startDrill(o);
+    li.append(btn);
+    return li;
+  }));
+}
+
+for (const r of document.querySelectorAll('input[name=side]')) {
+  r.checked = r.value === side;
+  r.onchange = () => { side = r.value; localStorage.setItem('side', side); renderList(); };
+}
+$('search').oninput = renderList;
+
+$('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(progress)], { type: 'application/json' }));
+  a.download = `opening-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('import').onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const ok = data && typeof data === 'object' && !Array.isArray(data) &&
+      Object.values(data).every((v) => Number.isInteger(v?.box) && Number.isFinite(v?.due));
+    if (!ok) throw new Error('not a progress file');
+    if (!confirm(`Replace current progress with ${Object.keys(data).length} positions from ${file.name}?`)) return;
+    progress = data;
+    save();
+    renderList();
+  } catch (err) {
+    alert(`Import failed: ${err.message}`);
+  }
+};
+
+// ---------- Drill ----------
+
+const cg = Chessground($('board'), {
+  animation: { duration: 250 },
+  premovable: { enabled: false },
+  movable: { free: false, showDests: true, events: { after: onUserMove } },
+});
+
+let opening, chess, path, missed, hinted, lastMove;
+
+$('hints').checked = localStorage.getItem('hints') === 'on';
+$('hints').onchange = () => {
+  localStorage.setItem('hints', $('hints').checked ? 'on' : 'off');
+  if (chess && d.sideToMove(path) === side && !missed) showHint();
+};
+
+/** Hint setting: show the book moves as arrows before the user moves. */
+function showHint() {
+  const on = $('hints').checked && !!d.nodeAt(tree, path).c;
+  if (on) hinted = true;
+  const moves = on ? allowedMoves() : [];
+  cg.setAutoShapes(on ? arrowsFor(moves) : []);
+  $('hint-text').textContent = on ? `Hint: ${moves.join(' or ')}` : '';
+}
+
+function show(view) {
+  $('picker').hidden = view !== 'picker';
+  $('drill').hidden = view !== 'drill';
+  if (view === 'drill') cg.redrawAll(); // board was measured while hidden
+}
+
+function startDrill(o) {
+  opening = o;
+  cg.set({ orientation: side }); // before show() so redrawAll draws coordinates for this side
+  show('drill');
+  $('subtitle').textContent = `${o.eco} · playing ${side}`;
+  newLine();
+}
+
+function newLine() {
+  chess = new Chess();
+  path = [];
+  lastMove = undefined;
+  cg.setAutoShapes([]);
+  setStatus('');
+  $('moves').textContent = '';
+  $('hint-text').textContent = '';
+  step();
+}
+
+function setStatus(text, cls = '') {
+  $('status').textContent = text;
+  $('status').className = cls;
+}
+
+function render(userTurn) {
+  const dests = new Map();
+  if (userTurn) for (const m of chess.moves({ verbose: true })) {
+    dests.set(m.from, [...(dests.get(m.from) ?? []), m.to]);
+  }
+  cg.set({
+    fen: chess.fen(),
+    orientation: side,
+    turnColor: d.sideToMove(path),
+    lastMove,
+    check: chess.inCheck(),
+    movable: { color: userTurn ? side : undefined, dests },
+  });
+  const { name, eco } = d.nameAt(tree, path);
+  $('title').textContent = name || opening.name;
+  if (eco) $('subtitle').textContent = `${eco} · playing ${side}`;
+  const { total, due } = d.countPositions(d.nodeAt(tree, opening.path), opening.path, side, progress, Date.now());
+  $('due').textContent = `${due} of ${total} positions in this opening due for review.`;
+}
+
+const inTrunk = () => path.length < opening.path.length;
+
+/** Book moves allowed here: the opening's own move while still reaching it, then any book move. */
+function allowedMoves() {
+  if (inTrunk()) return [opening.path[path.length]];
+  return Object.keys(d.nodeAt(tree, path).c ?? {});
+}
+
+function step() {
+  const node = d.nodeAt(tree, path);
+  const userTurn = d.sideToMove(path) === side;
+  if (!node.c) {
+    render(false);
+    $('moves').textContent = '';
+    $('hint-text').textContent = '';
+    return setStatus('Line complete: end of book. Press "Next line" for another branch.', 'good');
+  }
+  render(userTurn);
+  if (userTurn) {
+    missed = false;
+    hinted = false;
+    if (!$('status').classList.contains('good')) setStatus('Your move.');
+    return showHint();
+  }
+  const san = inTrunk()
+    ? opening.path[path.length]
+    : d.pickOpponentMove(node, path, side, progress, Date.now());
+  setTimeout(() => play(san), 450);
+}
+
+function play(san) {
+  const m = chess.move(san);
+  lastMove = [m.from, m.to];
+  path.push(san);
+  step();
+}
+
+function arrowsFor(sans) {
+  const legal = chess.moves({ verbose: true });
+  return sans.map((san) => {
+    const m = legal.find((x) => x.san === san);
+    return { orig: m.from, dest: m.to, brush: 'green' };
+  });
+}
+
+function onUserMove(orig, dest) {
+  const m = chess.move({ from: orig, to: dest, promotion: 'q' });
+  const allowed = allowedMoves();
+  if (allowed.includes(m.san)) {
+    const key = d.keyOf(path);
+    if (!hinted || missed) { // a hinted answer isn't recall: leave the position due
+      progress[key] = d.grade(progress[key], !missed, Date.now());
+      save();
+    }
+    const others = inTrunk() ? [] : allowed.filter((s) => s !== m.san);
+    $('moves').textContent = others.length ? `Also book here: ${others.join(', ')}` : '';
+    setStatus(missed ? `${m.san} — correct on retry.` : `${m.san} ✓`, 'good');
+    cg.setAutoShapes([]);
+    $('hint-text').textContent = '';
+    lastMove = [m.from, m.to];
+    path.push(m.san);
+    return step();
+  }
+  chess.undo();
+  const offBook = !Object.keys(d.nodeAt(tree, path).c ?? {}).includes(m.san);
+  if (offBook) {
+    missed = true;
+    const key = d.keyOf(path);
+    progress[key] = d.grade(progress[key], false, Date.now());
+    save();
+  }
+  setStatus(offBook
+    ? `${m.san} is not book. Try again.`
+    : `${m.san} is book, but this drill is the ${opening.name}.`, 'bad');
+  $('moves').textContent = `Book: ${allowed.join(', ')}`;
+  render(true);
+  cg.setAutoShapes(arrowsFor(allowed));
+}
+
+$('back').onclick = () => { show('picker'); renderList(); };
+$('next').onclick = newLine;
+
+renderList();

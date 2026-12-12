@@ -1,0 +1,35 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { buildTree, parseTsv } from '../scripts/build-tree.mjs';
+import * as d from '../lib/drill.js';
+
+const tree = buildTree(parseTsv(`eco\tname\tpgn
+C50\tItalian Game\t1. e4 e5 2. Nf3 Nc6 3. Bc4
+C55\tTwo Knights\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5
+C50\tGiuoco Piano\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3`));
+const italian = ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4'];
+
+test('navigation and names', () => {
+  assert.equal(d.sideToMove([]), 'white');
+  assert.equal(d.sideToMove(italian), 'black');
+  assert.deepEqual(d.nameAt(tree, [...italian, 'Nf6']), { name: 'Italian Game', eco: 'C50' });
+  assert.deepEqual(d.listOpenings(tree).map((o) => o.name), ['Italian Game', 'Two Knights', 'Giuoco Piano']);
+});
+
+test('counts user positions and prefers due branches', () => {
+  const node = d.nodeAt(tree, italian);
+  // White to move after Nf6 and after Bc5: two positions, both new so due.
+  assert.deepEqual(d.countPositions(node, italian, 'white', {}, 0), { total: 2, due: 2 });
+  const progress = { [d.keyOf([...italian, 'Nf6'])]: d.grade(undefined, true, 0) };
+  for (let i = 0; i < 10; i++)
+    assert.equal(d.pickOpponentMove(node, italian, 'white', progress, 1, Math.random), 'Bc5');
+  assert.equal(d.pickOpponentMove(d.nodeAt(tree, [...italian, 'Nf6', 'Ng5']), [], 'white', {}, 0), null);
+});
+
+test('grade moves boxes', () => {
+  const a = d.grade(undefined, true, 0);
+  assert.equal(a.box, 1);
+  assert.equal(a.due, d.INTERVALS[1]);
+  assert.deepEqual(d.grade({ box: 4, due: 0 }, false, 5), { box: 0, due: 5 });
+  assert.equal(d.grade({ box: 5 }, true, 0).box, 5);
+});

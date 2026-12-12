@@ -1,0 +1,2 @@
+chess.js 1.4.0 (BSD-2-Clause) - npm chess.js dist/esm/chess.js
+chessground 9.2.1 (GPL-3.0-or-later) - npm chessground dist/chessground.min.js + assets/*.css

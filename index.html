@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opening Trainer</title>
+  <link rel="stylesheet" href="vendor/chessground/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground/chessground.brown.css">
+  <link rel="stylesheet" href="vendor/chessground/chessground.cburnett.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="picker">
+    <h1>Opening Trainer</h1>
+    <fieldset class="side">
+      <legend>Play as</legend>
+      <label><input type="radio" name="side" value="white" checked> White</label>
+      <label><input type="radio" name="side" value="black"> Black</label>
+    </fieldset>
+    <label class="search">Search openings
+      <input id="search" type="search" placeholder="Name or ECO, e.g. Sicilian or B90" autocomplete="off">
+    </label>
+    <p id="hint" class="muted"></p>
+    <ul id="openings"></ul>
+    <footer class="backup">
+      <button id="export" type="button">Export progress</button>
+      <label class="button">Import progress <input id="import" type="file" accept="application/json" hidden></label>
+    </footer>
+  </main>
+
+  <main id="drill" hidden>
+    <header>
+      <button id="back" type="button">← Openings</button>
+      <div>
+        <h2 id="title"></h2>
+        <p id="subtitle" class="muted"></p>
+      </div>
+    </header>
+    <div class="layout">
+      <div id="board" class="board"></div>
+      <section class="panel">
+        <p id="status" aria-live="polite"></p>
+        <p id="hint-text" class="hint"></p>
+        <p id="moves" class="muted"></p>
+        <p id="due" class="muted"></p>
+        <label class="toggle"><input id="hints" type="checkbox"> Show hints (hinted moves don't count toward review)</label>
+        <button id="next" type="button">Next line</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
