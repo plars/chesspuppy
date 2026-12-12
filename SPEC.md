@@ -1,6 +1,6 @@
-# Chess Opening Trainer — Spec (v1)
+# chesspuppy — Spec (v1)
 
-Working title: unnamed.
+A chess opening trainer.
 
 ## Goal
 

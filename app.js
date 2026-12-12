@@ -50,7 +50,7 @@ $('search').oninput = renderList;
 $('export').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(progress)], { type: 'application/json' }));
-  a.download = `opening-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `chesspuppy-progress-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
 };
