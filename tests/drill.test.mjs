@@ -119,3 +119,11 @@ test('recommended sides on the real opening list', async () => {
   };
   for (const [name, side] of Object.entries(expect)) assert.equal(sides.get(name), side, name);
 });
+
+test('recordLine tells new variations from other branches and repeats', () => {
+  const log = new Map();
+  assert.deepEqual(d.recordLine(log, 'Two Knights', 'a'), { kind: 'new', branches: 1 });
+  assert.deepEqual(d.recordLine(log, 'Two Knights', 'b'), { kind: 'branch', branches: 2 });
+  assert.deepEqual(d.recordLine(log, 'Two Knights', 'a'), { kind: 'repeat', branches: 2 });
+  assert.deepEqual(d.recordLine(log, 'Giuoco Piano', 'c'), { kind: 'new', branches: 1 });
+});

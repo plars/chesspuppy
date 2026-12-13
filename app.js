@@ -288,6 +288,7 @@ function makeBoard() {
 }
 let root, opening, chess, path, missed, hinted, lastMove; // root: picked opening; opening: focused variation
 let pendingMove; // timer for the opponent's delayed reply
+let lineLog, lineNo; // lines finished this session (see d.recordLine), and the current line's number
 
 $('hints').checked = store.get('hints') === 'on';
 $('hint-btn').hidden = $('hints').checked;
@@ -314,6 +315,8 @@ function show(view) {
 
 function startDrill(o, color) {
   root = opening = o;
+  lineLog = new Map();
+  lineNo = 0;
   side = color;
   show('drill');
   makeBoard();
@@ -337,6 +340,7 @@ function newLine() {
   $('moves').textContent = '';
   $('hint-text').textContent = '';
   $('next').textContent = singleLine() ? 'Drill again' : 'Next line';
+  lineNo++;
   step();
 }
 
@@ -457,16 +461,21 @@ function step() {
     $('hint-btn').disabled = true;
     $('moves').textContent = '';
     $('hint-text').textContent = '';
-    return setStatus(singleLine()
-      ? 'Line complete: end of book. This is the only line here. Press "Drill again" to repeat it, or pick a different opening or variation.'
-      : 'Line complete: end of book. Press "Next line" for another branch.', 'good');
+    if (singleLine()) return setStatus('Line complete: end of book. This is the only line here. Press "Drill again" to repeat it, or pick a different opening or variation.', 'good');
+    const name = d.nameAt(tree, path).name || opening.name;
+    const { kind, branches } = d.recordLine(lineLog, name, d.keyOf(path));
+    return setStatus(`Line ${lineNo} complete: ${{
+      new: `${name}. A new variation this session.`,
+      branch: `another branch of ${name} (${branches} different branches of it so far).`,
+      repeat: `${name}, the same moves as an earlier line.`,
+    }[kind]} Press "Next line" for another.`, 'good');
   }
   render(userTurn);
   $('hint-btn').disabled = !userTurn;
   if (userTurn) {
     missed = false;
     hinted = false;
-    if (!$('status').classList.contains('good')) setStatus('Your move.');
+    if (!$('status').classList.contains('good')) setStatus(`Line ${lineNo}: your move.`);
     return showHint();
   }
   const san = inTrunk()
