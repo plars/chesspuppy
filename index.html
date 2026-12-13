@@ -16,14 +16,17 @@
 </head>
 <body>
   <nav class="topbar">
-    <a class="brand" href="./">
-      <img src="assets/pup-nav.png?v=dev" alt="" width="49" height="44">
-      <span class="wordmark">chess<span class="puppy">puppy</span><span class="tld">.com</span></span>
-    </a>
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="assets/pup-nav.png?v=dev" alt="" width="49" height="44">
+        <span class="wordmark">chess<span class="puppy">puppy</span><span class="tld">.com</span></span>
+      </a>
+      <!-- filled by app.js: "Sign in" for guests, the account avatar when signed in -->
+      <div id="nav-account" class="nav-account"></div>
+    </div>
   </nav>
 
   <main id="picker">
-    <div id="account" class="account"></div>
     <fieldset class="side">
       <legend>Play as</legend>
       <label><input type="radio" name="side" value="auto" checked> Recommended</label>
@@ -54,6 +57,14 @@
     <p class="muted">Learned: answered right at least twice in a row. Missed: wrong at least once.</p>
     <h3>Weakest positions</h3>
     <ul id="weak"></ul>
+  </main>
+
+  <main id="account-page" hidden>
+    <header class="bar">
+      <button id="account-back" type="button">← Back</button>
+      <h2 id="account-title">Account</h2>
+    </header>
+    <div id="account" class="account"></div>
   </main>
 
   <main id="drill" hidden>

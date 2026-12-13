@@ -244,7 +244,7 @@ function showHint(force = false) {
 }
 
 function show(view) {
-  for (const v of ['picker', 'progress', 'drill']) $(v).hidden = view !== v;
+  for (const v of ['picker', 'progress', 'drill', 'account-page']) $(v).hidden = view !== v;
 }
 
 function startDrill(o, color) {
@@ -560,19 +560,84 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && syncTimer) sync();
 });
 
+let authPending = false;
+$('account-back').onclick = () => {
+  show(returnTo);
+  if (returnTo === 'picker') renderList();
+};
+
 function setSyncState(text) {
   const el = document.querySelector('#account .sync-state');
   if (el) el.textContent = text;
 }
 
+const userName = (m) => m.user_name ?? m.preferred_username ?? m.full_name ?? 'GitHub user';
+
+async function signIn() {
+  try {
+    await initAuth();
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'github', options: { redirectTo: location.origin + location.pathname },
+    });
+    if (error) throw error;
+  } catch (err) {
+    renderAccount(`Sign-in failed: ${err.message}`);
+  }
+}
+
+let returnTo = 'picker'; // the view the account page's back button returns to
+function openAccount() {
+  if ($('account-page').hidden) returnTo = ['picker', 'progress', 'drill'].find((v) => !$(v).hidden) ?? 'picker';
+  show('account-page');
+  window.scrollTo(0, 0);
+}
+
+/** Top bar: "Sign in" for guests, the GitHub avatar (or initial) when signed in. Both open the account page. */
+function renderNav() {
+  const slot = $('nav-account');
+  slot.replaceChildren();
+  if (authPending) return; // a returning user: don't flash "Sign in" before the saved session loads
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.onclick = openAccount;
+  if (session) {
+    const m = session.user.user_metadata ?? {};
+    btn.className = 'avatar';
+    btn.title = `Account (${userName(m)})`;
+    btn.setAttribute('aria-label', btn.title);
+    const initial = document.createElement('span');
+    initial.textContent = userName(m).slice(0, 1).toUpperCase();
+    btn.append(initial);
+    if (m.avatar_url) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = m.avatar_url;
+      img.onerror = () => img.remove(); // fall back to the initial
+      btn.append(img);
+    }
+  } else {
+    btn.className = 'sign-in-nav';
+    btn.textContent = 'Sign in';
+  }
+  slot.append(btn);
+}
+
+/** The account page, plus the top bar entry that leads to it. */
 function renderAccount(message = '') {
+  renderNav();
   const box = $('account');
   if (session) {
     const m = session.user.user_metadata ?? {};
-    box.innerHTML = `<p>Signed in as <strong class="who"></strong>. <span class="sync-state muted"></span></p>
-      <p class="account-actions"><button type="button" class="sign-out">Sign out</button>
-      <button type="button" class="delete">Delete account</button></p>`;
-    box.querySelector('.who').textContent = m.user_name ?? m.preferred_username ?? m.full_name ?? 'GitHub user';
+    $('account-title').textContent = 'Account';
+    box.innerHTML = `<p>Signed in with GitHub as <strong class="who"></strong>.</p>
+      <p class="sync-state muted"></p>
+      <p>Your progress and settings sync across every device where you sign in.</p>
+      <p class="account-actions"><button type="button" class="sign-out">Sign out</button></p>
+      <h3>Delete account</h3>
+      <p class="muted">Removes your account and the progress saved to it. Progress in this browser is kept.</p>
+      <p class="account-actions"><button type="button" class="delete danger">Delete account</button></p>
+      <p class="muted small note"></p>`;
+    box.querySelector('.who').textContent = userName(m);
     box.querySelector('.sign-out').onclick = async () => {
       await sb.auth.signOut();
       renderAccount('Signed out. Your progress stays in this browser.');
@@ -585,20 +650,13 @@ function renderAccount(message = '') {
       renderAccount('Account deleted. Your progress stays in this browser.');
     };
   } else {
-    box.innerHTML = `<p>Playing as a guest: progress is saved in this browser.
-      <button type="button" class="sign-in">Sign in with GitHub</button> to sync it across your devices.</p>
+    $('account-title').textContent = 'Sign in';
+    box.innerHTML = `<p>chesspuppy works without an account: as a guest, your progress is saved in this browser.</p>
+      <p>Sign in to sync your progress and settings across your devices. New here? Signing in the first time
+      creates your account, and the progress you already have in this browser comes with you.</p>
+      <p class="account-actions"><button type="button" class="sign-in">Continue with GitHub</button></p>
       <p class="muted small note"></p>`;
-    box.querySelector('.sign-in').onclick = async () => {
-      try {
-        await initAuth();
-        const { error } = await sb.auth.signInWithOAuth({
-          provider: 'github', options: { redirectTo: location.origin + location.pathname },
-        });
-        if (error) throw error;
-      } catch (err) {
-        renderAccount(`Sign-in failed: ${err.message}`);
-      }
-    };
+    box.querySelector('.sign-in').onclick = signIn;
   }
   const note = box.querySelector('.note');
   if (note) note.textContent = message;
@@ -623,16 +681,24 @@ async function initAuth() {
   await sb.auth.getSession(); // finishes the GitHub redirect (?code=...) before the URL is tidied
   const params = new URLSearchParams(location.search);
   if (params.has('code') || params.has('error')) {
-    if (params.has('error')) renderAccount(`Sign-in failed: ${params.get('error_description') ?? params.get('error')}`);
+    if (params.has('error')) {
+      renderAccount(`Sign-in failed: ${params.get('error_description') ?? params.get('error')}`);
+      openAccount();
+    }
     history.replaceState(null, '', location.pathname);
   }
 }
 
 const returningUser = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k));
 const params = new URLSearchParams(location.search);
-renderAccount();
 if (returningUser || params.has('code') || params.has('error')) {
-  initAuth().catch((err) => renderAccount(`Sign-in unavailable: ${err.message}`));
+  authPending = true;
+  renderAccount();
+  initAuth()
+    .catch((err) => renderAccount(`Sign-in unavailable: ${err.message}`))
+    .finally(() => { authPending = false; renderNav(); });
+} else {
+  renderAccount();
 }
 
 renderList();
