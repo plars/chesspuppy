@@ -288,6 +288,7 @@ function makeBoard() {
 }
 let root, opening, chess, path, missed, hinted, lastMove; // root: picked opening; opening: focused variation
 let pendingMove; // timer for the opponent's delayed reply
+let replay = []; // opponent moves to repeat after "Start over"
 let lineLog, lineNo; // lines finished this session (see d.recordLine), and the current line's number
 
 $('hints').checked = store.get('hints') === 'on';
@@ -330,7 +331,9 @@ function subtitleText(eco) {
     : `${eco} · playing ${side}`;
 }
 
-function newLine() {
+/** Start a fresh line, or with `again` replay the current one: the opponent repeats its moves. */
+function newLine(again = false) {
+  replay = again ? path : [];
   clearTimeout(pendingMove); // a reply queued for the previous line must not land on this one
   chess = new Chess();
   path = [];
@@ -340,7 +343,8 @@ function newLine() {
   $('moves').textContent = '';
   $('hint-text').textContent = '';
   $('next').textContent = singleLine() ? 'Drill again' : 'Next line';
-  lineNo++;
+  $('restart').hidden = singleLine(); // "Drill again" already does this
+  if (!again) lineNo++;
   step();
 }
 
@@ -480,7 +484,8 @@ function step() {
   }
   const san = inTrunk()
     ? opening.path[path.length]
-    : d.pickOpponentMove(node, path, side, progress, Date.now());
+    : d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]
+      || d.pickOpponentMove(node, path, side, progress, Date.now());
   pendingMove = setTimeout(() => play(san), 450);
 }
 
@@ -570,7 +575,8 @@ function renderProgress() {
     return li;
   }));
 }
-$('next').onclick = newLine;
+$('next').onclick = () => newLine();
+$('restart').onclick = () => newLine(true);
 
 
 // ---------- Account and sync (optional) ----------
