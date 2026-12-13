@@ -12,8 +12,6 @@ body { margin: 0; background: var(--bg); color: var(--fg); }
 main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
 h1, h2 { margin: 0 0 .5rem; }
 h2 { font-size: 1.2rem; }
-h1.logo { margin: 0 0 1rem; line-height: 0; }
-h1.logo img { width: 240px; max-width: 70vw; height: auto; }
 .muted { color: var(--muted); }
 .account { margin: 0 0 1rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 8px; }
 .account p { margin: .25rem 0; }
@@ -116,3 +114,22 @@ details:not([open]) > .section-head::before { content: '▸'; }
   .board { width: min(100%, 70vh); }
   #drill header { gap: .5rem; }
 }
+
+/* Top navigation bar with the pup and the wordmark */
+@font-face {
+  font-family: "Fredoka"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("vendor/fredoka/fredoka-latin-700-normal.woff2") format("woff2");
+}
+.topbar { background: #1f1d1b; border-bottom: 3px solid #f2c040; }
+.topbar .brand {
+  max-width: 1000px; margin: 0 auto; padding: .4rem 1rem;
+  display: flex; align-items: center; gap: .55rem; text-decoration: none;
+}
+.topbar .brand img { display: block; height: 44px; width: auto; }
+.wordmark {
+  font: 700 1.6rem/1 "Fredoka", system-ui, sans-serif; letter-spacing: .01em;
+  color: #fdf3dc; /* cream "chess" like the logo */
+}
+.wordmark .puppy { color: #f2c040; }
+.wordmark .tld { color: #b9b2a5; font-size: .7em; margin-left: .05em; }
+.topbar .badge { font-family: system-ui, sans-serif; }

@@ -19,7 +19,7 @@ const store = {
 };
 if (isTestSite) {
   document.title += ' (test)';
-  document.querySelector('h1').insertAdjacentHTML('beforeend', ' <span class="badge">test</span>');
+  document.querySelector('.topbar .brand').insertAdjacentHTML('beforeend', '<span class="badge">test</span>');
 }
 // Carry over values saved before the prefix existed. Copy only values shaped like ours and never
 // delete: on a shared origin, a bare key may belong to another app.
