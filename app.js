@@ -336,8 +336,12 @@ function newLine() {
   setStatus('');
   $('moves').textContent = '';
   $('hint-text').textContent = '';
+  $('next').textContent = singleLine() ? 'Drill again' : 'Next line';
   step();
 }
+
+/** The opening or variation being drilled has no branches, so every run plays the same moves. */
+const singleLine = () => d.countLines(d.nodeAt(tree, opening.path)) <= 1;
 
 /** Book moves with where each leads, e.g. "Ng5 (Knight Attack) · d4 (Open Variation)". */
 function labelMoves(sans) {
@@ -453,7 +457,9 @@ function step() {
     $('hint-btn').disabled = true;
     $('moves').textContent = '';
     $('hint-text').textContent = '';
-    return setStatus('Line complete: end of book. Press "Next line" for another branch.', 'good');
+    return setStatus(singleLine()
+      ? 'Line complete: end of book. This is the only line here. Press "Drill again" to repeat it, or pick a different opening or variation.'
+      : 'Line complete: end of book. Press "Next line" for another branch.', 'good');
   }
   render(userTurn);
   $('hint-btn').disabled = !userTurn;

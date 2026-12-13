@@ -26,6 +26,13 @@ test('counts user positions and prefers due branches', () => {
   assert.equal(d.pickOpponentMove(d.nodeAt(tree, [...italian, 'Nf6', 'Ng5']), [], 'white', {}, 0), null);
 });
 
+test('counts distinct lines to tell single-line openings apart', () => {
+  assert.equal(d.countLines(d.nodeAt(tree, italian)), 2); // Two Knights and Giuoco Piano branch here
+  assert.equal(d.countLines(d.nodeAt(tree, [...italian, 'Nf6'])), 1); // Two Knights has no branches
+  assert.equal(d.countLines(d.nodeAt(tree, [...italian, 'Nf6', 'Ng5'])), 1); // end of book
+  assert.equal(d.countLines(d.nodeAt(tree, ['h4'])), 0); // not in the tree
+});
+
 test('named variation tree', () => {
   const t = d.namedTree(tree, italian);
   assert.equal(t.name, 'Italian Game');
