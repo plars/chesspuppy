@@ -6,7 +6,7 @@ create table if not exists public.user_data (
   user_id uuid not null references auth.users (id) on delete cascade,
   site text not null check (site in ('main', 'test')),
   progress jsonb not null default '{}'::jsonb,   -- { "<moves>": { box, due, misses, t } }
-  settings jsonb not null default '{}'::jsonb,   -- { side, hints, collapsed, t }
+  settings jsonb not null default '{}'::jsonb,   -- { side, hints, collapsed, t, favorites: { "<moves>": { on, t } } }
   updated_at timestamptz not null default now(),
   primary key (user_id, site)
 );

@@ -71,6 +71,20 @@ details:not([open]) > .section-head::before { content: '▸'; }
   width: 100%; justify-content: space-between; gap: 1rem; text-align: left;
   border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
 }
+/* Favorites: a star in front of every opening row, and a pinned section at the top */
+#openings li:has(> .star) { display: flex; align-items: stretch; }
+#openings li > .star + button { flex: 1; min-width: 0; }
+#openings .star, #drill .star {
+  flex: none; width: 2.75rem; min-height: 44px; padding: 0; justify-content: center;
+  border: 0; border-radius: 0; font-size: 1.3rem; line-height: 1; color: var(--muted);
+}
+#openings .star { border-bottom: 1px solid var(--line); }
+#openings .variation .star { margin-left: 1.25rem; padding: 0; font-size: 1.3rem; }
+#openings .variation .star + button { padding-left: .25rem; }
+#openings .star.on, #drill .star.on, #openings .star:hover, #drill .star:hover { color: #e0a800; }
+#drill .title-row { display: flex; align-items: center; gap: .25rem; }
+#drill .title-row h2 { margin: 0; }
+#drill .star { width: 2.5rem; min-height: 40px; border-radius: 50%; }
 .eco { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .backup { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
 
@@ -110,6 +124,9 @@ details:not([open]) > .section-head::before { content: '▸'; }
 
 @media (max-width: 700px) {
   main { padding: .5rem; }
+  /* phones: the ECO/due details go under the name instead of squeezing it */
+  #openings li > .star + button { flex-direction: column; align-items: flex-start; justify-content: center; gap: .1rem; }
+  #openings li > .star + button .eco { white-space: normal; font-size: .9rem; }
   .layout { flex-direction: column; gap: .75rem; }
   .board { width: min(100%, 70vh); }
   #drill header { gap: .5rem; }

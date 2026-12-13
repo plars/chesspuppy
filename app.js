@@ -3,11 +3,14 @@ import { Chess } from './vendor/chess.js?v=dev';
 import { Chessground } from './vendor/chessground/chessground.min.js?v=dev';
 import * as d from './lib/drill.js?v=dev';
 import { mergeProgress, mergeSettings, countChanged } from './lib/sync.js?v=dev';
+import * as fav from './lib/favorites.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
 const tree = await (await fetch('data/tree.json?v=dev')).json();
 const openings = d.listOpenings(tree);
 const groups = d.groupOpenings(openings);
+const openingByKey = new Map(openings.map((o) => [d.keyOf(o.path), o]));
+const groupByKey = new Map(groups.map((g) => [d.keyOf(g.root.path), g]));
 
 // Saved settings are prefixed: GitHub Pages project sites share one origin, so bare keys could collide.
 // The test site (/chesspuppy/test/) keeps its own copy so experiments can't touch real progress.
@@ -40,6 +43,28 @@ for (const [k, ok] of Object.entries(looksOurs)) {
 
 let progress = JSON.parse(store.get('progress') ?? '{}');
 const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSync(); };
+let favorites = JSON.parse(store.get('favorites') ?? '{}'); // { "<moves>": { on, t } }, see lib/favorites.js
+const saveFavorites = () => { store.set('favorites', JSON.stringify(favorites)); scheduleSync(); };
+function toggleFavorite(o) {
+  const key = d.keyOf(o.path);
+  favorites = fav.setFavorite(favorites, key, !fav.isFavorite(favorites, key), Date.now());
+  saveFavorites();
+}
+/** Star toggle for one opening: filled when it's a favorite. */
+function starButton(o, onToggle) {
+  const key = d.keyOf(o.path);
+  const on = fav.isFavorite(favorites, key);
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `star${on ? ' on' : ''}`;
+  b.dataset.key = key;
+  b.textContent = on ? '★' : '☆';
+  b.title = on ? `Remove ${o.name} from favorites` : `Add ${o.name} to favorites`;
+  b.setAttribute('aria-label', b.title);
+  b.setAttribute('aria-pressed', String(on));
+  b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); toggleFavorite(o); onToggle(b); };
+  return b;
+}
 const recommended = d.recommendedSides(openings);
 let sidePref = store.get('side') ?? 'auto'; // 'auto' | 'white' | 'black'
 const recFor = (name) => recommended.get(d.familyOf(name));
@@ -67,8 +92,18 @@ function openingRow(o, label, meta, cls = '') {
   const tag = sidePref === 'auto' ? ` · ${Cap(color)}` : '';
   btn.lastChild.textContent = `${o.eco}${tag}${meta}${total ? ` · ${due}/${total} due` : ''}`;
   btn.onclick = () => startDrill(o, color);
-  li.append(btn);
+  li.append(starButton(o, keepPlace), btn);
   return li;
+}
+
+/** Re-render the list after a star click without the clicked row jumping under the pointer. */
+function keepPlace(star) {
+  const sec = star.closest('section')?.dataset.sec;
+  const top = star.getBoundingClientRect().top;
+  renderList();
+  const same = document.querySelector(`#openings section[data-sec="${sec}"] .star[data-key="${CSS.escape(star.dataset.key)}"]`);
+  if (same) window.scrollBy(0, same.getBoundingClientRect().top - top);
+  same?.focus({ preventScroll: true });
 }
 
 /** Plain-language help for each ECO section: which first moves it covers, and what that means. */
@@ -115,6 +150,7 @@ function sectionEl(letter, rows, searching) {
   const help = SECTION_HELP[letter];
   const id = `section-help-${letter}`;
   const sec = document.createElement('section');
+  sec.dataset.sec = letter;
   // The popover sits outside <summary>: clicks inside it would otherwise fold the section.
   sec.innerHTML = `<details><summary class="section-head"><h3></h3><button type="button" class="info"
       popovertarget="${id}" aria-label="What are ${d.ECO_SECTIONS[letter].toLowerCase()}?">i</button>
@@ -132,6 +168,25 @@ function sectionEl(letter, rows, searching) {
   det.ontoggle = () => {
     if (searching) return; // forced open for search; don't overwrite the saved choice
     if (det.open) collapsed.delete(letter); else collapsed.add(letter);
+    store.set('collapsed', JSON.stringify([...collapsed]));
+    touchSettings();
+  };
+  return sec;
+}
+
+/** Favorites, pinned above the ECO sections. Collapsible like them; always open while searching. */
+function favoritesEl(rows, searching) {
+  const sec = document.createElement('section');
+  sec.dataset.sec = 'fav';
+  sec.className = 'favorites';
+  sec.innerHTML = `<details><summary class="section-head"><h3>★ Favorites</h3>
+    <p class="moves">Tap ★ again to remove one.</p></summary><ul></ul></details>`;
+  sec.querySelector('ul').append(...rows);
+  const det = sec.querySelector('details');
+  det.open = searching || !collapsed.has('fav');
+  det.ontoggle = () => {
+    if (searching) return;
+    if (det.open) collapsed.delete('fav'); else collapsed.add('fav');
     store.set('collapsed', JSON.stringify([...collapsed]));
     touchSettings();
   };
@@ -163,8 +218,15 @@ function renderList() {
     if (!sections.has(letter)) sections.set(letter, []);
     sections.get(letter).push(...rows);
   }
+  const favRows = fav.favoriteKeys(favorites).map((k) => openingByKey.get(k)).filter((o) => o && (!q || hit(o)))
+    .map((o) => {
+      const n = groupByKey.get(d.keyOf(o.path))?.variations.length;
+      return openingRow(o, o.name, n ? ` · ${n} variation${n === 1 ? '' : 's'}` : '');
+    });
+  const anyFavs = fav.favoriteKeys(favorites).some((k) => openingByKey.has(k));
   $('hint').textContent = !q
     ? `${families} opening families. Search finds variations by name or ECO code, e.g. Najdorf or B90.`
+      + (anyFavs ? '' : ' Tap ☆ next to an opening to pin it to the top.')
     : families ? `${families} famil${families === 1 ? 'y' : 'ies'}${variations ? `, ${variations} variation${variations === 1 ? '' : 's'}` : ''}`
       : 'No matches.';
   if (sidePref !== 'auto') {
@@ -172,7 +234,10 @@ function renderList() {
     $('hint').textContent += ` Playing ${Cap(sidePref)} in every opening: rows marked "you face it" are ${other}'s`
       + ` openings, so the app plays them and you learn ${Cap(sidePref)}'s replies.`;
   }
-  $('openings').replaceChildren(...[...sections].map(([letter, rows]) => sectionEl(letter, rows, !!q)));
+  $('openings').replaceChildren(
+    ...(favRows.length ? [favoritesEl(favRows, !!q)] : []),
+    ...[...sections].map(([letter, rows]) => sectionEl(letter, rows, !!q)),
+  );
 }
 
 for (const r of document.querySelectorAll('input[name=side]')) {
@@ -183,7 +248,7 @@ $('search').oninput = renderList;
 
 $('export').onclick = () => {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(progress)], { type: 'application/json' }));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(fav.makeBackup(progress, favorites))], { type: 'application/json' }));
   a.download = `chesspuppy-progress-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
@@ -193,12 +258,12 @@ $('import').onchange = async (e) => {
   e.target.value = '';
   if (!file) return;
   try {
-    const data = JSON.parse(await file.text());
-    const ok = data && typeof data === 'object' && !Array.isArray(data) &&
-      Object.values(data).every((v) => Number.isInteger(v?.box) && Number.isFinite(v?.due));
-    if (!ok) throw new Error('not a progress file');
-    if (!confirm(`Replace current progress with ${Object.keys(data).length} positions from ${file.name}?`)) return;
-    progress = data;
+    const data = fav.parseBackup(JSON.parse(await file.text()));
+    const nFavs = data.favorites ? fav.favoriteKeys(data.favorites).length : 0;
+    const favNote = nFavs ? ` and add its ${nFavs} favorite${nFavs === 1 ? '' : 's'}` : '';
+    if (!confirm(`Replace current progress with ${Object.keys(data.progress).length} positions${favNote} from ${file.name}?`)) return;
+    progress = data.progress;
+    if (data.favorites) { favorites = fav.mergeFavorites(favorites, data.favorites); store.set('favorites', JSON.stringify(favorites)); }
     save();
     renderList();
   } catch (err) {
@@ -360,9 +425,16 @@ function render(userTurn) {
   renderLines();
   const { name, eco } = d.nameAt(tree, path);
   $('title').textContent = name || opening.name;
+  renderDrillStar();
   if (eco) $('subtitle').textContent = subtitleText(eco);
   const { total, due } = d.countPositions(d.nodeAt(tree, opening.path), opening.path, side, progress, Date.now());
   $('due').textContent = total ? `${due} of ${total} positions in this line due for review.` : '';
+}
+
+/** Star beside the drill title: favorites the opening or variation being drilled. */
+function renderDrillStar() {
+  const slot = $('drill-star');
+  slot.replaceChildren(...(openingByKey.has(d.keyOf(opening.path)) ? [starButton(opening, renderDrillStar)] : []));
 }
 
 const inTrunk = () => path.length < opening.path.length;
@@ -532,7 +604,15 @@ async function sync() {
     const merged = mergeProgress(progress, data?.progress);
     const local = localSettings();
     const settings = mergeSettings(local, data?.settings);
+    // Favorites ride along in the settings column but merge per opening, so stars from two devices combine.
+    const favs = fav.mergeFavorites(favorites, data?.settings?.favorites);
     let changedHere = false;
+    if (!fav.sameFavorites(favs, favorites)) {
+      favorites = favs;
+      store.set('favorites', JSON.stringify(favorites));
+      changedHere = true;
+      if (!$('drill').hidden) renderDrillStar();
+    }
     if (countChanged(merged, progress)) {
       progress = merged;
       store.set('progress', JSON.stringify(progress));
@@ -540,9 +620,11 @@ async function sync() {
     }
     if (settings !== local) { applySettings(settings); changedHere = true; }
     if (changedHere && !$('picker').hidden) renderList();
-    if (!data || countChanged(merged, data.progress) || (data.settings?.t ?? 0) !== settings.t) {
+    if (!data || countChanged(merged, data.progress) || (data.settings?.t ?? 0) !== settings.t
+      || !fav.sameFavorites(favs, data.settings?.favorites)) {
       const { error: upErr } = await sb.from('user_data').upsert({
-        user_id: session.user.id, site: SITE, progress: merged, settings, updated_at: new Date().toISOString(),
+        user_id: session.user.id, site: SITE, progress: merged, settings: { ...settings, favorites: favs },
+        updated_at: new Date().toISOString(),
       });
       if (upErr) throw upErr;
     }

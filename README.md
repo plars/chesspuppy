@@ -5,6 +5,7 @@ A browser-based chess opening trainer: **https://plars.github.io/chesspuppy/**
 Pick an opening, and chesspuppy plays the other side,
 choosing among the known book variations so you learn what to do when your opponent deviates.
 Misses come back sooner (spaced repetition); progress is stored in your browser.
+Star openings to pin them to a Favorites list at the top of the picker.
 
 ## Run locally
 
