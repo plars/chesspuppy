@@ -12,6 +12,8 @@ body { margin: 0; background: var(--bg); color: var(--fg); }
 main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
 h1, h2 { margin: 0 0 .5rem; }
 h2 { font-size: 1.2rem; }
+h1.logo { margin: 0 0 1rem; line-height: 0; }
+h1.logo img { width: 240px; max-width: 70vw; height: auto; }
 .muted { color: var(--muted); }
 .account { margin: 0 0 1rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 8px; }
 .account p { margin: .25rem 0; }
