@@ -343,6 +343,7 @@ function newLine(again = false) {
   $('moves').textContent = '';
   $('hint-text').textContent = '';
   $('next').textContent = singleLine() ? 'Drill again' : 'Next line';
+  $('next').classList.remove('go');
   $('restart').hidden = singleLine(); // "Drill again" already does this
   if (!again) lineNo++;
   step();
@@ -465,14 +466,15 @@ function step() {
     $('hint-btn').disabled = true;
     $('moves').textContent = '';
     $('hint-text').textContent = '';
-    if (singleLine()) return setStatus('Line complete: end of book. This is the only line here. Press "Drill again" to repeat it, or pick a different opening or variation.', 'good');
+    $('next').classList.add('go');
+    if (singleLine()) return setStatus('End of line: no more book moves.\nThis is the only line here. "Drill again" repeats it, or pick a different opening or variation.', 'end');
     const name = d.nameAt(tree, path).name || opening.name;
     const { kind, branches } = d.recordLine(lineLog, name, d.keyOf(path));
-    return setStatus(`Line ${lineNo} complete: ${{
-      new: `${name}. A new variation this session.`,
-      branch: `another branch of ${name} (${branches} different branches of it so far).`,
-      repeat: `${name}, the same moves as an earlier line.`,
-    }[kind]} Press "Next line" for another.`, 'good');
+    return setStatus(`End of line ${lineNo}: no more book moves.\n${{
+      new: `${name}: a new variation this session.`,
+      branch: `Another branch of ${name} (${branches} different branches of it so far).`,
+      repeat: `${name}: the same moves as an earlier line.`,
+    }[kind]}\n"Next line" plays another; "Start over" repeats this one.`, 'end');
   }
   render(userTurn);
   $('hint-btn').disabled = !userTurn;
