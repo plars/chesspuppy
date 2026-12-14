@@ -133,6 +133,7 @@ test('recommended sides on the real opening list', async () => {
     "Queen's Gambit Declined": 'black', 'Englund Gambit': 'black', 'Benko Gambit': 'black',
     'Italian Game': 'white', 'Ruy Lopez': 'white', "King's Gambit": 'white',
     'London System': 'white', "King's Indian Attack": 'white', 'English Opening': 'white',
+    'Vienna Gambit, with Max Lange Defense': 'white', 'Marienbad System': 'black', 'Creepy Crawly Formation': 'white',
   };
   for (const [name, side] of Object.entries(expect)) assert.equal(sides.get(name), side, name);
 });
