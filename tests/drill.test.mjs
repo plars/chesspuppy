@@ -28,9 +28,9 @@ test('counts user positions and prefers due branches', () => {
 
 test('variation states, targets and surprises', () => {
   const vars = d.variationsIn(tree, italian, 'white');
-  assert.deepEqual(vars.map((v) => v.name), ['Italian Game', 'Two Knights', 'Giuoco Piano']); // shallow first
+  assert.deepEqual(vars.map((v) => v.name), ['Two Knights', 'Giuoco Piano']); // Italian Game lies inside both
   assert.equal(d.variationsIn(tree, ['h4'], 'white').length, 0); // not in the tree
-  const tk = vars[1].path;
+  const tk = vars[0].path;
   assert.deepEqual(d.yourPositions(tree, tk, 'white'), ['', 'e4 e5', 'e4 e5 Nf3 Nc6', d.keyOf(italian.concat('Nf6'))]);
   const ok = d.grade(undefined, true, 0); // box 1, due in a day
   const learnedTrunk = Object.fromEntries(d.yourPositions(tree, italian, 'white').map((k) => [k, ok]));
@@ -38,9 +38,12 @@ test('variation states, targets and surprises', () => {
   assert.deepEqual(d.variationState(tree, tk, 'white', learnedTrunk, 1), { state: 'learning', total: 4, todo: 1 });
   assert.equal(d.variationState(tree, italian, 'white', learnedTrunk, 1).state, 'learned');
   assert.equal(d.variationState(tree, italian, 'white', learnedTrunk, 2 * 86400000).state, 'review');
-  assert.deepEqual(d.tally(tree, vars, 'white', learnedTrunk, 1), { learned: 1, review: 0 });
-  assert.equal(d.pickTarget(tree, vars, 'white', {}, 0).name, 'Italian Game'); // all new: main line first
-  assert.equal(d.pickTarget(tree, vars, 'white', learnedTrunk, 1).name, 'Two Knights'); // half-learned before new
+  const learnedTk = { ...learnedTrunk, [d.keyOf([...italian, 'Nf6'])]: ok };
+  assert.deepEqual(d.tally(tree, vars, 'white', learnedTk, 1), { learned: 1, review: 0 });
+  assert.equal(d.pickTarget(tree, vars, 'white', {}, 0).name, 'Two Knights'); // all new: first one
+  assert.equal(d.pickTarget(tree, vars, 'white', learnedTk, 1).name, 'Giuoco Piano'); // skips learned
+  assert.equal(d.pickTarget(tree, vars, 'white', { ...learnedTk, [d.keyOf(tk.slice(0, 2))]: d.grade(ok, false, 1) }, 1).name,
+    'Two Knights'); // a miss makes it half-learned again, which comes first
   const node = d.nodeAt(tree, italian);
   assert.equal(d.surpriseMove(node, italian, 'Bc5', 'white', {}, 0, 0.5, () => 0.9), null); // roll missed
   assert.equal(d.surpriseMove(node, italian, 'Bc5', 'white', {}, 0, 0.5, () => 0.1), 'Nf6');
@@ -132,4 +135,18 @@ test('recommended sides on the real opening list', async () => {
     'London System': 'white', "King's Indian Attack": 'white', 'English Opening': 'white',
   };
   for (const [name, side] of Object.entries(expect)) assert.equal(sides.get(name), side, name);
+});
+
+test('your own alternatives can be left out', () => {
+  const t = buildTree(parseTsv(`eco\tname\tpgn
+C40\tKing's Knight\t1. e4 e5 2. Nf3
+C60\tRuy Lopez\t1. e4 e5 2. Nf3 Nc6 3. Bb5
+C68\tRuy Lopez: Morphy\t1. e4 e5 2. Nf3 Nc6 3. Bb5 a6
+C50\tItalian\t1. e4 e5 2. Nf3 Nc6 3. Bc4`));
+  const knight = ['e4', 'e5', 'Nf3'];
+  assert.equal(d.mainMove(d.nodeAt(t, [...knight, 'Nc6'])), 'Bb5'); // two named variations behind it
+  assert.deepEqual(d.variationsIn(t, knight, 'white').map((v) => v.name), ['Italian', 'Ruy Lopez: Morphy']);
+  assert.deepEqual(d.variationsIn(t, knight, 'white', false).map((v) => v.name), ['Ruy Lopez: Morphy']);
+  assert.deepEqual(d.variationsIn(t, knight, 'black', false).map((v) => v.name), ['Italian', 'Ruy Lopez: Morphy']); // White's moves are the opponent's
+  assert.deepEqual(d.namedTree(t, knight, 'white', false).kids.map((k) => k.name), ['Ruy Lopez']);
 });

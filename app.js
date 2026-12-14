@@ -88,7 +88,7 @@ function openingRow(o, label, cls = '') {
     btn.title = `${Cap(recFor(o.name))}'s opening: the app plays it and you learn ${Cap(color)}'s replies.`;
   }
   const tag = sidePref === 'auto' ? ` · ${Cap(color)}` : '';
-  btn.lastChild.textContent = `${o.eco}${tag}${varSummary(d.variationsIn(tree, o.path, color), color)}`;
+  btn.lastChild.textContent = `${o.eco}${tag}${varSummary(d.variationsIn(tree, o.path, color, mine()), color)}`;
   btn.onclick = () => startDrill(o, color);
   li.append(starButton(o, keepPlace), btn);
   return li;
@@ -295,6 +295,14 @@ let target; // the variation this run heads for, { name, eco, path }; its path a
 const SURPRISE_CHANCE = 0.35; // per opponent move that has other book replies
 
 $('surprises').checked = store.get('surprises') !== 'off';
+$('alternatives').checked = store.get('alternatives') !== 'off';
+/** Whether variations named after the user's own alternative book moves are drilled (see d.bookMoves). */
+const mine = () => $('alternatives').checked;
+$('alternatives').onchange = () => {
+  store.set('alternatives', mine() ? 'on' : 'off');
+  touchSettings();
+  if (chess) newLine();
+};
 $('surprises').onchange = () => { store.set('surprises', $('surprises').checked ? 'on' : 'off'); touchSettings(); };
 
 $('hints').checked = store.get('hints') === 'on';
@@ -341,7 +349,7 @@ function subtitleText(eco) {
  * session: hinted answers aren't graded, so with hints on the same one would otherwise come up every time.
  */
 function chooseTarget(from) {
-  const all = d.variationsIn(tree, from, side);
+  const all = d.variationsIn(tree, from, side, mine());
   const fresh = all.filter((x) => !played.has(d.keyOf(x.path)));
   if (!fresh.length) played.clear(); // all played: start another round
   const v = d.pickTarget(tree, fresh.length ? fresh : all, side, progress, Date.now());
@@ -370,7 +378,7 @@ function newLine(again = false) {
 }
 
 /** Only one variation to drill here, so every run plays the same moves. */
-const singleLine = () => d.variationsIn(tree, opening.path, side).length <= 1;
+const singleLine = () => d.variationsIn(tree, opening.path, side, mine()).length <= 1;
 const STATE_ICON = { new: '○', learning: '◐', review: '↻', learned: '✓' };
 const STATE_TEXT = { new: 'new', learning: 'learning', review: 'due for review', learned: 'learned' };
 
@@ -390,6 +398,7 @@ function labelMoves(sans) {
 function renderLines() {
   const now = Date.now();
   const focusKey = d.keyOf(opening.path);
+  const listed = new Set(d.variationsIn(tree, opening.path, side, mine()).map((v) => d.keyOf(v.path)));
   const from = path.length >= opening.path.length ? path : opening.path;
   const context = d.nameAt(tree, from).name;
   const row = (item, label, movesFrom) => {
@@ -402,8 +411,9 @@ function renderLines() {
     btn.innerHTML = '<span><span class="nm"></span> <span class="mv"></span></span><span class="cnt"></span>';
     btn.querySelector('.nm').textContent = label;
     btn.querySelector('.mv').textContent = movesFrom === null ? '' : d.formatLine(item.path, movesFrom);
-    btn.querySelector('.cnt').textContent = item === root ? '' : total ? STATE_ICON[state] : '';
-    if (total && item !== root) btn.title = STATE_TEXT[state];
+    const shown = total && listed.has(d.keyOf(item.path)); // parents of longer variations are covered by them
+    btn.querySelector('.cnt').textContent = shown ? STATE_ICON[state] : '';
+    if (shown) btn.title = STATE_TEXT[state];
     btn.onclick = (e) => {
       e.preventDefault(); // don't toggle the surrounding <details>
       opening = item === root ? root : { name: item.name, eco: item.eco, path: item.path };
@@ -428,7 +438,7 @@ function renderLines() {
     det.append(sum, kids);
     return det;
   };
-  const ahead = d.namedTree(tree, from).kids;
+  const ahead = d.namedTree(tree, from, side, mine()).kids;
   const all = document.createElement('div');
   all.className = 'leaf';
   all.append(row(root, `All of ${root.name}`, null));
@@ -465,7 +475,7 @@ function render(userTurn) {
   renderDrillStar();
   if (eco) $('subtitle').textContent = subtitleText(eco);
   $('target').textContent = `Drilling: ${target.name}`;
-  $('due').textContent = varSummary(d.variationsIn(tree, opening.path, side), side).replace(/^ · /, `${opening.name}: `);
+  $('due').textContent = varSummary(d.variationsIn(tree, opening.path, side, mine()), side).replace(/^ · /, `${opening.name}: `);
 }
 
 /** Star beside the drill title: favorites the opening or variation being drilled. */
@@ -479,7 +489,7 @@ const inTrunk = () => path.length < opening.path.length;
 /** Book moves allowed here: the opening's own move while still reaching it, then any book move. */
 function allowedMoves() {
   if (inTrunk()) return [opening.path[path.length]];
-  return Object.keys(d.nodeAt(tree, path).c ?? {});
+  return d.bookMoves(d.nodeAt(tree, path), path, side, mine());
 }
 
 function step() {
@@ -572,7 +582,8 @@ function onUserMove(orig, dest) {
   }
   setStatus(offBook
     ? `${m.san} is not book. Try again.`
-    : `${m.san} is book, but this drill is the ${opening.name}.`, 'bad');
+    : `${m.san} is book, but ${inTrunk() ? `this drill is the ${opening.name}`
+      : '"My alternatives" is off, so only the main move counts'}.`, 'bad');
   $('moves').textContent = `Book: ${labelMoves(allowed)}`;
   render(true);
   cg.setAutoShapes(arrowsFor(allowed));
@@ -631,16 +642,18 @@ function touchSettings() {
   scheduleSync();
 }
 const localSettings = () => ({
-  side: sidePref, hints: $('hints').checked ? 'on' : 'off', surprises: $('surprises').checked ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
+  side: sidePref, hints: $('hints').checked ? 'on' : 'off', surprises: $('surprises').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
 });
 function applySettings(s) {
   if (['auto', 'white', 'black'].includes(s.side)) sidePref = s.side;
   if (s.hints === 'on' || s.hints === 'off') $('hints').checked = s.hints === 'on';
   if (s.surprises === 'on' || s.surprises === 'off') $('surprises').checked = s.surprises === 'on';
+  if (s.alternatives === 'on' || s.alternatives === 'off') $('alternatives').checked = s.alternatives === 'on';
   if (Array.isArray(s.collapsed)) { collapsed.clear(); for (const l of s.collapsed) collapsed.add(l); }
   store.set('side', sidePref);
   store.set('hints', $('hints').checked ? 'on' : 'off');
   store.set('surprises', $('surprises').checked ? 'on' : 'off');
+  store.set('alternatives', mine() ? 'on' : 'off');
   store.set('collapsed', JSON.stringify([...collapsed]));
   store.set('settingsT', String(s.t));
   for (const r of document.querySelectorAll('input[name=side]')) r.checked = r.value === sidePref;
