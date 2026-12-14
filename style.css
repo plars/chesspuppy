@@ -233,6 +233,11 @@ details:not([open]) > .section-head::before { content: '▸'; }
 main.doc { max-width: 42rem; line-height: 1.55; }
 .doc h2 { margin: 1.75rem 0 .25rem; font-size: 1.15rem; }
 .doc li { margin: .3rem 0; }
+.doc table.levels { border-collapse: collapse; margin: .5rem 0 1rem; }
+.doc .levels th, .doc .levels td { padding: .35rem .9rem .35rem 0; text-align: left; border-bottom: 1px solid var(--line); }
+.doc .levels .swatch { display: inline-block; margin-right: .5rem; vertical-align: -.05em; }
+.menu-links .info { display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid currentColor;
+  border-radius: 50%; font: italic 700 .75rem/1 Georgia, serif; }
 .menu-links .gh { width: 1.1rem; height: 1.1rem; fill: currentColor; flex: none; } /* GitHub mark from Octicons (MIT) */
 .topbar .sign-in-nav {
   min-height: 36px; padding: .3rem .9rem; border: 1px solid #f2c040; border-radius: 999px;

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About · chesspuppy</title>
+  <link rel="icon" type="image/png" href="assets/favicon-32.png?v=dev" sizes="32x32">
+  <link rel="stylesheet" href="style.css?v=dev">
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="assets/pup-nav.png?v=dev" alt="" width="49" height="44">
+        <span class="wordmark">chess<span class="puppy">puppy</span><span class="tld">.com</span></span>
+      </a>
+    </div>
+  </nav>
+  <main class="doc">
+    <h1>About chesspuppy</h1>
+    <p>chesspuppy helps you learn chess openings by playing them. Pick an opening, and you play your side's
+      moves while chesspuppy plays the other side. It brings back the moves you miss more often, and the ones
+      you know less often, until they stick. It's free, has no ads, and works without an account.</p>
+
+    <h2>Getting started</h2>
+    <ol>
+      <li><strong>Pick a side.</strong> "Recommended" plays each opening from the side it's usually learned
+        for, for example White in the Italian Game and Black in the Sicilian. Choose White or Black to always
+        play that side. Openings the other side chooses are marked <em>you face it</em>.</li>
+      <li><strong>Pick an opening.</strong> Search by name or ECO code (like "Najdorf" or "B90"). Tap ⓘ for
+        what the opening is trying to do, and ☆ to pin it to the top of the list.</li>
+      <li><strong>Play your moves.</strong> Drag or tap a piece on the board. If the move is in the opening
+        book, chesspuppy answers. If not, it says so and you try again.</li>
+    </ol>
+
+    <h2>Variations</h2>
+    <p>An opening branches into named <strong>variations</strong>, depending on how each side replies.
+      chesspuppy drills one variation at a time; the Variations panel shows which one ("Drilling: …")
+      and the variations ahead from the current position.</p>
+    <ul>
+      <li><strong>Next variation</strong> moves on to another variation, choosing the ones you're still
+        learning first, then ones due for review, then new ones.</li>
+      <li><strong>Start over</strong> repeats the variation you just played.</li>
+      <li>Variations that ask the same moves of you, and differ only in the opponent's last reply, are
+        drilled as one: there's nothing new for you to learn in the other.</li>
+    </ul>
+    <p>The icons in the Variations panel show where you stand:
+      ○ new · ◐ learning · ✓ learned · ★ practiced · ↻ due for review · ▶ drilling now.</p>
+
+    <h2>Settings (☰ menu)</h2>
+    <ul>
+      <li><strong>Show hints</strong> draws arrows for the move to play. Moves played with a hint count as
+        learned, but not as practiced.</li>
+      <li><strong>Surprises</strong> lets the opponent sometimes leave the planned variation, so you also learn
+        what to do when they don't play the expected move.</li>
+      <li><strong>Advanced variations</strong> also drills variations named after your own alternative moves.
+        Off, you learn one main move at each turn.</li>
+    </ul>
+
+    <h2>Levels</h2>
+    <p>Every position where it's your move has a level. It goes up as you answer it right over time, and
+      drops back when you miss it. This is <em>spaced repetition</em>: a position comes back just as you're
+      about to forget it, which is when practice does the most good.</p>
+    <table class="levels">
+      <thead><tr><th>Level</th><th>What it means</th><th>Comes back in</th></tr></thead>
+      <tbody>
+        <tr><td><span class="swatch l0"></span>Needs work</td><td>You missed it last time</td><td>Right away</td></tr>
+        <tr><td><span class="swatch l1"></span>Learned</td><td>You've played it, with a hint</td><td>Right away</td></tr>
+        <tr><td><span class="swatch l2"></span>Practiced</td><td>Right without a hint</td><td>1 day</td></tr>
+        <tr><td><span class="swatch l3"></span>Reviewed</td><td>Right again when it came back</td><td>3 days</td></tr>
+        <tr><td><span class="swatch l4"></span>Solid</td><td>Right at the 3-day review</td><td>7 days</td></tr>
+        <tr><td><span class="swatch l5"></span>Strong</td><td>Right at the 7-day review</td><td>21 days</td></tr>
+        <tr><td><span class="swatch l6"></span>Mastered</td><td>Right at the 21-day review</td><td>60 days</td></tr>
+      </tbody>
+    </table>
+    <p>Answering a position again before it's due is good practice, but it doesn't move it up a level: only
+      remembering it after a break does. A miss at any level sends it back to "Needs work".</p>
+    <p>A <strong>variation</strong> is <em>learned</em> once you've played all of your moves in it, and
+      <em>practiced</em> once you've answered all of them right without hints. An <strong>opening</strong> is
+      <em>mastered</em> 🏆 when every one of its variations is practiced.</p>
+
+    <h2>Ranks and progress</h2>
+    <p>The chess piece in the top bar is your rank. Tap it to see your progress: positions played today, your
+      levels, how far along each opening is, and the positions you miss most.</p>
+    <table class="levels">
+      <thead><tr><th>Rank</th><th>Positions practiced</th></tr></thead>
+      <tbody>
+        <tr><td>♟ Pawn</td><td>0</td></tr>
+        <tr><td>♞ Knight</td><td>10</td></tr>
+        <tr><td>♝ Bishop</td><td>30</td></tr>
+        <tr><td>♜ Rook</td><td>75</td></tr>
+        <tr><td>♛ Queen</td><td>150</td></tr>
+        <tr><td>♚ King</td><td>300</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Saving your progress</h2>
+    <p>Without an account, your progress is saved in this browser only. <strong>Sign in</strong> (GitHub,
+      Google or an emailed code) to keep it in sync across your devices; what you've done as a guest comes
+      along. You can also use <strong>Export progress</strong> and <strong>Import progress</strong> at the
+      bottom of the openings list to keep your own backup. See the <a href="privacy.html">privacy policy</a>
+      for what an account stores.</p>
+
+    <h2>Where the openings come from</h2>
+    <p>The opening names and moves come from the
+      <a href="https://github.com/lichess-org/chess-openings">lichess chess-openings</a> list (public domain).
+      chesspuppy is open source under the GPL-3.0: the <a href="https://github.com/plars/chesspuppy">code is on
+      GitHub</a>, and you can <a href="https://github.com/plars/chesspuppy/issues">report a problem or suggest
+      an idea</a> there.</p>
+
+    <p><a href="./">← Back to chesspuppy</a></p>
+  </main>
+</body>
+</html>
