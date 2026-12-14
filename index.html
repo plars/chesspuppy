@@ -46,6 +46,7 @@
   </div>
 
   <main id="picker">
+    <h1 class="sr-only">Chess openings</h1>
     <fieldset class="side">
       <legend>Play as</legend>
       <label><input type="radio" name="side" value="auto" checked> Recommended</label>
@@ -59,7 +60,8 @@
     <div id="openings"></div>
     <footer class="backup">
       <button id="export" type="button">Export progress</button>
-      <label class="button">Import progress <input id="import" type="file" accept="application/json" hidden></label>
+      <button id="import-btn" type="button">Import progress</button>
+      <input id="import" type="file" accept="application/json" hidden>
     </footer>
   </main>
 

@@ -220,27 +220,35 @@ function sectionEl(letter, rows, searching) {
   const id = `section-help-${letter}`;
   const sec = document.createElement('section');
   sec.dataset.sec = letter;
-  // The popover sits outside <summary>: clicks inside it would otherwise fold the section.
-  sec.innerHTML = `<details><summary class="section-head"><h3></h3><button type="button" class="info"
+  // A heading with a show/hide button, not <details>: a <summary> can't hold the ⓘ button for screen readers.
+  sec.innerHTML = `<div class="section-head"><h3><button type="button" class="fold"></button></h3><button type="button" class="info"
       popovertarget="${id}" aria-label="What are ${d.ECO_SECTIONS[letter].toLowerCase()}?">i</button>
-      <p class="moves"></p></summary><ul></ul></details>
+      <p class="moves"></p></div><ul></ul>
     <div popover id="${id}" class="help"><h4></h4><p class="moves"></p><p class="text"></p>
       <p class="muted small">Sections follow the ECO codes (A–E) that chess books and databases use.</p>
       <button type="button" popovertarget="${id}" popovertargetaction="hide">Close</button></div>`;
-  sec.querySelector('h3').textContent = `${d.ECO_SECTIONS[letter]} (${letter})`;
+  sec.querySelector('.fold').textContent = `${d.ECO_SECTIONS[letter]} (${letter})`;
   sec.querySelector('.help h4').textContent = d.ECO_SECTIONS[letter];
   for (const el of sec.querySelectorAll('.moves')) el.textContent = help.moves;
   sec.querySelector('.help .text').textContent = help.text;
   sec.querySelector('ul').append(...rows);
-  const det = sec.querySelector('details');
-  det.open = searching || !collapsed.has(letter);
-  det.ontoggle = () => {
+  foldable(sec, letter, searching);
+  return sec;
+}
+/** Show/hide a section's list from its heading button (or a click anywhere on the head), remembering the choice. */
+function foldable(sec, key, searching) {
+  const btn = sec.querySelector('.fold'), list = sec.querySelector('ul');
+  const set = (open) => { btn.setAttribute('aria-expanded', String(open)); list.hidden = !open; };
+  set(searching || !collapsed.has(key));
+  sec.querySelector('.section-head').onclick = (e) => {
+    if (e.target.closest('.info')) return;
+    const open = list.hidden;
+    set(open);
     if (searching) return; // forced open for search; don't overwrite the saved choice
-    if (det.open) collapsed.delete(letter); else collapsed.add(letter);
+    if (open) collapsed.delete(key); else collapsed.add(key);
     store.set('collapsed', JSON.stringify([...collapsed]));
     touchSettings();
   };
-  return sec;
 }
 
 /** Favorites, pinned above the ECO sections. Collapsible like them; always open while searching. */
@@ -248,17 +256,10 @@ function favoritesEl(rows, searching) {
   const sec = document.createElement('section');
   sec.dataset.sec = 'fav';
   sec.className = 'favorites';
-  sec.innerHTML = `<details><summary class="section-head"><h3>★ Favorites</h3>
-    <p class="moves">Tap ★ again to remove one.</p></summary><ul></ul></details>`;
+  sec.innerHTML = `<div class="section-head"><h3><button type="button" class="fold"><span aria-hidden="true">★</span> Favorites</button></h3>
+    <p class="moves">Tap ★ again to remove one.</p></div><ul></ul>`;
   sec.querySelector('ul').append(...rows);
-  const det = sec.querySelector('details');
-  det.open = searching || !collapsed.has('fav');
-  det.ontoggle = () => {
-    if (searching) return;
-    if (det.open) collapsed.delete('fav'); else collapsed.add('fav');
-    store.set('collapsed', JSON.stringify([...collapsed]));
-    touchSettings();
-  };
+  foldable(sec, 'fav', searching);
   return sec;
 }
 
@@ -318,6 +319,7 @@ $('export').onclick = () => {
   a.click();
   URL.revokeObjectURL(a.href);
 };
+$('import-btn').onclick = () => $('import').click();
 $('import').onchange = async (e) => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -414,6 +416,10 @@ function showHint(force = false) {
 
 function show(view) {
   for (const v of ['picker', 'progress', 'drill', 'account-page']) $(v).hidden = view !== v;
+  // Screen readers stay on the button that was pressed (now hidden): take them to the new view's heading.
+  const h = $(view).querySelector('h1, h2');
+  h.tabIndex = -1;
+  h.focus({ preventScroll: true });
 }
 
 function startDrill(o, color) {
@@ -514,9 +520,12 @@ function renderLines() {
     btn.querySelector('.mv').textContent = movesFrom === null ? '' : d.formatLine(item.path, movesFrom);
     const shown = total && listed.has(d.keyOf(item.path)); // parents of longer variations are covered by them
     btn.querySelector('.cnt').textContent = shown ? STATE_ICON[state] : '';
+    btn.querySelector('.cnt').setAttribute('aria-hidden', 'true');
     if (shown) btn.title = STATE_TEXT[state];
+    const said = [shown && STATE_TEXT[state], btn.classList.contains('target') && 'drilling now'].filter(Boolean);
+    if (said.length) btn.querySelector('.nm').after(Object.assign(document.createElement('span'),
+      { className: 'sr-only', textContent: ` (${said.join(', ')})` }));
     btn.onclick = (e) => {
-      e.preventDefault(); // don't toggle the surrounding <details>
       opening = item === root ? root : { name: item.name, eco: item.eco, path: item.path };
       newLine();
     };
@@ -530,14 +539,25 @@ function renderLines() {
       div.append(row(item, label, movesFrom));
       return div;
     }
-    const det = document.createElement('details');
-    const sum = document.createElement('summary');
-    sum.append(row(item, label, movesFrom));
+    const wrap = document.createElement('div');
+    const head = document.createElement('div');
+    head.className = 'branch';
+    const fold = document.createElement('button');
+    fold.type = 'button';
+    fold.className = 'fold';
+    fold.setAttribute('aria-expanded', 'false');
+    fold.setAttribute('aria-label', `${label}: show ${item.kids.length} sub-variation${item.kids.length === 1 ? '' : 's'}`);
     const kids = document.createElement('div');
     kids.className = 'kids';
-    kids.append(...item.kids.map((k) => build(k, item.path.length)));
-    det.append(sum, kids);
-    return det;
+    kids.hidden = true;
+    fold.onclick = () => {
+      kids.hidden = !kids.hidden;
+      fold.setAttribute('aria-expanded', String(!kids.hidden));
+      if (!kids.hidden && !kids.childElementCount) kids.append(...item.kids.map((k) => build(k, item.path.length)));
+    };
+    head.append(fold, row(item, label, movesFrom));
+    wrap.append(head, kids);
+    return wrap;
   };
   const ahead = d.namedTree(tree, from, side, mine()).kids;
   const all = document.createElement('div');

@@ -42,9 +42,11 @@ button:hover, .button:hover { border-color: var(--fg); }
 #openings ul, #weak { list-style: none; padding: 0; margin: 0; }
 #openings h3 { margin: 0; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .5rem; margin: 1.25rem 0 .25rem; cursor: pointer; list-style: none; }
-.section-head::-webkit-details-marker { display: none; }
-.section-head::before { content: '▾'; width: 1rem; color: var(--muted); }
-details:not([open]) > .section-head::before { content: '▸'; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#openings .section-head .fold { all: unset; cursor: pointer; }
+#openings .section-head .fold:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.section-head .fold::before { content: '▾'; display: inline-block; width: 1rem; color: var(--muted); }
+.section-head .fold[aria-expanded="false"]::before { content: '▸'; }
 .section-head > .moves { padding-left: 1.5rem; }
 .section-head > .moves { flex-basis: 100%; margin: .1rem 0 0; font-size: .9rem; color: var(--muted); }
 /* #openings prefix: outranks the full-width list-row style of "#openings button" */
@@ -180,9 +182,10 @@ details:not([open]) > .section-head::before { content: '▸'; }
 .lines-head { margin: 1.25rem 0 0; }
 .lines { position: relative; max-height: 55vh; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: .25rem; }
 .lines .kids { margin-left: 1rem; border-left: 1px solid var(--line); }
-.lines summary { display: flex; align-items: center; gap: .25rem; cursor: pointer; }
-.lines summary::before { content: '▸'; width: 1rem; color: var(--muted); }
-.lines details[open] > summary::before { content: '▾'; }
+.lines .branch { display: flex; align-items: center; }
+.lines .fold { min-height: 40px; width: 1.25rem; padding: 0; border: 0; justify-content: center; color: var(--muted); }
+.lines .fold::before { content: '▸'; }
+.lines .fold[aria-expanded="true"]::before { content: '▾'; }
 .lines .leaf { padding-left: 1.25rem; }
 .lines .row {
   flex: 1; min-width: 0; min-height: 40px; padding: .3rem .5rem; border: 0; text-align: left;
