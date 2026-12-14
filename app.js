@@ -354,6 +354,7 @@ function makeBoard() {
 let root, opening, chess, path, missed, hinted, lastMove; // root: picked opening; opening: focused variation
 let pendingMove; // timer for the opponent's delayed reply
 let replay = []; // opponent moves to repeat after "Start over"
+let announce = ''; // the opponent's last move in words, e.g. "Black played 2... Nc6.", for the status (read by screen readers)
 let played = new Set(); // variations started this drill session, by key
 let target; // the variation this run heads for, { name, eco, path }; its path always extends `path`
 const SURPRISE_CHANCE = 0.35; // per opponent move that has other book replies
@@ -381,6 +382,28 @@ $('hints').onchange = () => {
 $('hint-btn').onclick = () => showHint(true);
 
 /** Show the book moves as arrows before the user moves: always with the setting on, once with the button. */
+/** Typed moves (SAN like Nf3, or squares like g1f3): for keyboard and screen reader players, same checks as a drag. */
+$('move-form').onsubmit = (e) => {
+  e.preventDefault();
+  const input = $('move-input');
+  const text = input.value.trim();
+  if (!text) return;
+  if (cg.state.movable.color !== side) {
+    if ($('status').className !== 'end') return setStatus("It isn't your move right now.", 'bad');
+    const done = $('status').textContent; // variation over: keep its summary, and have it read again
+    setStatus('', 'end');
+    return setTimeout(() => setStatus(done, 'end'), 50);
+  }
+  const sq = text.match(/^([a-h][1-8])\s*[-x]?\s*([a-h][1-8])\s*=?[qrbn]?$/i);
+  let m = null;
+  try {
+    m = new Chess(chess.fen()).move(sq ? { from: sq[1].toLowerCase(), to: sq[2].toLowerCase(), promotion: 'q' } : text);
+  } catch { /* not a legal move: chess.js throws */ }
+  if (!m) return setStatus(`${text} isn't a legal move here. Type a move like Nf3, e4 or g1f3.`, 'bad');
+  input.value = '';
+  onUserMove(m.from, m.to);
+};
+
 function showHint(force = false) {
   const on = (force || $('hints').checked) && !!d.nodeAt(tree, path).c;
   if (on) hinted = true;
@@ -439,6 +462,7 @@ function newLine(again = false) {
   lastMove = undefined;
   cg.setAutoShapes([]);
   setStatus('');
+  announce = '';
   $('moves').textContent = '';
   $('hint-text').textContent = '';
   $('next').textContent = singleLine() ? 'Drill again' : 'Next variation';
@@ -546,6 +570,9 @@ function render(userTurn) {
     check: chess.inCheck(),
     movable: { color: userTurn ? side : undefined, dests },
   });
+  // The board is drawn for sighted players; screen readers get the position as words.
+  $('board').setAttribute('aria-label', `Chessboard, ${side === 'white' ? 'White' : 'Black'} at the bottom. `
+    + `${path.length ? `Moves: ${d.formatLine(path)}.` : 'Starting position.'} ${Cap(d.sideToMove(path))} to move.`);
   renderLines();
   const { name, eco } = d.nameAt(tree, path);
   $('title').textContent = name || opening.name;
@@ -579,7 +606,9 @@ function step() {
     $('moves').textContent = '';
     $('hint-text').textContent = '';
     $('next').classList.add('go');
-    const surprise = $('status').className === 'surprise' ? `${$('status').textContent.split('\n')[0]}\n` : '';
+    const surprise = $('status').className === 'surprise' ? `${$('status').textContent.split('\n')[0]}\n`
+      : announce ? `${announce}\n` : '';
+    announce = '';
     const vs = d.variationState(tree, target.path, side, progress, Date.now());
     const how = vs.practiced ? 'Practiced ★ Every move answered without a hint.'
       : vs.learned ? 'Learned ✓ Play it again without hints to mark it practiced.'
@@ -593,7 +622,12 @@ function step() {
   if (userTurn) {
     missed = false;
     hinted = false;
-    if (!['good', 'surprise'].includes($('status').className)) setStatus('Your move.');
+    // Keep a surprise callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
+    if ($('status').className !== 'surprise') {
+      const ok = $('status').className === 'good' ? `${$('status').textContent.split('\n')[0]}\n` : '';
+      setStatus(`${ok}${announce ? `${announce} ` : ''}Your move.`, ok ? 'good' : '');
+    }
+    announce = '';
     return showHint();
   }
   const planned = target.path[path.length];
@@ -616,6 +650,8 @@ function play(san, planned = san) {
     setStatus(`Surprise! ${moveText(san)} instead of ${moveText(planned)}.\n`
       + `That leaves ${was} and heads for ${target.name}.\n`
       + 'Before you reply, ask what it changed: a threat, a loose piece, a free move?', 'surprise');
+  } else {
+    announce = `${Cap(d.sideToMove(path.slice(0, -1)))} played ${d.formatLine(path, path.length - 1)}.`;
   }
   step();
 }

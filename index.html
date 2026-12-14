@@ -126,11 +126,17 @@
       </div>
     </header>
     <div class="layout">
-      <div id="board" class="board"></div>
+      <div id="board" class="board" role="img" aria-label="Chessboard"></div>
       <section class="panel">
         <p id="target" class="target-line"></p>
         <details id="about" class="about"><summary>About the <span id="about-name"></span></summary><p id="about-text"></p></details>
         <p id="status" aria-live="polite"></p>
+        <form id="move-form" class="move-form">
+          <label for="move-input">Type your move</label>
+          <input id="move-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+            placeholder="e.g. Nf3, e4 or g1f3" aria-describedby="status">
+          <button type="submit">Play</button>
+        </form>
         <p id="hint-text" class="hint"></p>
         <p id="moves" class="muted"></p>
         <p id="due" class="muted"></p>
