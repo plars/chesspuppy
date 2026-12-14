@@ -20,8 +20,8 @@ the opponent does not always follow the main line, and you must know the book re
 ## Data
 
 - Source: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), CC0.
-  ~3,500 named lines (ECO, name, PGN) in `a.tsv` … `e.tsv`.
-- `scripts/build-tree.mjs` merges all lines into one move tree → `data/tree.json`.
+  ~3,500 named variations (ECO, name, PGN) in `a.tsv` … `e.tsv`.
+- `scripts/build-tree.mjs` merges all variations into one move tree → `data/tree.json`.
   Each node: the SAN move, an opening name if that position is named, and child moves.
 - Run once (or when upstream updates); the output is committed and shipped.
 
@@ -29,9 +29,9 @@ the opponent does not always follow the main line, and you must know the book re
 
 1. **Pick**: search/browse openings by name or ECO. Side defaults to **Recommended** (from the
    opening's name, e.g. "Defense" → Black, "Opening"/"Game"/"Attack"/"System" → White; otherwise
-   whoever plays the line's last move); White or Black overrides it.
+   whoever plays the variation's last move); White or Black overrides it.
 2. **Drill**: each run heads for one named **variation**, shown as "Drilling: …": half-learned
-   ones first, then due reviews, then new ones, main (shallow) lines first, without repeating one
+   ones first, then due reviews, then new ones, main (shallow) variations first, without repeating one
    in a session until all have come up. The app plays the opponent's moves. If the variation ends
    on the opponent's move and the book has a reply, you answer it too. On your turn any book move
    is correct; another one switches to a variation it leads to. A wrong move shows the book moves
@@ -60,10 +60,10 @@ Accounts, sync, engine analysis, live API calls.
 
 - Master-game stats from the Lichess opening explorer (needs a token since 2025), fetched once
   by a script and saved to JSON: weight opponent replies by frequency, mark the main move,
-  extend lines deeper.
+  extend variations deeper.
 
 ## Known limits
 
 - The tree knows named moves, not good moves: dubious gambits are included.
-- Lines are ~4–15 moves deep.
-- Multiple book moves on your turn have no "main" marker until the stats are added.
+- Variations are ~4–15 moves deep.
+- With Advanced variations off, your main move is guessed (most named variations behind it) until the stats are added.

@@ -363,7 +363,7 @@ function chooseTarget(from) {
 function newLine(again = false) {
   replay = again ? path : [];
   if (!again) target = chooseTarget(opening.path);
-  clearTimeout(pendingMove); // a reply queued for the previous line must not land on this one
+  clearTimeout(pendingMove); // a reply queued for the previous run must not land on this one
   chess = new Chess();
   path = [];
   lastMove = undefined;
@@ -392,7 +392,7 @@ function labelMoves(sans) {
 }
 
 /**
- * Variations panel: the named lines still reachable from the current position (or from the
+ * Variations panel: the named variations still reachable from the current position (or from the
  * focused variation while its moves are being played). Rows drill that variation.
  */
 function renderLines() {

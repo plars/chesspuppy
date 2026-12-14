@@ -31,7 +31,7 @@ Supabase library.
 
 ## Credits and license
 
-- Opening names and lines: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0)
+- Opening names and variations: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0)
 - Board: [chessground](https://github.com/lichess-org/chessground) (GPL-3.0-or-later)
 - Move rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause)
 - Accounts: [supabase-js](https://github.com/supabase/supabase-js) (MIT)
