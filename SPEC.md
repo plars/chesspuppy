@@ -45,15 +45,16 @@ the opponent does not always follow the main line, and you must know the book re
    marked new, learning, due for review or learned; clicking one drills it.
    A variation isn't drilled on its own when another one asks all of the same moves of you and more, or exactly the
    same moves: variations that differ only in the opponent's last reply are one drill from the learner's side.
-   A variation counts as learned only when every one of your positions in it has been answered right again when
-   it came back for review (box 2 or higher), the same bar as "positions learned" on the Progress page.
+   A variation counts as learned once every one of your moves in it has been played (hints allowed), and as
+   practiced once every one has been answered right without a hint. A move played with a hint is recorded as seen
+   but stays due, so it comes back for practice.
    **Advanced variations** (setting, off by default): off, only your main move counts where the book has
    several (the one with the most named variations behind it), and variations named after your
    other moves are left out, including after a surprise.
    A variation is **learned** when every move it asks of you was answered correctly without a
    hint and none is due again.
 3. **Spaced repetition**: track per position (Leitner boxes); a right answer moves a position up a box only when it is due (early repeats are practice), and a miss sends it back to box 0.
-4. **Progress**: per opening, variations learned and to review. The rank piece in the top bar opens the Progress page, which shows a rank (Pawn to King, by positions learned), stat tiles, a mastery breakdown by review level, a progress bar per started opening with a nudge toward the closest to mastered, and the weakest positions.
+4. **Progress**: per opening, variations learned (every move played, hints allowed), practiced (every move right without a hint) and to review. The rank piece in the top bar opens the Progress page: a rank (Pawn to King, by positions practiced), stat tiles, positions by level (Needs work, Learned, Practiced, Reviewed, Solid, Strong, Mastered), a bar per started opening (mastered = every variation practiced) with a nudge toward the closest, and the weakest positions.
 
 ## Out of scope (v1)
 

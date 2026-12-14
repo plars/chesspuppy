@@ -34,14 +34,18 @@ test('variation states, targets and surprises', () => {
   assert.deepEqual(d.yourPositions(tree, tk, 'white'), ['', 'e4 e5', 'e4 e5 Nf3 Nc6', d.keyOf(italian.concat('Nf6'))]);
   const ok = d.grade(undefined, true, 0); // box 1, due in a day
   const learnedTrunk = Object.fromEntries(d.yourPositions(tree, italian, 'white').map((k) => [k, ok]));
-  assert.deepEqual(d.variationState(tree, tk, 'white', {}, 0), { state: 'new', total: 4, todo: 4, learned: false });
-  assert.deepEqual(d.variationState(tree, tk, 'white', learnedTrunk, 1), { state: 'learning', total: 4, todo: 1, learned: false });
+  assert.deepEqual(d.variationState(tree, tk, 'white', {}, 0), { state: 'new', total: 4, todo: 4, learned: false, practiced: false });
+  assert.deepEqual(d.variationState(tree, tk, 'white', learnedTrunk, 1), { state: 'learning', total: 4, todo: 1, learned: false, practiced: false });
   assert.equal(d.variationState(tree, italian, 'white', learnedTrunk, 1).state, 'learned');
   assert.equal(d.variationState(tree, italian, 'white', learnedTrunk, 2 * 86400000).state, 'review');
   const learnedTk = { ...learnedTrunk, [d.keyOf([...italian, 'Nf6'])]: ok };
-  assert.deepEqual(d.tally(tree, vars, 'white', learnedTk, 1), { learned: 0, review: 0 }); // box 1: not yet reviewed
-  const reviewed = Object.fromEntries(Object.keys(learnedTk).map((k) => [k, { box: 2, due: 9e15 }]));
-  assert.deepEqual(d.tally(tree, vars, 'white', reviewed, 1), { learned: 1, review: 0 });
+  assert.deepEqual(d.tally(tree, vars, 'white', learnedTk, 1), { learned: 1, practiced: 1, review: 0 });
+  // moves played with hints count as learned, not practiced, and stay due
+  const hinted = Object.fromEntries(Object.keys(learnedTk).map((k) => [k, d.seenWithHint(undefined, 1)]));
+  assert.deepEqual(d.tally(tree, vars, 'white', hinted, 1), { learned: 1, practiced: 0, review: 0 });
+  assert.equal(d.variationState(tree, tk, 'white', hinted, 1).state, 'learning');
+  assert.equal(d.seenWithHint(ok, 5), ok); // an existing entry is left alone
+  assert.equal(d.grade(d.seenWithHint(undefined, 1), true, 2).box, 1); // then right without a hint: practiced
   assert.equal(d.pickTarget(tree, vars, 'white', {}, 0).name, 'Two Knights'); // all new: first one
   assert.equal(d.pickTarget(tree, vars, 'white', learnedTk, 1).name, 'Giuoco Piano'); // skips learned
   assert.equal(d.pickTarget(tree, vars, 'white', { ...learnedTk, [d.keyOf(tk.slice(0, 2))]: d.grade(ok, false, 1) }, 1).name,

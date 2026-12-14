@@ -15,6 +15,9 @@ test('position stats', () => {
   const yesterday = new Date(2026, 11, 13, 23).getTime();
   const progress = {
     '': { box: 2, t: now }, 'e4': { box: 0, t: yesterday }, 'e4 e5': { box: 5, t: now - 60_000 },
+    'd4': { box: 0, t: now, hint: true }, 'd4 d5': { box: 1, t: yesterday },
   };
-  assert.deepEqual(s.positionStats(progress, now), { seen: 3, learned: 2, today: 2, levels: [1, 0, 1, 0, 0, 1] });
+  assert.deepEqual(s.positionStats(progress, now),
+    { seen: 5, practiced: 3, today: 3, levels: [1, 1, 1, 1, 0, 0, 1] });
+  assert.deepEqual(s.LEVELS.slice(0, 4), ['Needs work', 'Learned', 'Practiced', 'Reviewed']);
 });

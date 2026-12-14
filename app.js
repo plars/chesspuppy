@@ -48,7 +48,7 @@ const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSy
 /** Top bar: the player's rank piece, which opens the Progress page. It pops when the rank goes up. */
 let shownRankAt; // threshold of the rank on display, to spot a rank-up
 function renderRankBtn() {
-  const rank = st.rankFor(st.positionStats(progress, Date.now()).learned);
+  const rank = st.rankFor(st.positionStats(progress, Date.now()).practiced);
   const btn = $('rank-btn');
   btn.firstChild.textContent = rank.icon;
   btn.title = `Your progress · Rank: ${rank.name}`;
@@ -146,8 +146,9 @@ function aboutButton(o) {
 /** " · 12 variations · 3 learned · 2 to review", leaving out zero counts after the first. */
 function varSummary(vars, color) {
   if (!vars.length) return '';
-  const { learned, review } = d.tally(tree, vars, color, progress, Date.now());
-  return ` · ${vars.length} variation${vars.length === 1 ? '' : 's'}${learned ? ` · ${learned} learned` : ''}${review ? ` · ${review} to review` : ''}`;
+  const { learned, practiced, review } = d.tally(tree, vars, color, progress, Date.now());
+  return ` · ${vars.length} variation${vars.length === 1 ? '' : 's'}${learned ? ` · ${learned} learned` : ''}`
+    + `${practiced ? ` · ${practiced} practiced` : ''}${review ? ` · ${review} to review` : ''}`;
 }
 
 /** Re-render the list after a star click without the clicked row jumping under the pointer. */
@@ -434,10 +435,14 @@ function newLine(again = false) {
 
 /** Only one variation to drill here, so every run plays the same moves. */
 const singleLine = () => d.variationsIn(tree, opening.path, side, mine()).length <= 1;
-const STATE_ICON = { new: '○', learning: '◐', review: '↻', learned: '✓' };
-const STATE_TEXT = { new: 'new', learning: 'learning', review: 'due for review', learned: 'learned' };
-/** The state to show: "learned" only once every position has also been right when due (see variationState). */
-const shownState = (s) => (s.state === 'learned' && !s.learned ? 'learning' : s.state);
+const STATE_ICON = { new: '○', learning: '◐', learned: '✓', practiced: '★', review: '↻' };
+const STATE_TEXT = {
+  new: 'new', learning: 'learning', learned: 'learned (play it without hints to practice it)',
+  practiced: 'practiced', review: 'due for review',
+};
+/** What to show for a variation (see variationState): due for review, else practiced, learned, started or new. */
+const shownState = (s) => (s.state === 'review' ? 'review' : s.practiced ? 'practiced' : s.learned ? 'learned'
+  : s.state === 'new' ? 'new' : 'learning');
 
 /** Book moves with where each leads, e.g. "Ng5 (Knight Attack) · d4 (Open Variation)". */
 function labelMoves(sans) {
@@ -562,8 +567,8 @@ function step() {
     $('next').classList.add('go');
     const surprise = $('status').className === 'surprise' ? `${$('status').textContent.split('\n')[0]}\n` : '';
     const vs = d.variationState(tree, target.path, side, progress, Date.now());
-    const how = vs.learned ? 'Learned ✓ Every move answered without a hint, again when it came back for review.'
-      : vs.state === 'learned' ? 'All your moves answered ✓ It counts as learned once you get them right again when they come back for review.'
+    const how = vs.practiced ? 'Practiced ★ Every move answered without a hint.'
+      : vs.learned ? 'Learned ✓ Play it again without hints to mark it practiced.'
         : `${vs.todo} of your moves here still need practice.`;
     return setStatus(`${surprise}End of variation: ${target.name}\n${how}\n${singleLine()
       ? 'It\'s the only variation here: "Drill again" repeats it.'
@@ -614,8 +619,11 @@ function onUserMove(orig, dest) {
   const allowed = allowedMoves();
   if (allowed.includes(m.san)) {
     const key = d.keyOf(path);
-    if (!hinted || missed) { // a hinted answer isn't recall: leave the position due
+    if (!hinted || missed) {
       progress[key] = d.grade(progress[key], !missed, Date.now());
+      save();
+    } else if (!progress[key]) { // a hinted answer isn't recall: just note the move as seen ("Learned")
+      progress[key] = d.seenWithHint(progress[key], Date.now());
       save();
     }
     const others = inTrunk() ? [] : allowed.filter((s) => s !== m.san);
@@ -652,7 +660,7 @@ $('back').onclick = () => { show('picker'); renderList(); };
 $('progress-back').onclick = $('back').onclick;
 $('rank-btn').onclick = () => { renderProgress(); show('progress'); window.scrollTo(0, 0); };
 
-/** Each opening family the player has started: variations known (learned or due for review) out of total. */
+/** Each opening family the player has started: variations learned and practiced out of total. */
 function openingProgress() {
   const now = Date.now();
   const keys = Object.keys(progress);
@@ -664,23 +672,27 @@ function openingProgress() {
     if (!keys.some((k) => k === root || k.startsWith(`${root} `))) continue;
     const color = sideFor(g.root);
     const vars = d.variationsIn(tree, g.root.path, color, mine());
-    let known = 0, started = 0;
+    let learned = 0, practiced = 0, started = 0;
     for (const v of vars) {
       const vs = d.variationState(tree, v.path, color, progress, now);
       if (vs.state !== 'new') started++;
-      if (vs.learned) known++;
+      if (vs.learned) learned++;
+      if (vs.practiced) practiced++;
     }
-    if (started) out.push({ g, color, total: vars.length, known });
+    if (started) out.push({ g, color, total: vars.length, learned, practiced });
   }
-  return out.sort((a, b) => b.known / b.total - a.known / a.total || b.known - a.known);
+  return out.sort((a, b) => b.practiced / b.total - a.practiced / a.total || b.learned - a.learned);
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const barEl = (fraction) => {
+/** A progress bar; `behind` (optional, >= fraction) draws a lighter second fill under the main one. */
+const barEl = (fraction, behind = 0) => {
   const bar = document.createElement('span');
   bar.className = 'meter';
-  bar.innerHTML = '<span></span>';
-  bar.firstChild.style.width = `${Math.round(Math.min(1, fraction) * 100)}%`;
+  const pct = (f) => `${Math.round(Math.min(1, f) * 100)}%`;
+  bar.innerHTML = '<span class="behind"></span><span></span>';
+  bar.firstChild.style.width = pct(behind);
+  bar.lastChild.style.width = pct(fraction);
   return bar;
 };
 
@@ -688,23 +700,23 @@ function renderProgress() {
   const ps = st.positionStats(progress, Date.now());
   const ops = openingProgress();
 
-  const rank = st.rankFor(ps.learned);
+  const rank = st.rankFor(ps.practiced);
   $('rank').innerHTML = '<span class="rank-icon" aria-hidden="true"></span><div class="rank-body">'
     + '<p class="rank-name"></p><p class="muted"></p><p class="small muted rank-next"></p></div>';
   $('rank').querySelector('.rank-icon').textContent = rank.icon;
   $('rank').querySelector('.rank-name').textContent = `Rank: ${rank.name}`;
   $('rank').querySelector('.muted').textContent = ps.seen
-    ? `${plural(ps.learned, 'position')} learned`
+    ? `${plural(ps.practiced, 'position')} practiced`
     : 'Practice an opening to start climbing the ranks.';
   const next = $('rank').querySelector('.rank-next');
   next.textContent = rank.next ? `${rank.toNext} more to ${rank.next.icon} ${rank.next.name}` : 'Top rank. Keep your positions fresh!';
-  next.before(barEl(rank.next ? (ps.learned - rank.at) / (rank.next.at - rank.at) : 1));
+  next.before(barEl(rank.next ? (ps.practiced - rank.at) / (rank.next.at - rank.at) : 1));
 
-  const mastered = ops.filter((o) => o.known === o.total).length;
+  const mastered = ops.filter((o) => o.practiced === o.total).length;
   $('tiles').replaceChildren(...[
-    [ps.today, 'practiced today'],
-    [ps.seen, 'positions seen'],
-    [ops.reduce((n, o) => n + o.known, 0), 'variations known'],
+    [ps.today, `position${ps.today === 1 ? '' : 's'} played today`],
+    [ps.seen, `position${ps.seen === 1 ? '' : 's'} seen`],
+    ...[ops.reduce((n, o) => n + o.learned, 0)].map((n) => [n, `variation${n === 1 ? '' : 's'} learned`]),
     [mastered, `opening${mastered === 1 ? '' : 's'} mastered`],
   ].map(([n, label]) => {
     const tile = document.createElement('div');
@@ -715,11 +727,11 @@ function renderProgress() {
     return tile;
   }));
 
-  // Nudge toward the opening closest to being mastered.
-  const goal = ops.filter((o) => o.known < o.total).sort((a, b) => (a.total - a.known) - (b.total - b.known))[0];
+  // Nudge toward the opening closest to being mastered (every variation practiced).
+  const goal = ops.filter((o) => o.practiced < o.total).sort((a, b) => (a.total - a.practiced) - (b.total - b.practiced))[0];
   $('nudge').hidden = !goal;
   if (goal) {
-    $('nudge').textContent = `🎯 ${plural(goal.total - goal.known, 'more variation')} to master the ${goal.g.name}. Practice now`;
+    $('nudge').textContent = `🎯 Practice ${plural(goal.total - goal.practiced, 'more variation')} to master the ${goal.g.name}. Go`;
     $('nudge').onclick = () => startDrill(goal.g.root, goal.color);
   }
 
@@ -749,10 +761,10 @@ function renderProgress() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.innerHTML = '<span><span class="name"></span><span class="line"></span></span><span class="eco"></span>';
-      btn.querySelector('.name').textContent = `${o.known === o.total ? '🏆 ' : ''}${o.g.name}`;
+      btn.querySelector('.name').textContent = `${o.practiced === o.total ? '🏆 ' : ''}${o.g.name}`;
       btn.querySelector('.line').textContent = `as ${o.color}`;
-      btn.querySelector('.line').after(barEl(o.known / o.total));
-      btn.querySelector('.eco').textContent = `${o.known} of ${plural(o.total, 'variation')}`;
+      btn.querySelector('.line').after(barEl(o.practiced / o.total, o.learned / o.total));
+      btn.querySelector('.eco').textContent = `${o.learned} learned · ${o.practiced} practiced of ${o.total}`;
       btn.title = `Practice the ${o.g.name}`;
       btn.onclick = () => startDrill(o.g.root, o.color);
       li.append(btn);

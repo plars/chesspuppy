@@ -114,7 +114,9 @@ details:not([open]) > .section-head::before { content: '▸'; }
 /* Progress page: rank card, stat tiles, mastery ladder */
 #progress h3 { margin: 1.5rem 0 .5rem; }
 .meter { display: block; height: .5rem; border-radius: 1rem; background: rgb(127 127 127 / .25); overflow: hidden; }
-.meter > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.meter { position: relative; }
+.meter > span { position: absolute; inset: 0 auto 0 0; display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.meter > .behind { background: #e0a82e; opacity: .55; }
 .rank-card {
   display: flex; align-items: center; gap: 1rem; margin: .5rem 0 1rem; padding: 1rem 1.25rem;
   border: 1px solid var(--line); border-radius: 12px; background: rgb(127 127 127 / .08);
@@ -133,8 +135,8 @@ details:not([open]) > .section-head::before { content: '▸'; }
 .ladder-legend { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding: 0; margin: .6rem 0; }
 .ladder-legend li { display: flex; align-items: center; gap: .4rem; }
 .swatch { width: .8rem; height: .8rem; border-radius: 3px; }
-.l0 { background: var(--bad); } .l1 { background: #e0a82e; } .l2 { background: #9ccc65; }
-.l3 { background: #66bb6a; } .l4 { background: #2e9d52; } .l5 { background: #1b6e3a; }
+.l0 { background: var(--bad); } .l1 { background: #e0a82e; } .l2 { background: #c6d84a; } .l3 { background: #9ccc65; }
+.l4 { background: #66bb6a; } .l5 { background: #2e9d52; } .l6 { background: #1b6e3a; }
 #drill header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 #drill header p { margin: 0; }
 .layout { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
