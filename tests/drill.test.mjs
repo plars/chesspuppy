@@ -26,11 +26,25 @@ test('counts user positions and prefers due branches', () => {
   assert.equal(d.pickOpponentMove(d.nodeAt(tree, [...italian, 'Nf6', 'Ng5']), [], 'white', {}, 0), null);
 });
 
-test('counts distinct lines to tell single-line openings apart', () => {
-  assert.equal(d.countLines(d.nodeAt(tree, italian)), 2); // Two Knights and Giuoco Piano branch here
-  assert.equal(d.countLines(d.nodeAt(tree, [...italian, 'Nf6'])), 1); // Two Knights has no branches
-  assert.equal(d.countLines(d.nodeAt(tree, [...italian, 'Nf6', 'Ng5'])), 1); // end of book
-  assert.equal(d.countLines(d.nodeAt(tree, ['h4'])), 0); // not in the tree
+test('variation states, targets and surprises', () => {
+  const vars = d.variationsIn(tree, italian, 'white');
+  assert.deepEqual(vars.map((v) => v.name), ['Italian Game', 'Two Knights', 'Giuoco Piano']); // shallow first
+  assert.equal(d.variationsIn(tree, ['h4'], 'white').length, 0); // not in the tree
+  const tk = vars[1].path;
+  assert.deepEqual(d.yourPositions(tree, tk, 'white'), ['', 'e4 e5', 'e4 e5 Nf3 Nc6', d.keyOf(italian.concat('Nf6'))]);
+  const ok = d.grade(undefined, true, 0); // box 1, due in a day
+  const learnedTrunk = Object.fromEntries(d.yourPositions(tree, italian, 'white').map((k) => [k, ok]));
+  assert.deepEqual(d.variationState(tree, tk, 'white', {}, 0), { state: 'new', total: 4, todo: 4 });
+  assert.deepEqual(d.variationState(tree, tk, 'white', learnedTrunk, 1), { state: 'learning', total: 4, todo: 1 });
+  assert.equal(d.variationState(tree, italian, 'white', learnedTrunk, 1).state, 'learned');
+  assert.equal(d.variationState(tree, italian, 'white', learnedTrunk, 2 * 86400000).state, 'review');
+  assert.deepEqual(d.tally(tree, vars, 'white', learnedTrunk, 1), { learned: 1, review: 0 });
+  assert.equal(d.pickTarget(tree, vars, 'white', {}, 0).name, 'Italian Game'); // all new: main line first
+  assert.equal(d.pickTarget(tree, vars, 'white', learnedTrunk, 1).name, 'Two Knights'); // half-learned before new
+  const node = d.nodeAt(tree, italian);
+  assert.equal(d.surpriseMove(node, italian, 'Bc5', 'white', {}, 0, 0.5, () => 0.9), null); // roll missed
+  assert.equal(d.surpriseMove(node, italian, 'Bc5', 'white', {}, 0, 0.5, () => 0.1), 'Nf6');
+  assert.equal(d.surpriseMove(d.nodeAt(tree, [...italian, 'Nf6']), [...italian, 'Nf6'], 'Ng5', 'white', {}, 0, 1), null); // nothing else
 });
 
 test('named variation tree', () => {
@@ -118,12 +132,4 @@ test('recommended sides on the real opening list', async () => {
     'London System': 'white', "King's Indian Attack": 'white', 'English Opening': 'white',
   };
   for (const [name, side] of Object.entries(expect)) assert.equal(sides.get(name), side, name);
-});
-
-test('recordLine tells new variations from other branches and repeats', () => {
-  const log = new Map();
-  assert.deepEqual(d.recordLine(log, 'Two Knights', 'a'), { kind: 'new', branches: 1 });
-  assert.deepEqual(d.recordLine(log, 'Two Knights', 'b'), { kind: 'branch', branches: 2 });
-  assert.deepEqual(d.recordLine(log, 'Two Knights', 'a'), { kind: 'repeat', branches: 2 });
-  assert.deepEqual(d.recordLine(log, 'Giuoco Piano', 'c'), { kind: 'new', branches: 1 });
 });

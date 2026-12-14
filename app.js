@@ -10,7 +10,6 @@ const tree = await (await fetch('data/tree.json?v=dev')).json();
 const openings = d.listOpenings(tree);
 const groups = d.groupOpenings(openings);
 const openingByKey = new Map(openings.map((o) => [d.keyOf(o.path), o]));
-const groupByKey = new Map(groups.map((g) => [d.keyOf(g.root.path), g]));
 
 // Saved settings are prefixed: GitHub Pages project sites share one origin, so bare keys could collide.
 // The test site (/chesspuppy/test/) keeps its own copy so experiments can't touch real progress.
@@ -76,9 +75,8 @@ let side; // the color being drilled
 
 // ---------- Picker ----------
 
-function openingRow(o, label, meta, cls = '') {
+function openingRow(o, label, cls = '') {
   const color = sideFor(o);
-  const { total, due } = d.countPositions(d.nodeAt(tree, o.path), o.path, color, progress, Date.now());
   const li = document.createElement('li');
   li.className = cls;
   const btn = document.createElement('button');
@@ -90,10 +88,17 @@ function openingRow(o, label, meta, cls = '') {
     btn.title = `${Cap(recFor(o.name))}'s opening: the app plays it and you learn ${Cap(color)}'s replies.`;
   }
   const tag = sidePref === 'auto' ? ` · ${Cap(color)}` : '';
-  btn.lastChild.textContent = `${o.eco}${tag}${meta}${total ? ` · ${due}/${total} due` : ''}`;
+  btn.lastChild.textContent = `${o.eco}${tag}${varSummary(d.variationsIn(tree, o.path, color), color)}`;
   btn.onclick = () => startDrill(o, color);
   li.append(starButton(o, keepPlace), btn);
   return li;
+}
+
+/** " · 12 variations · 3 learned · 2 to review", leaving out zero counts after the first. */
+function varSummary(vars, color) {
+  if (!vars.length) return '';
+  const { learned, review } = d.tally(tree, vars, color, progress, Date.now());
+  return ` · ${vars.length} variation${vars.length === 1 ? '' : 's'}${learned ? ` · ${learned} learned` : ''}${review ? ` · ${review} to review` : ''}`;
 }
 
 /** Re-render the list after a star click without the clicked row jumping under the pointer. */
@@ -205,9 +210,8 @@ function renderList() {
     if (!familyHit && !vars.length) continue;
     families++;
     variations += vars.length;
-    const n = g.variations.length;
-    const rows = [openingRow(g.root, g.name, n ? ` · ${n} variation${n === 1 ? '' : 's'}` : '')];
-    for (const v of vars.slice(0, 5)) rows.push(openingRow(v, d.shortName(v.name, g.root.name), '', 'variation'));
+    const rows = [openingRow(g.root, g.name)];
+    for (const v of vars.slice(0, 5)) rows.push(openingRow(v, d.shortName(v.name, g.root.name), 'variation'));
     if (vars.length > 5) {
       const more = document.createElement('li');
       more.className = 'variation muted more';
@@ -219,10 +223,7 @@ function renderList() {
     sections.get(letter).push(...rows);
   }
   const favRows = fav.favoriteKeys(favorites).map((k) => openingByKey.get(k)).filter((o) => o && (!q || hit(o)))
-    .map((o) => {
-      const n = groupByKey.get(d.keyOf(o.path))?.variations.length;
-      return openingRow(o, o.name, n ? ` · ${n} variation${n === 1 ? '' : 's'}` : '');
-    });
+    .map((o) => openingRow(o, o.name));
   const anyFavs = fav.favoriteKeys(favorites).some((k) => openingByKey.has(k));
   $('hint').textContent = !q
     ? `${families} opening families. Search finds variations by name or ECO code, e.g. Najdorf or B90.`
@@ -289,7 +290,12 @@ function makeBoard() {
 let root, opening, chess, path, missed, hinted, lastMove; // root: picked opening; opening: focused variation
 let pendingMove; // timer for the opponent's delayed reply
 let replay = []; // opponent moves to repeat after "Start over"
-let lineLog, lineNo; // lines finished this session (see d.recordLine), and the current line's number
+let played = new Set(); // variations started this drill session, by key
+let target; // the variation this run heads for, { name, eco, path }; its path always extends `path`
+const SURPRISE_CHANCE = 0.35; // per opponent move that has other book replies
+
+$('surprises').checked = store.get('surprises') !== 'off';
+$('surprises').onchange = () => { store.set('surprises', $('surprises').checked ? 'on' : 'off'); touchSettings(); };
 
 $('hints').checked = store.get('hints') === 'on';
 $('hint-btn').hidden = $('hints').checked;
@@ -305,7 +311,7 @@ $('hint-btn').onclick = () => showHint(true);
 function showHint(force = false) {
   const on = (force || $('hints').checked) && !!d.nodeAt(tree, path).c;
   if (on) hinted = true;
-  const moves = on ? allowedMoves() : [];
+  const moves = on ? (path.length < target.path.length ? [target.path[path.length]] : allowedMoves()) : [];
   cg.setAutoShapes(on ? arrowsFor(moves) : []);
   $('hint-text').textContent = on ? `Hint: ${labelMoves(moves)}` : '';
 }
@@ -316,8 +322,7 @@ function show(view) {
 
 function startDrill(o, color) {
   root = opening = o;
-  lineLog = new Map();
-  lineNo = 0;
+  played = new Set();
   side = color;
   show('drill');
   makeBoard();
@@ -331,9 +336,25 @@ function subtitleText(eco) {
     : `${eco} · playing ${side}`;
 }
 
-/** Start a fresh line, or with `again` replay the current one: the opponent repeats its moves. */
+/**
+ * The variation to head for from `from` (see d.pickTarget), preferring ones not yet played this
+ * session: hinted answers aren't graded, so with hints on the same one would otherwise come up every time.
+ */
+function chooseTarget(from) {
+  const all = d.variationsIn(tree, from, side);
+  const fresh = all.filter((x) => !played.has(d.keyOf(x.path)));
+  if (!fresh.length) played.clear(); // all played: start another round
+  const v = d.pickTarget(tree, fresh.length ? fresh : all, side, progress, Date.now());
+  if (v) { played.add(d.keyOf(v.path)); return v; }
+  const p = [...from];
+  for (let n = d.nodeAt(tree, p); n.c; n = n.c[p.at(-1)]) p.push(Object.keys(n.c)[0]);
+  return { name: d.nameAt(tree, p).name || opening.name, eco: '', path: p };
+}
+
+/** Start the next variation, or with `again` replay the current run: the opponent repeats its moves. */
 function newLine(again = false) {
   replay = again ? path : [];
+  if (!again) target = chooseTarget(opening.path);
   clearTimeout(pendingMove); // a reply queued for the previous line must not land on this one
   chess = new Chess();
   path = [];
@@ -342,15 +363,16 @@ function newLine(again = false) {
   setStatus('');
   $('moves').textContent = '';
   $('hint-text').textContent = '';
-  $('next').textContent = singleLine() ? 'Drill again' : 'Next line';
+  $('next').textContent = singleLine() ? 'Drill again' : 'Next variation';
   $('next').classList.remove('go');
   $('restart').hidden = singleLine(); // "Drill again" already does this
-  if (!again) lineNo++;
   step();
 }
 
-/** The opening or variation being drilled has no branches, so every run plays the same moves. */
-const singleLine = () => d.countLines(d.nodeAt(tree, opening.path)) <= 1;
+/** Only one variation to drill here, so every run plays the same moves. */
+const singleLine = () => d.variationsIn(tree, opening.path, side).length <= 1;
+const STATE_ICON = { new: '○', learning: '◐', review: '↻', learned: '✓' };
+const STATE_TEXT = { new: 'new', learning: 'learning', review: 'due for review', learned: 'learned' };
 
 /** Book moves with where each leads, e.g. "Ng5 (Knight Attack) · d4 (Open Variation)". */
 function labelMoves(sans) {
@@ -375,11 +397,13 @@ function renderLines() {
     btn.type = 'button';
     btn.className = 'row';
     btn.classList.toggle('selected', d.keyOf(item.path) === focusKey);
-    const { total, due } = d.countPositions(d.nodeAt(tree, item.path), item.path, side, progress, now);
+    btn.classList.toggle('target', d.keyOf(item.path) === d.keyOf(target.path));
+    const { state, total } = d.variationState(tree, item.path, side, progress, now);
     btn.innerHTML = '<span><span class="nm"></span> <span class="mv"></span></span><span class="cnt"></span>';
     btn.querySelector('.nm').textContent = label;
     btn.querySelector('.mv').textContent = movesFrom === null ? '' : d.formatLine(item.path, movesFrom);
-    btn.querySelector('.cnt').textContent = total ? `${due}/${total} due` : '';
+    btn.querySelector('.cnt').textContent = item === root ? '' : total ? STATE_ICON[state] : '';
+    if (total && item !== root) btn.title = STATE_TEXT[state];
     btn.onclick = (e) => {
       e.preventDefault(); // don't toggle the surrounding <details>
       opening = item === root ? root : { name: item.name, eco: item.eco, path: item.path };
@@ -440,8 +464,8 @@ function render(userTurn) {
   $('title').textContent = name || opening.name;
   renderDrillStar();
   if (eco) $('subtitle').textContent = subtitleText(eco);
-  const { total, due } = d.countPositions(d.nodeAt(tree, opening.path), opening.path, side, progress, Date.now());
-  $('due').textContent = total ? `${due} of ${total} positions in this line due for review.` : '';
+  $('target').textContent = `Drilling: ${target.name}`;
+  $('due').textContent = varSummary(d.variationsIn(tree, opening.path, side), side).replace(/^ · /, `${opening.name}: `);
 }
 
 /** Star beside the drill title: favorites the opening or variation being drilled. */
@@ -461,40 +485,50 @@ function allowedMoves() {
 function step() {
   const node = d.nodeAt(tree, path);
   const userTurn = d.sideToMove(path) === side;
-  if (!node.c) {
+  // Done at the variation's end, after your reply if it ends on the opponent's move and the book has one.
+  if (!node.c || path.length > target.path.length || (path.length === target.path.length && !userTurn)) {
     render(false);
     $('hint-btn').disabled = true;
     $('moves').textContent = '';
     $('hint-text').textContent = '';
     $('next').classList.add('go');
-    if (singleLine()) return setStatus('End of line: no more book moves.\nThis is the only line here. "Drill again" repeats it, or pick a different opening or variation.', 'end');
-    const name = d.nameAt(tree, path).name || opening.name;
-    const { kind, branches } = d.recordLine(lineLog, name, d.keyOf(path));
-    return setStatus(`End of line ${lineNo}: no more book moves.\n${{
-      new: `${name}: a new variation this session.`,
-      branch: `Another branch of ${name} (${branches} different branches of it so far).`,
-      repeat: `${name}: the same moves as an earlier line.`,
-    }[kind]}\n"Next line" plays another; "Start over" repeats this one.`, 'end');
+    const surprise = $('status').className === 'surprise' ? `${$('status').textContent.split('\n')[0]}\n` : '';
+    const { state, todo } = d.variationState(tree, target.path, side, progress, Date.now());
+    const how = state === 'learned' ? 'Learned ✓ Every move answered without a hint.'
+      : `${todo} of your moves here still need practice.`;
+    return setStatus(`${surprise}End of variation: ${target.name}\n${how}\n${singleLine()
+      ? 'It\'s the only variation here: "Drill again" repeats it.'
+      : '"Next variation" moves on; "Start over" repeats this one.'}`, 'end');
   }
   render(userTurn);
   $('hint-btn').disabled = !userTurn;
   if (userTurn) {
     missed = false;
     hinted = false;
-    if (!$('status').classList.contains('good')) setStatus(`Line ${lineNo}: your move.`);
+    if (!['good', 'surprise'].includes($('status').className)) setStatus('Your move.');
     return showHint();
   }
-  const san = inTrunk()
-    ? opening.path[path.length]
-    : d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]
-      || d.pickOpponentMove(node, path, side, progress, Date.now());
-  pendingMove = setTimeout(() => play(san), 450);
+  const planned = target.path[path.length];
+  const san = d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]
+    || (!inTrunk() && $('surprises').checked
+      && d.surpriseMove(node, path, planned, side, progress, Date.now(), SURPRISE_CHANCE))
+    || planned;
+  pendingMove = setTimeout(() => play(san, planned), 450);
 }
 
-function play(san) {
+/** Opponent's move. If it leaves the planned variation, head for one in the new branch and say so. */
+function play(san, planned = san) {
   const m = chess.move(san);
   lastMove = [m.from, m.to];
   path.push(san);
+  if (san !== planned) {
+    const was = target.name;
+    target = chooseTarget(path);
+    const moveText = (x) => d.formatLine([...path.slice(0, -1), x], path.length - 1);
+    setStatus(`Surprise! ${moveText(san)} instead of ${moveText(planned)}.\n`
+      + `That leaves ${was} and heads for ${target.name}.\n`
+      + 'Before you reply, ask what it changed: a threat, a loose piece, a free move?', 'surprise');
+  }
   step();
 }
 
@@ -522,6 +556,10 @@ function onUserMove(orig, dest) {
     $('hint-text').textContent = '';
     lastMove = [m.from, m.to];
     path.push(m.san);
+    if (path.length <= target.path.length && m.san !== target.path[path.length - 1]) {
+      target = chooseTarget(path);
+      $('moves').textContent += `${$('moves').textContent ? ' · ' : ''}Now heading for ${target.name}.`;
+    }
     return step();
   }
   chess.undo();
@@ -593,14 +631,16 @@ function touchSettings() {
   scheduleSync();
 }
 const localSettings = () => ({
-  side: sidePref, hints: $('hints').checked ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
+  side: sidePref, hints: $('hints').checked ? 'on' : 'off', surprises: $('surprises').checked ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
 });
 function applySettings(s) {
   if (['auto', 'white', 'black'].includes(s.side)) sidePref = s.side;
   if (s.hints === 'on' || s.hints === 'off') $('hints').checked = s.hints === 'on';
+  if (s.surprises === 'on' || s.surprises === 'off') $('surprises').checked = s.surprises === 'on';
   if (Array.isArray(s.collapsed)) { collapsed.clear(); for (const l of s.collapsed) collapsed.add(l); }
   store.set('side', sidePref);
   store.set('hints', $('hints').checked ? 'on' : 'off');
+  store.set('surprises', $('surprises').checked ? 'on' : 'off');
   store.set('collapsed', JSON.stringify([...collapsed]));
   store.set('settingsT', String(s.t));
   for (const r of document.querySelectorAll('input[name=side]')) r.checked = r.value === sidePref;

@@ -30,16 +30,23 @@ the opponent does not always follow the main line, and you must know the book re
 1. **Pick**: search/browse openings by name or ECO. Side defaults to **Recommended** (from the
    opening's name, e.g. "Defense" → Black, "Opening"/"Game"/"Attack"/"System" → White; otherwise
    whoever plays the line's last move); White or Black overrides it.
-2. **Drill**: the app plays the opponent's moves, choosing a random book branch, so deviations
-   come up. On your turn any book move is correct; the app then shows the other book moves.
-   A wrong move shows the book moves and you retry. The drill ends when the tree runs out.
-   Hints: a "Show hints" setting draws the book moves before you move; with it off, a "Hint"
-   button shows them once. Hinted answers don't count toward review, so the position stays due.
-   Book moves are labeled with the variation each leads to, e.g. "Ng5 (Knight Attack)".
-   **Variations panel**: the named lines still reachable from the current position; clicking one
-   drills only that line.
+2. **Drill**: each run heads for one named **variation**, shown as "Drilling: …": half-learned
+   ones first, then due reviews, then new ones, main (shallow) lines first, without repeating one
+   in a session until all have come up. The app plays the opponent's moves. If the variation ends
+   on the opponent's move and the book has a reply, you answer it too. On your turn any book move
+   is correct; another one switches to a variation it leads to. A wrong move shows the book moves
+   and you retry. "Next variation" moves on; "Start over" replays the run.
+   **Surprises** (setting, on by default): at each opponent move with other book replies, a 35%
+   chance it plays one of those instead. A callout names both moves and the variation it now heads
+   for, and asks what the move changed.
+   Hints: a "Show hints" setting draws the planned move before you move; with it off, a "Hint"
+   button shows it once. Hinted answers don't count toward review, so the position stays due.
+   **Variations panel**: the named variations still reachable from the current position, each
+   marked new, learning, due for review or learned; clicking one drills it.
+   A variation is **learned** when every move it asks of you was answered correctly without a
+   hint and none is due again.
 3. **Spaced repetition**: track per position (Leitner boxes); missed positions come back sooner.
-4. **Progress**: which openings/positions are due or weak.
+4. **Progress**: per opening, variations learned and to review; weak positions on the Progress page.
 
 ## Out of scope (v1)
 
