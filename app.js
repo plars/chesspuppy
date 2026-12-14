@@ -863,6 +863,8 @@ function renderAccount(message = '') {
       <p>Sign in to sync your progress and settings across your devices. New here? Signing in the first time
       creates your account, and the progress you already have in this browser comes with you.</p>
       <p class="account-actions sign-in-options"></p>
+      <p class="muted small">Signing in means you agree to the <a href="terms.html">terms</a>. The
+        <a href="privacy.html">privacy policy</a> lists what an account stores.</p>
       <p class="muted small note"></p>`;
     getProviders().then((list) => box.querySelector('.sign-in-options')?.replaceChildren(...list.map((p) => {
       const b = document.createElement('button');

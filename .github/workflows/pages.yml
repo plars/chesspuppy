@@ -37,8 +37,8 @@ jobs:
         run: |
           for dir in site test-src; do
             sha=$(git -C "$dir" rev-parse --short=8 HEAD)
-            sed -i "s/?v=dev/?v=$sha/g" "$dir/index.html" "$dir/app.js"
-            ! grep -n '?v=dev' "$dir/index.html" "$dir/app.js"  # fail if any tag was missed
+            sed -i "s/?v=dev/?v=$sha/g" "$dir"/*.html "$dir/app.js"
+            ! grep -n '?v=dev' "$dir"/*.html "$dir/app.js"  # fail if any tag was missed
           done
           rm -rf test-src/.git test-src/.github
           mv test-src site/test
