@@ -239,13 +239,23 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
 .signin .note { color: var(--bad); margin: 0; }
 .signin .note:empty { display: none; }
 .providers { display: flex; flex-direction: column; gap: .6rem; margin: 0 0 1rem; }
-.providers .provider {
+.signin .provider, .providers .provider {
   position: relative; width: 100%; min-height: 48px; justify-content: center; font-weight: 600;
   border: 1px solid var(--line); border-radius: 10px; background: rgb(127 127 127 / .08);
 }
-.providers .provider:hover { background: rgb(127 127 127 / .18); border-color: var(--fg); }
+.signin .provider:hover, .providers .provider:hover { background: rgb(127 127 127 / .18); border-color: var(--fg); }
 .providers .provider svg { position: absolute; left: 1rem; width: 1.35rem; height: 1.35rem; }
 #account .providers { max-width: 23rem; margin-top: .75rem; }
+.signin form { display: flex; flex-direction: column; gap: .6rem; margin: 0 0 1rem; }
+.signin form p { margin: 0; }
+.signin input { min-height: 48px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 10px;
+  background: transparent; color: var(--fg); font: inherit; }
+.signin .code-form input { text-align: center; font-size: 1.4rem; letter-spacing: .3em; }
+.signin .code-form input::placeholder { font-size: 1rem; letter-spacing: normal; }
+.signin .or { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: .9rem; }
+.signin .or::before, .signin .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.signin button.link { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted);
+  font: inherit; text-decoration: underline; cursor: pointer; }
 #account-page h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
 .account .danger { color: var(--bad); border-color: var(--bad); }
 @media (max-width: 420px) {

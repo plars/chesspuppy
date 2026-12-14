@@ -766,15 +766,18 @@ function setSyncState(text) {
   if (el) el.textContent = text;
 }
 
-const userName = (m) => m.user_name ?? m.preferred_username ?? m.full_name ?? m.name ?? 'chesspuppy user';
+const userName = (u) => {
+  const m = u.user_metadata ?? {};
+  return m.user_name ?? m.preferred_username ?? m.full_name ?? m.name ?? u.email ?? 'chesspuppy user';
+};
 
 // Login providers the app knows how to label, in button order. One shows up once it's enabled in Supabase.
 const PROVIDERS = { github: 'GitHub', google: 'Google' };
-let enabledProviders; // promise of the PROVIDERS keys enabled in Supabase, fetched once
+let enabledProviders; // promise of the PROVIDERS keys (plus 'email') enabled in Supabase, fetched once
 function getProviders() {
   enabledProviders ??= fetch(`${SB_URL}/auth/v1/settings`, { headers: { apikey: SB_KEY } })
     .then((r) => r.json())
-    .then((cfg) => Object.keys(PROVIDERS).filter((p) => cfg.external?.[p]))
+    .then((cfg) => [...Object.keys(PROVIDERS), 'email'].filter((p) => cfg.external?.[p]))
     .catch(() => ['github']); // settings unreachable: offer the original provider
   return enabledProviders;
 }
@@ -787,7 +790,7 @@ const PROVIDER_ICONS = {
 
 /** Fill `el` with one "Continue with …" button per enabled provider, logo first. */
 function providerButtons(el) {
-  getProviders().then((list) => el?.replaceChildren(...list.map((p) => {
+  getProviders().then((list) => el?.replaceChildren(...list.filter((p) => PROVIDERS[p]).map((p) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'provider';
@@ -799,11 +802,62 @@ function providerButtons(el) {
 }
 
 const signInDialog = $('sign-in-dialog');
+const emailForm = signInDialog.querySelector('.email-form');
+const codeForm = signInDialog.querySelector('.code-form');
+const signInNote = (text) => { signInDialog.querySelector('.note').textContent = text; };
+let codeEmail = ''; // where the last sign-in code went
+
 function openSignIn() {
-  signInDialog.querySelector('.note').textContent = '';
+  signInNote('');
+  codeForm.hidden = true;
   providerButtons(signInDialog.querySelector('.providers'));
+  getProviders().then((list) => { emailForm.hidden = !list.includes('email') || !codeForm.hidden; });
   signInDialog.showModal();
 }
+
+/** Email sign-in, step 1: Supabase emails a one-time code (and creates the account on first use). */
+async function sendCode(email) {
+  signInNote('');
+  const buttons = signInDialog.querySelectorAll('form button');
+  buttons.forEach((b) => { b.disabled = true; });
+  try {
+    await initAuth();
+    const { error } = await sb.auth.signInWithOtp({
+      email, options: { emailRedirectTo: location.origin + location.pathname },
+    });
+    if (error) throw error;
+    codeEmail = email;
+    codeForm.querySelector('.sent-to').textContent = email;
+    codeForm.querySelector('input').value = '';
+    emailForm.hidden = true;
+    codeForm.hidden = false;
+    codeForm.querySelector('input').focus();
+  } catch (err) {
+    signInNote(`Could not send the code: ${err.message}`);
+  } finally {
+    buttons.forEach((b) => { b.disabled = false; });
+  }
+}
+emailForm.onsubmit = (e) => {
+  e.preventDefault();
+  sendCode(emailForm.querySelector('input').value.trim());
+};
+codeForm.querySelector('.resend').onclick = () => sendCode(codeEmail);
+codeForm.querySelector('.back').onclick = () => {
+  signInNote('');
+  codeForm.hidden = true;
+  emailForm.hidden = false;
+  emailForm.querySelector('input').focus();
+};
+/** Step 2: the code from the email signs in; onAuthStateChange then syncs and redraws. */
+codeForm.onsubmit = async (e) => {
+  e.preventDefault();
+  signInNote('');
+  const token = codeForm.querySelector('input').value.replace(/\s/g, '');
+  const { error } = await sb.auth.verifyOtp({ email: codeEmail, token, type: 'email' });
+  if (error) return signInNote(`That code didn't work: ${error.message}`);
+  signInDialog.close();
+};
 signInDialog.querySelector('.close').onclick = () => signInDialog.close();
 signInDialog.onclick = (e) => { if (e.target === signInDialog) signInDialog.close(); }; // click on the backdrop
 
@@ -838,10 +892,10 @@ function renderNav() {
   if (session) {
     const m = session.user.user_metadata ?? {};
     btn.className = 'avatar';
-    btn.title = `Account (${userName(m)})`;
+    btn.title = `Account (${userName(session.user)})`;
     btn.setAttribute('aria-label', btn.title);
     const initial = document.createElement('span');
-    initial.textContent = userName(m).slice(0, 1).toUpperCase();
+    initial.textContent = userName(session.user).slice(0, 1).toUpperCase();
     btn.append(initial);
     if (m.avatar_url) {
       const img = document.createElement('img');
@@ -874,8 +928,8 @@ function renderAccount(message = '') {
       <p class="muted">Removes your account and the progress saved to it. Progress in this browser is kept.</p>
       <p class="account-actions"><button type="button" class="delete danger">Delete account</button></p>
       <p class="muted small note"></p>`;
-    box.querySelector('.via').textContent = PROVIDERS[provider] ?? provider ?? 'your account';
-    box.querySelector('.who').textContent = userName(m);
+    box.querySelector('.via').textContent = PROVIDERS[provider] ?? (provider === 'email' ? 'email' : 'your account');
+    box.querySelector('.who').textContent = userName(session.user);
     box.querySelector('.sign-out').onclick = async () => {
       await sb.auth.signOut();
       renderAccount('Signed out. Your progress stays in this browser.');
@@ -892,11 +946,9 @@ function renderAccount(message = '') {
     box.innerHTML = `<p>chesspuppy works without an account: as a guest, your progress is saved in this browser.</p>
       <p>Sign in to sync your progress and settings across your devices. New here? Signing in the first time
       creates your account, and the progress you already have in this browser comes with you.</p>
-      <div class="providers"></div>
-      <p class="muted small">Signing in means you agree to the <a href="terms.html">terms</a>. The
-        <a href="privacy.html">privacy policy</a> lists what an account stores.</p>
+      <p class="account-actions"><button type="button" class="open-sign-in">Sign in</button></p>
       <p class="muted small note"></p>`;
-    providerButtons(box.querySelector('.providers'));
+    box.querySelector('.open-sign-in').onclick = openSignIn;
   }
   const note = box.querySelector('.note');
   if (note) note.textContent = message;

@@ -83,6 +83,19 @@
     <p class="muted">Sync your progress and settings across your devices. You can use chesspuppy without
       an account, and progress will be saved in the browser but won't be available if you connect from a different device or clear the data from your browser.</p>
     <div class="providers"></div>
+    <form class="email-form" hidden>
+      <p class="or"><span>or use your email</span></p>
+      <input type="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email address">
+      <button type="submit" class="provider">Email me a sign-in code</button>
+    </form>
+    <form class="code-form" hidden>
+      <p>We emailed a code to <strong class="sent-to"></strong>. Enter it here:</p>
+      <input type="text" required inputmode="numeric" autocomplete="one-time-code" maxlength="12"
+        placeholder="Code from the email" aria-label="Sign-in code">
+      <button type="submit" class="provider">Sign in</button>
+      <p class="small"><button type="button" class="link back">Use a different email</button> ·
+        <button type="button" class="link resend">Send a new code</button></p>
+    </form>
     <p class="note" role="alert"></p>
     <p class="muted small">By signing in you agree to the <a href="terms.html">terms</a>.
       See what an account stores in the <a href="privacy.html">privacy policy</a>.</p>
