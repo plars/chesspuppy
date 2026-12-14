@@ -16,12 +16,11 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: true # a newer run builds both branches anyway
+# Build and deploy are separate jobs, as in GitHub's starter workflow: deploying from the same job that
+# uploaded sometimes failed with "No artifacts named github-pages were found" (the upload wasn't visible yet).
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: main, path: site }
@@ -47,5 +46,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
