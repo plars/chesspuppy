@@ -4,6 +4,7 @@ import { Chessground } from './vendor/chessground/chessground.min.js?v=dev';
 import * as d from './lib/drill.js?v=dev';
 import { mergeProgress, mergeSettings, countChanged } from './lib/sync.js?v=dev';
 import * as fav from './lib/favorites.js?v=dev';
+import { ABOUT } from './lib/about.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
 const tree = await (await fetch('data/tree.json?v=dev')).json();
@@ -91,7 +92,32 @@ function openingRow(o, label, cls = '') {
   btn.lastChild.textContent = `${o.eco}${tag}${varSummary(d.variationsIn(tree, o.path, color, mine()), color)}`;
   btn.onclick = () => startDrill(o, color);
   li.append(starButton(o, keepPlace), btn);
+  if (cls !== 'variation') li.append(...aboutButton(o));
   return li;
+}
+
+let aboutIds = 0;
+/** ⓘ button and popover with the family's background blurb, or nothing if it has none yet. */
+function aboutButton(o) {
+  const family = d.groupOf(o.name);
+  if (!ABOUT[family]) return [];
+  const id = `about-${aboutIds++}`;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'info';
+  b.textContent = 'i';
+  b.setAttribute('popovertarget', id);
+  b.setAttribute('aria-label', `About the ${family}`);
+  const pop = document.createElement('div');
+  pop.popover = 'auto';
+  pop.id = id;
+  pop.className = 'help';
+  pop.innerHTML = `<h4></h4><p class="moves"></p><p class="text"></p>
+    <button type="button" popovertarget="${id}" popovertargetaction="hide">Close</button>`;
+  pop.querySelector('h4').textContent = family;
+  pop.querySelector('.moves').textContent = d.formatLine(o.path);
+  pop.querySelector('.text').textContent = ABOUT[family];
+  return [b, pop];
 }
 
 /** " · 12 variations · 3 learned · 2 to review", leaving out zero counts after the first. */
@@ -335,6 +361,7 @@ function startDrill(o, color) {
   show('drill');
   makeBoard();
   $('subtitle').textContent = subtitleText(o.eco);
+  $('about').textContent = ABOUT[d.groupOf(o.name)] ?? '';
   newLine();
 }
 
