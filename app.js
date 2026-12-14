@@ -43,7 +43,24 @@ for (const [k, ok] of Object.entries(looksOurs)) {
 }
 
 let progress = JSON.parse(store.get('progress') ?? '{}');
-const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSync(); };
+const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSync(); renderRankBtn(); };
+
+/** Top bar: the player's rank piece, which opens the Progress page. It pops when the rank goes up. */
+let shownRankAt; // threshold of the rank on display, to spot a rank-up
+function renderRankBtn() {
+  const rank = st.rankFor(st.positionStats(progress, Date.now()).learned);
+  const btn = $('rank-btn');
+  btn.firstChild.textContent = rank.icon;
+  btn.title = `Your progress · Rank: ${rank.name}`;
+  btn.setAttribute('aria-label', btn.title);
+  if (shownRankAt !== undefined && rank.at > shownRankAt) {
+    btn.classList.remove('up');
+    void btn.offsetWidth; // restart the animation
+    btn.classList.add('up');
+  }
+  shownRankAt = rank.at;
+}
+renderRankBtn();
 let favorites = JSON.parse(store.get('favorites') ?? '{}'); // { "<moves>": { on, t } }, see lib/favorites.js
 const saveFavorites = () => { store.set('favorites', JSON.stringify(favorites)); scheduleSync(); };
 function toggleFavorite(o) {
@@ -629,7 +646,7 @@ function onUserMove(orig, dest) {
 
 $('back').onclick = () => { show('picker'); renderList(); };
 $('progress-back').onclick = $('back').onclick;
-$('show-progress').onclick = () => { renderProgress(); show('progress'); };
+$('rank-btn').onclick = () => { renderProgress(); show('progress'); window.scrollTo(0, 0); };
 
 /** Each opening family the player has started: variations known (learned or due for review) out of total. */
 function openingProgress() {
@@ -829,6 +846,7 @@ async function sync() {
     if (countChanged(merged, progress)) {
       progress = merged;
       store.set('progress', JSON.stringify(progress));
+      renderRankBtn();
       changedHere = true;
     }
     if (settings !== local) { applySettings(settings); changedHere = true; }

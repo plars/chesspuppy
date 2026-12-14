@@ -237,6 +237,18 @@ main.doc { max-width: 42rem; line-height: 1.55; }
   color: #f2c040; font-weight: 600; background: transparent;
 }
 .topbar .sign-in-nav:hover { background: #f2c040; color: #1f1d1b; }
+.topbar .rank-btn {
+  width: 40px; height: 40px; min-height: 0; padding: 0; justify-content: center; border: 2px solid #f2c040;
+  border-radius: 50%; background: #3a362f; color: #fdf3dc; font-size: 1.7rem; line-height: 1;
+}
+.topbar .rank-btn:hover { border-color: #fdf3dc; }
+.topbar .rank-btn.up { animation: rank-up 1.2s ease-out; }
+@keyframes rank-up {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(242 192 64 / .9); }
+  30% { transform: scale(1.35); }
+  100% { transform: scale(1); box-shadow: 0 0 0 18px rgb(242 192 64 / 0); }
+}
+@media (prefers-reduced-motion: reduce) { .topbar .rank-btn.up { animation: none; } }
 .topbar .avatar {
   position: relative; width: 40px; height: 40px; min-height: 0; padding: 0; justify-content: center;
   border: 2px solid #f2c040; border-radius: 50%; overflow: hidden; background: #3a362f;
@@ -286,3 +298,4 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
   .wordmark { font-size: 1.3rem; }
   .topbar .brand img { height: 38px; }
 }
+@media (max-width: 420px) { .topbar .wordmark .tld { display: none; } } /* room for the rank and account buttons */
