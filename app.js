@@ -761,6 +761,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const barEl = (fraction, behind = 0) => {
   const bar = document.createElement('span');
   bar.className = 'meter';
+  bar.setAttribute('aria-hidden', 'true'); // the text beside each bar already says the same
   const pct = (f) => `${Math.round(Math.min(1, f) * 100)}%`;
   bar.innerHTML = '<span class="behind"></span><span></span>';
   bar.firstChild.style.width = pct(behind);
@@ -841,7 +842,7 @@ function renderProgress() {
   const goal = ops.filter((o) => o.practiced < o.total).sort((a, b) => (a.total - a.practiced) - (b.total - b.practiced))[0];
   $('nudge').hidden = !goal;
   if (goal) {
-    $('nudge').textContent = `🎯 Practice ${plural(goal.total - goal.practiced, 'more variation')} to master the ${goal.g.name}. Go`;
+    $('nudge').textContent = `Practice ${plural(goal.total - goal.practiced, 'more variation')} to master the ${goal.g.name}. Go`;
     $('nudge').onclick = () => startDrill(goal.g.root, goal.color);
   }
 
@@ -871,7 +872,9 @@ function renderProgress() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.innerHTML = '<span><span class="name"></span><span class="line"></span></span><span class="eco"></span>';
-      btn.querySelector('.name').textContent = `${o.practiced === o.total ? '🏆 ' : ''}${o.g.name}`;
+      btn.querySelector('.name').textContent = o.g.name;
+      if (o.practiced === o.total) btn.querySelector('.name').insertAdjacentHTML('afterbegin',
+        '<span aria-hidden="true">🏆 </span><span class="sr-only">Mastered: </span>');
       btn.querySelector('.line').textContent = `as ${o.color}`;
       btn.querySelector('.line').after(barEl(o.practiced / o.total, o.learned / o.total));
       btn.querySelector('.eco').textContent = `${o.learned} learned · ${o.practiced} practiced of ${o.total}`;
@@ -1171,7 +1174,7 @@ function renderAccount(message = '') {
     $('account-title').textContent = 'Account';
     const provider = session.user.app_metadata?.provider;
     box.innerHTML = `<p>Signed in with <span class="via"></span> as <strong class="who"></strong>.</p>
-      <p class="sync-state muted"></p>
+      <p class="sync-state muted" role="status"></p>
       <p>Your progress and settings sync across every device where you sign in.</p>
       <p class="account-actions"><button type="button" class="sign-out">Sign out</button></p>
       <h3>Delete account</h3>
