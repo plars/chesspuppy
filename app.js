@@ -766,13 +766,24 @@ function setSyncState(text) {
   if (el) el.textContent = text;
 }
 
-const userName = (m) => m.user_name ?? m.preferred_username ?? m.full_name ?? 'GitHub user';
+const userName = (m) => m.user_name ?? m.preferred_username ?? m.full_name ?? m.name ?? 'chesspuppy user';
 
-async function signIn() {
+// Login providers the app knows how to label, in button order. One shows up once it's enabled in Supabase.
+const PROVIDERS = { github: 'GitHub', google: 'Google' };
+let enabledProviders; // promise of the PROVIDERS keys enabled in Supabase, fetched once
+function getProviders() {
+  enabledProviders ??= fetch(`${SB_URL}/auth/v1/settings`, { headers: { apikey: SB_KEY } })
+    .then((r) => r.json())
+    .then((cfg) => Object.keys(PROVIDERS).filter((p) => cfg.external?.[p]))
+    .catch(() => ['github']); // settings unreachable: offer the original provider
+  return enabledProviders;
+}
+
+async function signIn(provider) {
   try {
     await initAuth();
     const { error } = await sb.auth.signInWithOAuth({
-      provider: 'github', options: { redirectTo: location.origin + location.pathname },
+      provider, options: { redirectTo: location.origin + location.pathname },
     });
     if (error) throw error;
   } catch (err) {
@@ -787,7 +798,7 @@ function openAccount() {
   window.scrollTo(0, 0);
 }
 
-/** Top bar: "Sign in" for guests, the GitHub avatar (or initial) when signed in. Both open the account page. */
+/** Top bar: "Sign in" for guests, the account's avatar (or initial) when signed in. Both open the account page. */
 function renderNav() {
   const slot = $('nav-account');
   slot.replaceChildren();
@@ -824,7 +835,8 @@ function renderAccount(message = '') {
   if (session) {
     const m = session.user.user_metadata ?? {};
     $('account-title').textContent = 'Account';
-    box.innerHTML = `<p>Signed in with GitHub as <strong class="who"></strong>.</p>
+    const provider = session.user.app_metadata?.provider;
+    box.innerHTML = `<p>Signed in with <span class="via"></span> as <strong class="who"></strong>.</p>
       <p class="sync-state muted"></p>
       <p>Your progress and settings sync across every device where you sign in.</p>
       <p class="account-actions"><button type="button" class="sign-out">Sign out</button></p>
@@ -832,6 +844,7 @@ function renderAccount(message = '') {
       <p class="muted">Removes your account and the progress saved to it. Progress in this browser is kept.</p>
       <p class="account-actions"><button type="button" class="delete danger">Delete account</button></p>
       <p class="muted small note"></p>`;
+    box.querySelector('.via').textContent = PROVIDERS[provider] ?? provider ?? 'your account';
     box.querySelector('.who').textContent = userName(m);
     box.querySelector('.sign-out').onclick = async () => {
       await sb.auth.signOut();
@@ -849,9 +862,16 @@ function renderAccount(message = '') {
     box.innerHTML = `<p>chesspuppy works without an account: as a guest, your progress is saved in this browser.</p>
       <p>Sign in to sync your progress and settings across your devices. New here? Signing in the first time
       creates your account, and the progress you already have in this browser comes with you.</p>
-      <p class="account-actions"><button type="button" class="sign-in">Continue with GitHub</button></p>
+      <p class="account-actions sign-in-options"></p>
       <p class="muted small note"></p>`;
-    box.querySelector('.sign-in').onclick = signIn;
+    getProviders().then((list) => box.querySelector('.sign-in-options')?.replaceChildren(...list.map((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sign-in';
+      b.textContent = `Continue with ${PROVIDERS[p]}`;
+      b.onclick = () => signIn(p);
+      return b;
+    })));
   }
   const note = box.querySelector('.note');
   if (note) note.textContent = message;

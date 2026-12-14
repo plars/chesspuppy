@@ -22,7 +22,7 @@ Rebuild the opening tree after updating `data/raw/*.tsv`: `node scripts/build-tr
 
 ## Accounts (optional)
 
-Everything works without an account; progress is kept in the browser. Signing in with GitHub
+Everything works without an account; progress is kept in the browser. Signing in (GitHub or Google)
 syncs progress across devices through [Supabase](https://supabase.com). Guests never load the
 Supabase library.
 
