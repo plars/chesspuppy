@@ -76,6 +76,17 @@
     <ul id="weak"></ul>
   </main>
 
+  <dialog id="sign-in-dialog" class="signin" aria-labelledby="sign-in-heading" autofocus>
+    <button type="button" class="close" aria-label="Close">×</button>
+    <img src="assets/pup-nav.png?v=dev" alt="" width="64" height="58">
+    <h2 id="sign-in-heading">Sign in to chesspuppy</h2>
+    <p class="muted">Sync your progress and settings across your devices. Optional: chesspuppy works fine without
+      an account, and the progress already in this browser comes with you.</p>
+    <div class="providers"></div>
+    <p class="note" role="alert"></p>
+    <p class="muted small">By signing in you agree to the <a href="terms.html">terms</a>.
+      See what an account stores in the <a href="privacy.html">privacy policy</a>.</p>
+  </dialog>
   <main id="account-page" hidden>
     <header class="bar">
       <button id="account-back" type="button">← Back</button>
