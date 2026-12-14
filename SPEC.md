@@ -36,7 +36,7 @@ the opponent does not always follow the main line, and you must know the book re
    on the opponent's move and the book has a reply, you answer it too. On your turn any book move
    is correct; another one switches to a variation it leads to. A wrong move shows the book moves
    and you retry. "Next variation" moves on; "Start over" replays the run.
-   **Surprises** (setting, on by default): at each opponent move with other book replies, a 35%
+   **Surprises** (setting, off by default): at each opponent move with other book replies, a 35%
    chance it plays one of those instead. A callout names both moves and the variation it now heads
    for, and asks what the move changed.
    Hints: a "Show hints" setting draws the planned move before you move; with it off, a "Hint"
@@ -44,7 +44,7 @@ the opponent does not always follow the main line, and you must know the book re
    **Variations panel**: the named variations still reachable from the current position, each
    marked new, learning, due for review or learned; clicking one drills it.
    A variation whose moves all lie inside a longer one isn't drilled on its own: the longer one covers it.
-   **Advanced variations** (setting, on by default): off, only your main move counts where the book has
+   **Advanced variations** (setting, off by default): off, only your main move counts where the book has
    several (the one with the most named variations behind it), and variations named after your
    other moves are left out, including after a surprise.
    A variation is **learned** when every move it asks of you was answered correctly without a

@@ -325,8 +325,8 @@ let played = new Set(); // variations started this drill session, by key
 let target; // the variation this run heads for, { name, eco, path }; its path always extends `path`
 const SURPRISE_CHANCE = 0.35; // per opponent move that has other book replies
 
-$('surprises').checked = store.get('surprises') !== 'off';
-$('alternatives').checked = store.get('alternatives') !== 'off';
+$('surprises').checked = store.get('surprises') === 'on';
+$('alternatives').checked = store.get('alternatives') === 'on';
 /** Whether variations named after the user's own alternative book moves are drilled (see d.bookMoves). */
 const mine = () => $('alternatives').checked;
 $('alternatives').onchange = () => {
