@@ -11,6 +11,12 @@ create table if not exists public.user_data (
   primary key (user_id, site)
 );
 
+-- Size cap per row, so one account can't fill the free database. Legitimate data is far smaller: progress for
+-- every position in the opening tree (about 8,800) would be about 1.2 MB, and favorites for every opening ~0.3 MB.
+alter table public.user_data drop constraint if exists user_data_size;
+alter table public.user_data add constraint user_data_size
+  check (octet_length(progress::text) <= 2000000 and octet_length(settings::text) <= 500000);
+
 -- Row-level security: each signed-in user can only see and change their own rows.
 alter table public.user_data enable row level security;
 drop policy if exists "own rows" on public.user_data;
