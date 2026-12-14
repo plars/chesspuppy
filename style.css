@@ -126,6 +126,20 @@ details:not([open]) > .section-head::before { content: '▸'; }
 .rank-body p { margin: 0 0 .35rem; }
 .rank-name { font-size: 1.35rem; font-weight: 700; }
 .rank-card .meter { margin: .5rem 0 .35rem; height: .65rem; }
+/* Streak card and activity calendar */
+.streak-card { margin: 0 0 1rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; }
+.streak-head { display: flex; align-items: center; gap: 1rem; margin-bottom: .75rem; }
+.streak-head p { margin: 0 0 .2rem; }
+.flame { font-size: 2.6rem; line-height: 1; }
+.flame.out { filter: grayscale(1); opacity: .45; }
+.streak-now { font-size: 1.35rem; font-weight: 700; }
+.calendar { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; max-width: 22rem; }
+.calendar span { aspect-ratio: 1; border-radius: 3px; }
+.calendar .today { outline: 2px solid var(--fg); outline-offset: -1px; }
+.cal-legend { display: flex; align-items: center; gap: 3px; margin: .5rem 0 0; }
+.cal-legend span { width: .75rem; height: .75rem; border-radius: 2px; }
+.c0 { background: rgb(127 127 127 / .2); } .c1 { background: #ffd2a1; } .c2 { background: #ffa25e; }
+.c3 { background: #ff6a3d; } .c4 { background: #d93b1f; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; }
 .tile { display: flex; flex-direction: column; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 10px; }
 .tile strong { font-size: 1.6rem; }
@@ -250,6 +264,8 @@ main.doc { max-width: 42rem; line-height: 1.55; }
 }
 .topbar .rank-btn:hover { background: #3a362f; }
 .topbar .rank-btn.today { color: #ff5a4f; } /* played today */
+.topbar .rank-btn { position: relative; }
+.topbar .rank-btn .streak-n { position: absolute; right: -2px; bottom: 0; font: 700 .7rem/1 system-ui, sans-serif; }
 .topbar .rank-btn.up { animation: rank-up 1.2s ease-out; }
 @keyframes rank-up {
   0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(242 192 64 / .9); }

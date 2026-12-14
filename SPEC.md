@@ -54,7 +54,7 @@ the opponent does not always follow the main line, and you must know the book re
    A variation is **learned** when every move it asks of you was answered correctly without a
    hint and none is due again.
 3. **Spaced repetition**: track per position (Leitner boxes); a right answer moves a position up a box only when it is due (early repeats are practice), and a miss sends it back to box 0.
-4. **Progress**: per opening, variations learned (every move played, hints allowed), practiced (every move right without a hint) and to review. The rank piece in the top bar opens the Progress page: a rank (Pawn to King, by positions practiced), stat tiles, positions by level (Needs work, Learned, Practiced, Reviewed, Solid, Strong, Mastered), a bar per started opening (mastered = every variation practiced) with a nudge toward the closest, and the weakest positions.
+4. **Progress**: per opening, variations learned (every move played, hints allowed), practiced (every move right without a hint) and to review. The rank piece in the top bar opens the Progress page: a rank (Pawn to King, by positions practiced), stat tiles, positions by level (Needs work, Learned, Practiced, Reviewed, Solid, Strong, Mastered), a bar per started opening (mastered = every variation practiced) with a nudge toward the closest, and the weakest positions. Daily streaks: moves played per local day are logged (synced in settings as `days`, merged per day by the larger count); the top bar shows the current streak, and the Progress page shows current and best streak and an 18-week calendar.
 
 ## Out of scope (v1)
 

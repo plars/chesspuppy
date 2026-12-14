@@ -6,6 +6,7 @@ import { mergeProgress, mergeSettings, countChanged } from './lib/sync.js?v=dev'
 import * as fav from './lib/favorites.js?v=dev';
 import { ABOUT } from './lib/about.js?v=dev';
 import * as st from './lib/stats.js?v=dev';
+import * as streak from './lib/streak.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
 const tree = await (await fetch('data/tree.json?v=dev')).json();
@@ -45,15 +46,25 @@ for (const [k, ok] of Object.entries(looksOurs)) {
 let progress = JSON.parse(store.get('progress') ?? '{}');
 const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSync(); renderRankBtn(); };
 
+// Moves played per local day, for streaks; seeded from saved progress for players from before streaks existed.
+let days = JSON.parse(store.get('days') ?? 'null') ?? streak.seedFromProgress(progress);
+/** Count one move played now (right, wrong or hinted) toward today's streak. */
+function countMove() {
+  days = streak.bump(days, Date.now());
+  store.set('days', JSON.stringify(days));
+}
 /** Top bar: the player's rank piece, which opens the Progress page. Red once they've played today; pops on a rank-up. */
 let shownRankAt; // threshold of the rank on display, to spot a rank-up
 function renderRankBtn() {
   const ps = st.positionStats(progress, Date.now());
   const rank = st.rankFor(ps.practiced);
+  const run = streak.streaks(days, Date.now());
   const btn = $('rank-btn');
   btn.firstChild.textContent = `${rank.icon}\uFE0E`; // text style, so it takes the color (not an emoji)
-  btn.classList.toggle('today', ps.today > 0);
-  btn.title = `Your progress · Rank: ${rank.name}${ps.today ? ' · played today' : ''}`;
+  btn.lastChild.textContent = run.current > 1 ? run.current : '';
+  btn.classList.toggle('today', run.today);
+  btn.title = `Your progress · Rank: ${rank.name}${run.current > 1 ? ` · ${run.current}-day streak` : ''}`
+    + `${run.today ? ' · played today' : run.current ? ' · play today to keep your streak' : ''}`;
   btn.setAttribute('aria-label', btn.title);
   if (shownRankAt !== undefined && rank.at > shownRankAt) {
     btn.classList.remove('up');
@@ -622,13 +633,14 @@ function onUserMove(orig, dest) {
   const allowed = allowedMoves();
   if (allowed.includes(m.san)) {
     const key = d.keyOf(path);
+    countMove();
     if (!hinted || missed) {
       progress[key] = d.grade(progress[key], !missed, Date.now());
       save();
     } else if (!progress[key]) { // a hinted answer isn't recall: just note the move as seen ("Learned")
       progress[key] = d.seenWithHint(progress[key], Date.now());
       save();
-    }
+    } else save(); // nothing new for the position, but today's move count changed
     const others = inTrunk() ? [] : allowed.filter((s) => s !== m.san);
     $('moves').textContent = others.length ? `Also book here: ${labelMoves(others)}` : '';
     setStatus(missed ? `${m.san} — correct on retry.` : `${m.san} ✓`, 'good');
@@ -647,6 +659,7 @@ function onUserMove(orig, dest) {
   if (offBook) {
     missed = true;
     const key = d.keyOf(path);
+    countMove();
     progress[key] = d.grade(progress[key], false, Date.now());
     save();
   }
@@ -699,6 +712,42 @@ const barEl = (fraction, behind = 0) => {
   return bar;
 };
 
+/** Progress page: current and best streak, and a calendar of the last 18 weeks (a column per week). */
+function renderStreak() {
+  const now = Date.now();
+  const run = streak.streaks(days, now);
+  const card = $('streak');
+  card.innerHTML = '<div class="streak-head"><span class="flame" aria-hidden="true">🔥</span><div>'
+    + '<p class="streak-now"></p><p class="muted"></p></div></div><div class="calendar" role="img"></div>'
+    + '<p class="small muted cal-legend">Less <span class="c0"></span><span class="c1"></span><span class="c2"></span>'
+    + '<span class="c3"></span><span class="c4"></span> More</p>';
+  card.querySelector('.flame').classList.toggle('out', !run.today);
+  card.querySelector('.streak-now').textContent = run.current
+    ? `${run.current}-day streak` : 'No streak yet';
+  card.querySelector('.muted').textContent = [
+    run.today ? 'You played today. Come back tomorrow to keep it going.'
+      : run.current ? 'Play a move today to keep your streak.' : 'Play a move on two days in a row to start one.',
+    run.best > 1 ? `Best: ${run.best} days.` : '',
+  ].join(' ');
+  const today = streak.dayKey(now);
+  const weekday = new Date(now).getDay(); // 0 = Sunday: each column runs Sunday to Saturday
+  const start = streak.addDays(today, -weekday - 17 * 7);
+  const level = (n) => (!n ? 0 : n < 5 ? 1 : n < 15 ? 2 : n < 30 ? 3 : 4);
+  const cells = [];
+  let active = 0;
+  for (let i = 0; i <= 17 * 7 + weekday; i++) {
+    const k = streak.addDays(start, i);
+    const n = days[k] ?? 0;
+    if (n) active++;
+    const c = document.createElement('span');
+    c.className = `c${level(n)}${k === today ? ' today' : ''}`;
+    c.title = `${new Date(`${k}T12:00`).toLocaleDateString([], { month: 'short', day: 'numeric' })}: ${n} move${n === 1 ? '' : 's'}`;
+    cells.push(c);
+  }
+  card.querySelector('.calendar').replaceChildren(...cells);
+  card.querySelector('.calendar').setAttribute('aria-label', `Days played in the last 18 weeks: ${active}`);
+}
+
 function renderProgress() {
   const ps = st.positionStats(progress, Date.now());
   const ops = openingProgress();
@@ -714,6 +763,8 @@ function renderProgress() {
   const next = $('rank').querySelector('.rank-next');
   next.textContent = rank.next ? `${rank.toNext} more to ${rank.next.icon} ${rank.next.name}` : 'Top rank. Keep your positions fresh!';
   next.before(barEl(rank.next ? (ps.practiced - rank.at) / (rank.next.at - rank.at) : 1));
+
+  renderStreak();
 
   const mastered = ops.filter((o) => o.practiced === o.total).length;
   $('tiles').replaceChildren(...[
@@ -855,7 +906,13 @@ async function sync() {
     const settings = mergeSettings(local, data?.settings);
     // Favorites ride along in the settings column but merge per opening, so stars from two devices combine.
     const favs = fav.mergeFavorites(favorites, data?.settings?.favorites);
+    const mergedDays = streak.mergeDays(days, data?.settings?.days); // per day, like favorites
     let changedHere = false;
+    if (!streak.sameDays(mergedDays, days)) {
+      days = mergedDays;
+      store.set('days', JSON.stringify(days));
+      renderRankBtn();
+    }
     if (!fav.sameFavorites(favs, favorites)) {
       favorites = favs;
       store.set('favorites', JSON.stringify(favorites));
@@ -871,9 +928,9 @@ async function sync() {
     if (settings !== local) { applySettings(settings); changedHere = true; }
     if (changedHere && !$('picker').hidden) renderList();
     if (!data || countChanged(merged, data.progress) || (data.settings?.t ?? 0) !== settings.t
-      || !fav.sameFavorites(favs, data.settings?.favorites)) {
+      || !fav.sameFavorites(favs, data.settings?.favorites) || !streak.sameDays(mergedDays, data.settings?.days)) {
       const { error: upErr } = await sb.from('user_data').upsert({
-        user_id: session.user.id, site: SITE, progress: merged, settings: { ...settings, favorites: favs },
+        user_id: session.user.id, site: SITE, progress: merged, settings: { ...settings, favorites: favs, days: mergedDays },
         updated_at: new Date().toISOString(),
       });
       if (upErr) throw upErr;
