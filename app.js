@@ -583,7 +583,7 @@ function onUserMove(orig, dest) {
   setStatus(offBook
     ? `${m.san} is not book. Try again.`
     : `${m.san} is book, but ${inTrunk() ? `this drill is the ${opening.name}`
-      : '"My alternatives" is off, so only the main move counts'}.`, 'bad');
+      : '"Advanced variations" is off, so only the main move counts'}.`, 'bad');
   $('moves').textContent = `Book: ${labelMoves(allowed)}`;
   render(true);
   cg.setAutoShapes(arrowsFor(allowed));

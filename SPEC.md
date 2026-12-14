@@ -44,7 +44,7 @@ the opponent does not always follow the main line, and you must know the book re
    **Variations panel**: the named variations still reachable from the current position, each
    marked new, learning, due for review or learned; clicking one drills it.
    A variation whose moves all lie inside a longer one isn't drilled on its own: the longer one covers it.
-   **My alternatives** (setting, on by default): off, only your main move counts where the book has
+   **Advanced variations** (setting, on by default): off, only your main move counts where the book has
    several (the one with the most named variations behind it), and variations named after your
    other moves are left out, including after a surprise.
    A variation is **learned** when every move it asks of you was answered correctly without a
