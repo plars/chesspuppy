@@ -200,7 +200,8 @@ details:not([open]) > .section-head::before { content: '▸'; }
 .menu .toggle input { margin-top: .25rem; }
 .menu .toggle small { display: block; color: var(--muted); font-size: .85rem; }
 .menu-links { display: flex; flex-direction: column; margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); }
-.menu-links a { padding: .5rem 0; color: var(--fg); }
+.menu-links a { display: flex; align-items: center; gap: .5rem; padding: .5rem 0; color: var(--fg); }
+.menu-links .gh { width: 1.1rem; height: 1.1rem; fill: currentColor; flex: none; } /* GitHub mark from Octicons (MIT) */
 .topbar .sign-in-nav {
   min-height: 36px; padding: .3rem .9rem; border: 1px solid #f2c040; border-radius: 999px;
   color: #f2c040; font-weight: 600; background: transparent;
