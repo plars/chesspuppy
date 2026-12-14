@@ -109,17 +109,13 @@ test('grade moves boxes', () => {
   assert.equal(d.grade({ box: 5 }, true, 0).box, 5);
 });
 
-test('progress summary and weak positions', () => {
+test('weak positions', () => {
   const miss = (e) => d.grade(e, false, 0);
   const progress = {
     '': d.grade(d.grade(undefined, true, 0), true, 0), // white, learned
     'e4': miss(miss(undefined)), // black, missed twice
     'e4 e5': d.grade(miss(undefined), true, 0), // white, missed once, now box 1
   };
-  assert.deepEqual(d.summary(progress), {
-    white: { seen: 2, learned: 1, missed: 1 },
-    black: { seen: 1, learned: 0, missed: 1 },
-  });
   assert.deepEqual(d.weakPositions(progress).map((w) => [w.path, w.misses]), [[['e4'], 2], [['e4', 'e5'], 1]]);
   assert.equal(d.formatLine(['e4', 'e5', 'Nf3']), '1. e4 e5 2. Nf3');
   assert.equal(d.formatLine(['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'Ng5'], 5), '3... Nf6 4. Ng5');

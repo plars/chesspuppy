@@ -5,6 +5,7 @@ import * as d from './lib/drill.js?v=dev';
 import { mergeProgress, mergeSettings, countChanged } from './lib/sync.js?v=dev';
 import * as fav from './lib/favorites.js?v=dev';
 import { ABOUT } from './lib/about.js?v=dev';
+import * as st from './lib/stats.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
 const tree = await (await fetch('data/tree.json?v=dev')).json();
@@ -630,15 +631,114 @@ $('back').onclick = () => { show('picker'); renderList(); };
 $('progress-back').onclick = $('back').onclick;
 $('show-progress').onclick = () => { renderProgress(); show('progress'); };
 
-function renderProgress() {
-  const s = d.summary(progress);
-  $('summary').replaceChildren(...['white', 'black'].map((c) => {
-    const tr = document.createElement('tr');
-    for (const v of [`As ${c}`, s[c].seen, s[c].learned, s[c].missed]) {
-      tr.insertCell().textContent = v;
+/** Each opening family the player has started: variations known (learned or due for review) out of total. */
+function openingProgress() {
+  const now = Date.now();
+  const keys = Object.keys(progress);
+  const out = [];
+  for (const g of groups) {
+    // Started = practiced a position past the opening's own first move. Earlier positions (like Black's reply
+    // to 1.e4) are shared by many openings, so they alone would mark openings never drilled as started.
+    const root = d.keyOf(g.root.path);
+    if (!keys.some((k) => k === root || k.startsWith(`${root} `))) continue;
+    const color = sideFor(g.root);
+    const vars = d.variationsIn(tree, g.root.path, color, mine());
+    let known = 0, started = 0;
+    for (const v of vars) {
+      const { state } = d.variationState(tree, v.path, color, progress, now);
+      if (state !== 'new') started++;
+      if (state === 'learned' || state === 'review') known++;
     }
-    return tr;
+    if (started) out.push({ g, color, total: vars.length, known });
+  }
+  return out.sort((a, b) => b.known / b.total - a.known / a.total || b.known - a.known);
+}
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const barEl = (fraction) => {
+  const bar = document.createElement('span');
+  bar.className = 'meter';
+  bar.innerHTML = '<span></span>';
+  bar.firstChild.style.width = `${Math.round(Math.min(1, fraction) * 100)}%`;
+  return bar;
+};
+
+function renderProgress() {
+  const ps = st.positionStats(progress, Date.now());
+  const ops = openingProgress();
+
+  const rank = st.rankFor(ps.learned);
+  $('rank').innerHTML = '<span class="rank-icon" aria-hidden="true"></span><div class="rank-body">'
+    + '<p class="rank-name"></p><p class="muted"></p><p class="small muted rank-next"></p></div>';
+  $('rank').querySelector('.rank-icon').textContent = rank.icon;
+  $('rank').querySelector('.rank-name').textContent = `Rank: ${rank.name}`;
+  $('rank').querySelector('.muted').textContent = ps.seen
+    ? `${plural(ps.learned, 'position')} learned`
+    : 'Practice an opening to start climbing the ranks.';
+  const next = $('rank').querySelector('.rank-next');
+  next.textContent = rank.next ? `${rank.toNext} more to ${rank.next.icon} ${rank.next.name}` : 'Top rank. Keep your positions fresh!';
+  next.before(barEl(rank.next ? (ps.learned - rank.at) / (rank.next.at - rank.at) : 1));
+
+  const mastered = ops.filter((o) => o.known === o.total).length;
+  $('tiles').replaceChildren(...[
+    [ps.today, 'practiced today'],
+    [ps.seen, 'positions seen'],
+    [ops.reduce((n, o) => n + o.known, 0), 'variations known'],
+    [mastered, `opening${mastered === 1 ? '' : 's'} mastered`],
+  ].map(([n, label]) => {
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.innerHTML = '<strong></strong><span></span>';
+    tile.firstChild.textContent = n;
+    tile.lastChild.textContent = label;
+    return tile;
   }));
+
+  // Nudge toward the opening closest to being mastered.
+  const goal = ops.filter((o) => o.known < o.total).sort((a, b) => (a.total - a.known) - (b.total - b.known))[0];
+  $('nudge').hidden = !goal;
+  if (goal) {
+    $('nudge').textContent = `🎯 ${plural(goal.total - goal.known, 'more variation')} to master the ${goal.g.name}. Practice now`;
+    $('nudge').onclick = () => startDrill(goal.g.root, goal.color);
+  }
+
+  $('ladder').replaceChildren(...ps.levels.map((n, i) => {
+    const seg = document.createElement('span');
+    seg.className = `l${i}`;
+    seg.style.flexGrow = n;
+    return seg;
+  }));
+  $('ladder').setAttribute('aria-label', st.LEVELS.map((name, i) => `${name}: ${ps.levels[i]}`).join(', '));
+  $('ladder-legend').replaceChildren(...st.LEVELS.map((name, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="swatch l${i}"></span><span></span> <strong></strong>`;
+    li.children[1].textContent = name;
+    li.children[2].textContent = ps.levels[i];
+    return li;
+  }).reverse());
+
+  if (!ops.length) {
+    const li = document.createElement('li');
+    li.className = 'muted';
+    li.textContent = 'No openings started yet.';
+    $('my-openings').replaceChildren(li);
+  } else {
+    $('my-openings').replaceChildren(...ops.map((o) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.innerHTML = '<span><span class="name"></span><span class="line"></span></span><span class="eco"></span>';
+      btn.querySelector('.name').textContent = `${o.known === o.total ? '🏆 ' : ''}${o.g.name}`;
+      btn.querySelector('.line').textContent = `as ${o.color}`;
+      btn.querySelector('.line').after(barEl(o.known / o.total));
+      btn.querySelector('.eco').textContent = `${o.known} of ${plural(o.total, 'variation')}`;
+      btn.title = `Practice the ${o.g.name}`;
+      btn.onclick = () => startDrill(o.g.root, o.color);
+      li.append(btn);
+      return li;
+    }));
+  }
+
   const weak = d.weakPositions(progress);
   if (!weak.length) {
     const li = document.createElement('li');

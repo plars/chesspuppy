@@ -88,7 +88,7 @@ details:not([open]) > .section-head::before { content: '▸'; }
 #openings .help button { width: auto; border: 1px solid var(--line); border-radius: 6px; }
 #openings .variation button { padding-left: 2rem; font-size: .95rem; }
 #openings .more { padding: .4rem 0 .4rem 2rem; font-size: .9rem; }
-#openings button, #weak button {
+#openings button, #weak button, #my-openings button {
   width: 100%; justify-content: space-between; gap: 1rem; text-align: left;
   border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
 }
@@ -107,10 +107,34 @@ details:not([open]) > .section-head::before { content: '▸'; }
 
 .bar { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 .bar h2 { margin: 0; }
-.summary { border-collapse: collapse; margin-bottom: .5rem; }
-.summary th, .summary td { padding: .4rem .8rem; text-align: right; border-bottom: 1px solid var(--line); }
-.summary th:first-child, .summary td:first-child { text-align: left; }
-#weak .line { display: block; color: var(--muted); font-size: .9rem; }
+#weak .line, #my-openings .line { display: block; color: var(--muted); font-size: .9rem; }
+#my-openings { list-style: none; padding: 0; margin: 0; }
+#my-openings button > span:first-child { flex: 1; }
+#my-openings .meter { max-width: 20rem; margin-top: .35rem; }
+/* Progress page: rank card, stat tiles, mastery ladder */
+#progress h3 { margin: 1.5rem 0 .5rem; }
+.meter { display: block; height: .5rem; border-radius: 1rem; background: rgb(127 127 127 / .25); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.rank-card {
+  display: flex; align-items: center; gap: 1rem; margin: .5rem 0 1rem; padding: 1rem 1.25rem;
+  border: 1px solid var(--line); border-radius: 12px; background: rgb(127 127 127 / .08);
+}
+.rank-icon { font-size: 3.5rem; line-height: 1; }
+.rank-body { flex: 1; }
+.rank-body p { margin: 0 0 .35rem; }
+.rank-name { font-size: 1.35rem; font-weight: 700; }
+.rank-card .meter { margin: .5rem 0 .35rem; height: .65rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; }
+.tile { display: flex; flex-direction: column; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 10px; }
+.tile strong { font-size: 1.6rem; }
+.tile span { color: var(--muted); font-size: .9rem; }
+.nudge { width: 100%; margin-top: .75rem; justify-content: flex-start; text-align: left; border-color: var(--accent); }
+.ladder { display: flex; height: 1rem; border-radius: 1rem; overflow: hidden; background: rgb(127 127 127 / .25); }
+.ladder-legend { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding: 0; margin: .6rem 0; }
+.ladder-legend li { display: flex; align-items: center; gap: .4rem; }
+.swatch { width: .8rem; height: .8rem; border-radius: 3px; }
+.l0 { background: var(--bad); } .l1 { background: #e0a82e; } .l2 { background: #9ccc65; }
+.l3 { background: #66bb6a; } .l4 { background: #2e9d52; } .l5 { background: #1b6e3a; }
 #drill header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 #drill header p { margin: 0; }
 .layout { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
