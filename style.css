@@ -64,12 +64,27 @@ details:not([open]) > .section-head::before { content: '▸'; }
 .help h4 { margin: 0 0 .25rem; font-size: 1.1rem; }
 .help .moves { margin: 0 0 .75rem; font-weight: 600; color: var(--accent); }
 .help .text { margin: 0 0 .75rem; }
-/* ⓘ at the end of an opening row: same look as the section one, row divider continued under it */
-#openings li > .info {
-  flex: none; width: 2.75rem; min-height: 44px; padding: 0; justify-content: center; border: 0;
-  border-bottom: 1px solid var(--line); border-radius: 0; font: italic 600 1rem/1 Georgia, serif; color: var(--muted);
+/* Opening rows: star | name | ⓘ | details. The name button's ::after covers the whole row, so a click
+   anywhere picks the opening; the star and ⓘ sit above that layer. */
+#openings li.opening-row {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, max-content) auto 1fr;
+  align-items: center; border-bottom: 1px solid var(--line);
 }
-#drill .about { max-width: 46rem; margin: .25rem 0 0; font-size: .95rem; }
+#openings li.opening-row > button { width: auto; border: 0; }
+#openings li.opening-row > .pick { justify-content: flex-start; padding-right: .25rem; }
+#openings li.opening-row > .pick::after { content: ''; position: absolute; inset: 0; }
+#openings li.opening-row:hover { background: rgb(127 127 127 / .08); }
+#openings li.opening-row > .star, #openings li.opening-row > .info { position: relative; z-index: 1; }
+#openings li.opening-row > .eco { grid-column: 4; justify-self: end; padding: 0 1rem 0 .5rem; text-align: right; }
+#openings li.opening-row > .info {
+  width: 1.6rem; height: 1.6rem; min-height: 0; padding: 0; justify-content: center; border: 1px solid var(--line);
+  border-radius: 50%; font: italic 600 .95rem/1 Georgia, serif; color: var(--muted);
+}
+#openings li.opening-row > .info::after { content: ''; position: absolute; inset: -.6rem; } /* finger-sized hit area */
+#openings li.opening-row.variation > .pick { padding-left: .25rem; }
+#drill .about { margin: 0 0 .5rem; }
+#drill .about summary { cursor: pointer; color: var(--muted); }
+#drill .about p { margin: .4rem 0 0; }
 #openings .help button { width: auto; border: 1px solid var(--line); border-radius: 6px; }
 #openings .variation button { padding-left: 2rem; font-size: .95rem; }
 #openings .more { padding: .4rem 0 .4rem 2rem; font-size: .9rem; }
@@ -78,15 +93,11 @@ details:not([open]) > .section-head::before { content: '▸'; }
   border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
 }
 /* Favorites: a star in front of every opening row, and a pinned section at the top */
-#openings li:has(> .star) { display: flex; align-items: stretch; }
-#openings li > .star + button { flex: 1; min-width: 0; }
 #openings .star, #drill .star {
   flex: none; width: 2.75rem; min-height: 44px; padding: 0; justify-content: center;
   border: 0; border-radius: 0; font-size: 1.3rem; line-height: 1; color: var(--muted);
 }
-#openings .star { border-bottom: 1px solid var(--line); }
 #openings .variation .star { margin-left: 1.25rem; padding: 0; font-size: 1.3rem; }
-#openings .variation .star + button { padding-left: .25rem; }
 #openings .star.on, #drill .star.on, #openings .star:hover, #drill .star:hover { color: #e0a800; }
 #drill .title-row { display: flex; align-items: center; gap: .25rem; }
 #drill .title-row h2 { margin: 0; }
@@ -138,8 +149,9 @@ details:not([open]) > .section-head::before { content: '▸'; }
 @media (max-width: 700px) {
   main { padding: .5rem; }
   /* phones: the ECO/due details go under the name instead of squeezing it */
-  #openings li > .star + button { flex-direction: column; align-items: flex-start; justify-content: center; gap: .1rem; }
-  #openings li > .star + button .eco { white-space: normal; font-size: .9rem; }
+  #openings li.opening-row { grid-template-columns: auto minmax(0, max-content) auto 1fr; padding-bottom: .4rem; }
+  #openings li.opening-row > .pick { min-height: 40px; padding-bottom: 0; }
+  #openings li.opening-row > .eco { grid-column: 2 / -1; grid-row: 2; justify-self: start; padding: 0; white-space: normal; text-align: left; font-size: .9rem; }
   .layout { flex-direction: column; gap: .75rem; }
   .board { width: min(100%, 70vh); }
   #drill header { gap: .5rem; }

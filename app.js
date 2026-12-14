@@ -78,23 +78,28 @@ let side; // the color being drilled
 
 function openingRow(o, label, cls = '') {
   const color = sideFor(o);
+  // The name button stretches over the whole row (see .pick::after), so the ⓘ can sit right after the name.
   const li = document.createElement('li');
-  li.className = cls;
+  li.className = `opening-row ${cls}`;
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.innerHTML = '<span></span><span class="eco"></span>';
-  btn.firstChild.textContent = label;
+  btn.className = 'pick';
+  btn.textContent = label;
   if (facing(o.name, color)) {
-    btn.firstChild.insertAdjacentHTML('beforeend', ' <span class="pill">you face it</span>');
+    btn.insertAdjacentHTML('beforeend', ' <span class="pill">you face it</span>');
     btn.title = `${Cap(recFor(o.name))}'s opening: the app plays it and you learn ${Cap(color)}'s replies.`;
   }
+  const meta = document.createElement('span');
+  meta.className = 'eco';
+  meta.id = `meta-${metaIds++}`;
   const tag = sidePref === 'auto' ? ` · ${Cap(color)}` : '';
-  btn.lastChild.textContent = `${o.eco}${tag}${varSummary(d.variationsIn(tree, o.path, color, mine()), color)}`;
+  meta.textContent = `${o.eco}${tag}${varSummary(d.variationsIn(tree, o.path, color, mine()), color)}`;
+  btn.setAttribute('aria-describedby', meta.id);
   btn.onclick = () => startDrill(o, color);
-  li.append(starButton(o, keepPlace), btn);
-  if (cls !== 'variation') li.append(...aboutButton(o));
+  li.append(starButton(o, keepPlace), btn, ...(cls === 'variation' ? [] : aboutButton(o)), meta);
   return li;
 }
+let metaIds = 0;
 
 let aboutIds = 0;
 /** ⓘ button and popover with the family's background blurb, or nothing if it has none yet. */
@@ -361,7 +366,11 @@ function startDrill(o, color) {
   show('drill');
   makeBoard();
   $('subtitle').textContent = subtitleText(o.eco);
-  $('about').textContent = ABOUT[d.groupOf(o.name)] ?? '';
+  const about = ABOUT[d.groupOf(o.name)];
+  $('about').hidden = !about;
+  $('about').open = false;
+  $('about-name').textContent = d.groupOf(o.name);
+  $('about-text').textContent = about ?? '';
   newLine();
 }
 
