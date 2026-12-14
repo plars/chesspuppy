@@ -22,9 +22,21 @@
         <span class="wordmark">chess<span class="puppy">puppy</span><span class="tld">.com</span></span>
       </a>
       <!-- filled by app.js: "Sign in" for guests, the account avatar when signed in -->
-      <div id="nav-account" class="nav-account"></div>
+      <div class="nav-right">
+        <div id="nav-account" class="nav-account"></div>
+        <button type="button" class="menu-btn" popovertarget="menu" aria-label="Menu: settings">☰</button>
+      </div>
     </div>
   </nav>
+  <div id="menu" class="menu" popover>
+    <h2>Settings</h2>
+    <label class="toggle"><input id="hints" type="checkbox">
+      <span>Show hints<small>Arrows show the move to play. Hinted moves don't count toward review.</small></span></label>
+    <label class="toggle"><input id="surprises" type="checkbox">
+      <span>Surprises<small>The opponent sometimes leaves the planned variation.</small></span></label>
+    <label class="toggle"><input id="alternatives" type="checkbox">
+      <span>Advanced variations<small>Also drill variations named after other book moves for your side. Off: one main move each time.</small></span></label>
+  </div>
 
   <main id="picker">
     <fieldset class="side">
@@ -84,9 +96,6 @@
         <p id="hint-text" class="hint"></p>
         <p id="moves" class="muted"></p>
         <p id="due" class="muted"></p>
-        <label class="toggle"><input id="hints" type="checkbox"> Show hints (hinted moves don't count toward review)</label>
-        <label class="toggle"><input id="surprises" type="checkbox"> Surprises: the opponent sometimes leaves the planned variation</label>
-        <label class="toggle"><input id="alternatives" type="checkbox"> Advanced variations: also drill variations named after other book moves for my side (off: one main move each time)</label>
         <div class="actions">
           <button id="hint-btn" type="button" disabled>Hint</button>
           <button id="restart" type="button">Start over</button>

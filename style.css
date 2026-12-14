@@ -183,6 +183,22 @@ details:not([open]) > .section-head::before { content: '▸'; }
 }
 .topbar-inner .brand { margin: 0; padding: .4rem 0; min-width: 0; }
 .nav-account { flex: none; display: flex; align-items: center; }
+.nav-right { flex: none; display: flex; align-items: center; gap: .5rem; }
+.topbar .menu-btn {
+  width: 40px; height: 40px; min-height: 0; padding: 0; justify-content: center; border: 0; border-radius: 8px;
+  background: transparent; color: #fdf3dc; font-size: 1.6rem; line-height: 1;
+}
+.topbar .menu-btn:hover { background: #3a362f; }
+/* Settings menu: drops down under the top bar's right edge */
+.menu {
+  position: fixed; inset: auto; top: 60px; right: max(.5rem, calc((100vw - 1000px) / 2 + 1rem)); margin: 0;
+  width: min(22rem, calc(100vw - 1rem)); padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--fg); box-shadow: 0 10px 40px rgb(0 0 0 / .35);
+}
+.menu h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.menu .toggle { align-items: flex-start; }
+.menu .toggle input { margin-top: .25rem; }
+.menu .toggle small { display: block; color: var(--muted); font-size: .85rem; }
 .topbar .sign-in-nav {
   min-height: 36px; padding: .3rem .9rem; border: 1px solid #f2c040; border-radius: 999px;
   color: #f2c040; font-weight: 600; background: transparent;

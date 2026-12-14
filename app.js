@@ -332,7 +332,8 @@ const mine = () => $('alternatives').checked;
 $('alternatives').onchange = () => {
   store.set('alternatives', mine() ? 'on' : 'off');
   touchSettings();
-  if (chess) newLine();
+  if (chess && !$('drill').hidden) newLine(); // a drill on screen starts over with the new variation list
+  if (!$('picker').hidden) renderList(); // variation counts change
 };
 $('surprises').onchange = () => { store.set('surprises', $('surprises').checked ? 'on' : 'off'); touchSettings(); };
 
