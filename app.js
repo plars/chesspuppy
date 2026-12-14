@@ -1021,7 +1021,7 @@ function setSyncState(text) {
 
 const userName = (u) => {
   const m = u.user_metadata ?? {};
-  return m.user_name ?? m.preferred_username ?? m.full_name ?? m.name ?? u.email ?? 'chesspuppy user';
+  return m.user_name ?? m.preferred_username ?? m.full_name ?? m.name ?? u.email ?? 'ChessPuppy user';
 };
 
 // Login providers the app knows how to label, in button order. One shows up once it's enabled in Supabase.
@@ -1188,7 +1188,7 @@ function renderAccount(message = '') {
       renderAccount('Signed out. Your progress stays in this browser.');
     };
     box.querySelector('.delete').onclick = async () => {
-      if (!confirm('Delete your chesspuppy account and the progress saved to it? Progress in this browser is kept.')) return;
+      if (!confirm('Delete your ChessPuppy account and the progress saved to it? Progress in this browser is kept.')) return;
       const { error } = await sb.rpc('delete_my_account');
       if (error) return alert(`Could not delete the account: ${error.message}`);
       await sb.auth.signOut();
@@ -1196,7 +1196,7 @@ function renderAccount(message = '') {
     };
   } else {
     $('account-title').textContent = 'Sign in';
-    box.innerHTML = `<p>chesspuppy works without an account: as a guest, your progress is saved in this browser.</p>
+    box.innerHTML = `<p>ChessPuppy works without an account: as a guest, your progress is saved in this browser.</p>
       <p>Sign in to sync your progress and settings across your devices. New here? Signing in the first time
       creates your account, and the progress you already have in this browser comes with you.</p>
       <p class="account-actions"><button type="button" class="open-sign-in">Sign in</button></p>

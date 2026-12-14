@@ -1,8 +1,8 @@
-# chesspuppy
+# ChessPuppy
 
 A browser-based chess opening trainer: **https://plars.github.io/chesspuppy/**
 
-Pick an opening, and chesspuppy plays the other side,
+Pick an opening, and ChessPuppy plays the other side,
 choosing among the known book variations so you learn what to do when your opponent deviates.
 Misses come back sooner (spaced repetition); progress is stored in your browser.
 Star openings to pin them to a Favorites list at the top of the picker.
@@ -36,4 +36,4 @@ Supabase library.
 - Move rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause)
 - Accounts: [supabase-js](https://github.com/supabase/supabase-js) (MIT)
 
-chesspuppy is licensed under the GNU GPL v3 or later; see [LICENSE](LICENSE).
+ChessPuppy is licensed under the GNU GPL v3 or later; see [LICENSE](LICENSE).

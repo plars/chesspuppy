@@ -1,4 +1,4 @@
-# chesspuppy — Spec (v1)
+# ChessPuppy — Spec (v1)
 
 A chess opening trainer.
 
