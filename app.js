@@ -45,13 +45,15 @@ for (const [k, ok] of Object.entries(looksOurs)) {
 let progress = JSON.parse(store.get('progress') ?? '{}');
 const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSync(); renderRankBtn(); };
 
-/** Top bar: the player's rank piece, which opens the Progress page. It pops when the rank goes up. */
+/** Top bar: the player's rank piece, which opens the Progress page. Red once they've played today; pops on a rank-up. */
 let shownRankAt; // threshold of the rank on display, to spot a rank-up
 function renderRankBtn() {
-  const rank = st.rankFor(st.positionStats(progress, Date.now()).practiced);
+  const ps = st.positionStats(progress, Date.now());
+  const rank = st.rankFor(ps.practiced);
   const btn = $('rank-btn');
-  btn.firstChild.textContent = rank.icon;
-  btn.title = `Your progress · Rank: ${rank.name}`;
+  btn.firstChild.textContent = `${rank.icon}\uFE0E`; // text style, so it takes the color (not an emoji)
+  btn.classList.toggle('today', ps.today > 0);
+  btn.title = `Your progress · Rank: ${rank.name}${ps.today ? ' · played today' : ''}`;
   btn.setAttribute('aria-label', btn.title);
   if (shownRankAt !== undefined && rank.at > shownRankAt) {
     btn.classList.remove('up');
@@ -61,6 +63,7 @@ function renderRankBtn() {
   shownRankAt = rank.at;
 }
 renderRankBtn();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) renderRankBtn(); }); // a new day
 let favorites = JSON.parse(store.get('favorites') ?? '{}'); // { "<moves>": { on, t } }, see lib/favorites.js
 const saveFavorites = () => { store.set('favorites', JSON.stringify(favorites)); scheduleSync(); };
 function toggleFavorite(o) {

@@ -245,10 +245,11 @@ main.doc { max-width: 42rem; line-height: 1.55; }
 }
 .topbar .sign-in-nav:hover { background: #f2c040; color: #1f1d1b; }
 .topbar .rank-btn {
-  width: 40px; height: 40px; min-height: 0; padding: 0; justify-content: center; border: 2px solid #f2c040;
-  border-radius: 50%; background: #3a362f; color: #fdf3dc; font-size: 1.7rem; line-height: 1;
+  width: 40px; height: 40px; min-height: 0; padding: 0; justify-content: center; border: 0; border-radius: 8px;
+  background: transparent; color: #fdf3dc; font-size: 2rem; line-height: 1;
 }
-.topbar .rank-btn:hover { border-color: #fdf3dc; }
+.topbar .rank-btn:hover { background: #3a362f; }
+.topbar .rank-btn.today { color: #ff5a4f; } /* played today */
 .topbar .rank-btn.up { animation: rank-up 1.2s ease-out; }
 @keyframes rank-up {
   0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(242 192 64 / .9); }
