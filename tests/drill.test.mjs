@@ -107,12 +107,16 @@ test('grade moves boxes', () => {
   assert.equal(a.due, d.INTERVALS[1]);
   assert.deepEqual(d.grade({ box: 4, due: 0 }, false, 5), { box: 0, due: 5, misses: 1, t: 5 });
   assert.equal(d.grade({ box: 5 }, true, 0).box, 5);
+  // answering again before it's due keeps the level and due date; a miss still resets it
+  assert.deepEqual(d.grade(a, true, 1000), { ...a, t: 1000 });
+  assert.equal(d.grade(a, true, d.INTERVALS[1]).box, 2);
+  assert.equal(d.grade(a, false, 1000).box, 0);
 });
 
 test('weak positions', () => {
   const miss = (e) => d.grade(e, false, 0);
   const progress = {
-    '': d.grade(d.grade(undefined, true, 0), true, 0), // white, learned
+    '': d.grade(d.grade(undefined, true, 0), true, d.INTERVALS[1]), // white, learned
     'e4': miss(miss(undefined)), // black, missed twice
     'e4 e5': d.grade(miss(undefined), true, 0), // white, missed once, now box 1
   };

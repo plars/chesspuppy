@@ -49,7 +49,7 @@ the opponent does not always follow the main line, and you must know the book re
    other moves are left out, including after a surprise.
    A variation is **learned** when every move it asks of you was answered correctly without a
    hint and none is due again.
-3. **Spaced repetition**: track per position (Leitner boxes); missed positions come back sooner.
+3. **Spaced repetition**: track per position (Leitner boxes); a right answer moves a position up a box only when it is due (early repeats are practice), and a miss sends it back to box 0.
 4. **Progress**: per opening, variations learned and to review. The rank piece in the top bar opens the Progress page, which shows a rank (Pawn to King, by positions learned), stat tiles, a mastery breakdown by review level, a progress bar per started opening with a nudge toward the closest to mastered, and the weakest positions.
 
 ## Out of scope (v1)
