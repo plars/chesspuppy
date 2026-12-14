@@ -43,7 +43,10 @@ the opponent does not always follow the main line, and you must know the book re
    button shows it once. Hinted answers don't count toward review, so the position stays due.
    **Variations panel**: the named variations still reachable from the current position, each
    marked new, learning, due for review or learned; clicking one drills it.
-   A variation whose moves all lie inside a longer one isn't drilled on its own: the longer one covers it.
+   A variation isn't drilled on its own when another one asks all of the same moves of you and more, or exactly the
+   same moves: variations that differ only in the opponent's last reply are one drill from the learner's side.
+   A variation counts as learned only when every one of your positions in it has been answered right again when
+   it came back for review (box 2 or higher), the same bar as "positions learned" on the Progress page.
    **Advanced variations** (setting, off by default): off, only your main move counts where the book has
    several (the one with the most named variations behind it), and variations named after your
    other moves are left out, including after a surprise.

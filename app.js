@@ -436,6 +436,8 @@ function newLine(again = false) {
 const singleLine = () => d.variationsIn(tree, opening.path, side, mine()).length <= 1;
 const STATE_ICON = { new: '○', learning: '◐', review: '↻', learned: '✓' };
 const STATE_TEXT = { new: 'new', learning: 'learning', review: 'due for review', learned: 'learned' };
+/** The state to show: "learned" only once every position has also been right when due (see variationState). */
+const shownState = (s) => (s.state === 'learned' && !s.learned ? 'learning' : s.state);
 
 /** Book moves with where each leads, e.g. "Ng5 (Knight Attack) · d4 (Open Variation)". */
 function labelMoves(sans) {
@@ -462,7 +464,8 @@ function renderLines() {
     btn.className = 'row';
     btn.classList.toggle('selected', d.keyOf(item.path) === focusKey);
     btn.classList.toggle('target', d.keyOf(item.path) === d.keyOf(target.path));
-    const { state, total } = d.variationState(tree, item.path, side, progress, now);
+    const vs = d.variationState(tree, item.path, side, progress, now);
+    const { total } = vs, state = shownState(vs);
     btn.innerHTML = '<span><span class="nm"></span> <span class="mv"></span></span><span class="cnt"></span>';
     btn.querySelector('.nm').textContent = label;
     btn.querySelector('.mv').textContent = movesFrom === null ? '' : d.formatLine(item.path, movesFrom);
@@ -558,9 +561,10 @@ function step() {
     $('hint-text').textContent = '';
     $('next').classList.add('go');
     const surprise = $('status').className === 'surprise' ? `${$('status').textContent.split('\n')[0]}\n` : '';
-    const { state, todo } = d.variationState(tree, target.path, side, progress, Date.now());
-    const how = state === 'learned' ? 'Learned ✓ Every move answered without a hint.'
-      : `${todo} of your moves here still need practice.`;
+    const vs = d.variationState(tree, target.path, side, progress, Date.now());
+    const how = vs.learned ? 'Learned ✓ Every move answered without a hint, again when it came back for review.'
+      : vs.state === 'learned' ? 'All your moves answered ✓ It counts as learned once you get them right again when they come back for review.'
+        : `${vs.todo} of your moves here still need practice.`;
     return setStatus(`${surprise}End of variation: ${target.name}\n${how}\n${singleLine()
       ? 'It\'s the only variation here: "Drill again" repeats it.'
       : '"Next variation" moves on; "Start over" repeats this one.'}`, 'end');
@@ -662,9 +666,9 @@ function openingProgress() {
     const vars = d.variationsIn(tree, g.root.path, color, mine());
     let known = 0, started = 0;
     for (const v of vars) {
-      const { state } = d.variationState(tree, v.path, color, progress, now);
-      if (state !== 'new') started++;
-      if (state === 'learned' || state === 'review') known++;
+      const vs = d.variationState(tree, v.path, color, progress, now);
+      if (vs.state !== 'new') started++;
+      if (vs.learned) known++;
     }
     if (started) out.push({ g, color, total: vars.length, known });
   }
