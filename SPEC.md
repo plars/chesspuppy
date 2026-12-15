@@ -39,6 +39,11 @@ the opponent does not always follow the main line, and you must know the book re
    **Surprises** (setting, off by default): at each opponent move with other book replies, a 35%
    chance it plays one of those instead. A callout names both moves and the variation it now heads
    for, and asks what the move changed.
+   Walkthrough: with "Walk me through new moves" on (default, synced as settings.guide), a position with no
+   progress entry shows its move as a hint, labelled "New move", with why it is played (your moves only: those are
+   what you learn). Once a position has an entry, reviews show no
+   help unless "Show hints" is on. After a right move made without help, the status gives its reasons. Explanations come from lib/explain.js, which reads the position with chess.js (development, center,
+   castling, captures, checks, threats, pins, defence, gambits, lines opened); at most three reasons per move.
    Hints: a "Show hints" setting draws the planned move before you move; with it off, a "Hint"
    button shows it once. Hinted answers don't count toward review, so the position stays due.
    **Variations panel**: the named variations still reachable from the current position, each
