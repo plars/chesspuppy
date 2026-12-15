@@ -357,7 +357,6 @@ function makeBoard() {
 let root, opening, chess, path, missed, hinted, lastMove; // root: picked opening; opening: focused variation
 let pendingMove; // timer for the opponent's delayed reply
 let replay = []; // opponent moves to repeat after "Start over"
-let announceWhy = ''; // why the opponent played it, said only on a walkthrough
 let announce = ''; // the opponent's last move in words, e.g. "Black played 2... Nc6.", for the status (read by screen readers)
 let played = new Set(); // variations started this drill session, by key
 let target; // the variation this run heads for, { name, eco, path }; its path always extends `path`
@@ -654,8 +653,7 @@ function step() {
     // Keep a surprise callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'surprise') {
       const ok = $('status').className === 'good' ? `${$('status').textContent.split('\n')[0]}\n` : '';
-      const said = announce && fresh && announceWhy ? `${announce.replace(/\.$/, '')}: ${announceWhy[0].toLowerCase()}${announceWhy.slice(1)}` : announce;
-      setStatus(`${ok}${said ? `${said} ` : ''}Your move.`, ok ? 'good' : '');
+      setStatus(`${ok}${announce ? `${announce} ` : ''}Your move.`, ok ? 'good' : '');
     }
     announce = '';
     return showHint(fresh, fresh);
@@ -670,7 +668,6 @@ function step() {
 
 /** Opponent's move. If it leaves the planned variation, head for one in the new branch and say so. */
 function play(san, planned = san) {
-  announceWhy = explainMove(chess, san);
   const m = chess.move(san);
   lastMove = [m.from, m.to];
   path.push(san);
