@@ -648,8 +648,7 @@ function step() {
     missed = false;
     hinted = false;
     // A position never played before: walk through it with the move shown and explained.
-    const entry = progress[d.keyOf(path)];
-    const fresh = $('guide').checked && !entry;
+    const fresh = $('guide').checked && !progress[d.keyOf(path)];
     if (fresh && path.length < 2) $('about').open = true; // a new line: start with what the opening is for
     // Keep a surprise callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'surprise') {
@@ -657,14 +656,7 @@ function step() {
       setStatus(`${ok}${announce ? `${announce} ` : ''}Your move.`, ok ? 'good' : '');
     }
     announce = '';
-    showHint(fresh, fresh);
-    // Still learning it (played with help, or missed last time): say what the move should do, not which it is.
-    if (!hinted && $('guide').checked && entry && !(entry.box >= 1)) {
-      const moves = path.length < target.path.length ? [target.path[path.length]] : allowedMoves();
-      const goal = moves.length === 1 ? explainMove(chess, moves[0], true) : '';
-      if (goal) $('hint-text').textContent = `Your goal: ${goal}`;
-    }
-    return;
+    return showHint(fresh, fresh);
   }
   const planned = target.path[path.length];
   const san = d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]

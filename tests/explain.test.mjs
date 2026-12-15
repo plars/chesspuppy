@@ -46,14 +46,10 @@ test('f7 targets and answering check', () => {
   assert.match(it['9 Ke7'], /^Steps out of check/);
 });
 
-test('as a goal: instructions that do not name the move', () => {
-  const c = new Chess();
-  for (const s of ['e4', 'e5']) c.move(s);
-  assert.equal(explainMove(c, 'Nf3', true), 'Develop the knight, attack the pawn on e5 and eye the center (d4 and e5).');
+test('verbs are conjugated, including fianchetto', () => {
   const k = new Chess();
   for (const s of ['d4', 'Nf6', 'c4']) k.move(s);
   assert.equal(explainMove(k, 'g6'), 'Makes room to fianchetto the bishop on g7 and opens lines for the bishop on f8.');
   for (const s of ['g6', 'Nc3']) k.move(s);
   assert.match(explainMove(k, 'Bg7'), /^Fianchettoes the bishop/);
-  assert.match(explainMove(k, 'Bg7', true), /^Fianchetto the bishop/);
 });

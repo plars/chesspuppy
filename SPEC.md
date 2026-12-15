@@ -41,9 +41,8 @@ the opponent does not always follow the main line, and you must know the book re
    for, and asks what the move changed.
    Walkthrough: with "Walk me through new moves" on (default, synced as settings.guide), a position with no
    progress entry shows its move as a hint, labelled "New move", with why it is played (your moves only: those are
-   what you learn). A position with an entry still at box 0 (played with help, or missed) shows the reasons as a
-   goal ("Develop the knight…") without naming the move; this is not a hint for grading. After a right move made
-   without help, the status gives its reasons. Explanations come from lib/explain.js, which reads the position with chess.js (development, center,
+   what you learn). Once a position has an entry, reviews show no
+   help unless "Show hints" is on. After a right move made without help, the status gives its reasons. Explanations come from lib/explain.js, which reads the position with chess.js (development, center,
    castling, captures, checks, threats, pins, defence, gambits, lines opened); at most three reasons per move.
    Hints: a "Show hints" setting draws the planned move before you move; with it off, a "Hint"
    button shows it once. Hinted answers don't count toward review, so the position stays due.
