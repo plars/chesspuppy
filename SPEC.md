@@ -40,7 +40,7 @@ the opponent does not always follow the main line, and you must know the book re
    chance it plays one of those instead. A callout names both moves and the variation it now heads
    for, and asks what the move changed.
    Walkthrough: the first time through a variation (until every one of your positions in it has a progress
-   entry), hints are on whatever the setting, labelled "First time through", with why each move is played (your
+   entry), hints are on whatever the setting, with why each move is played (your
    moves only: those are what you learn). After that, reviews show no help unless "Show hints" is on, which gives
    the same move-and-reason hints as a refresher. After a right move made without help, the status gives its
    reasons. Explanations come from lib/explain.js, which reads the position with chess.js (development, center,

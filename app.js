@@ -407,14 +407,14 @@ $('move-form').onsubmit = (e) => {
   onUserMove(m.from, m.to);
 };
 
-function showHint(force = false, fresh = false) {
+function showHint(force = false) {
   const on = (force || $('hints').checked) && !!d.nodeAt(tree, path).c;
   if (on) hinted = true;
   const moves = on ? (path.length < target.path.length ? [target.path[path.length]] : allowedMoves()) : [];
   cg.setAutoShapes(on ? arrowsFor(moves) : []);
   const why = moves.length === 1 ? explainMove(chess, moves[0]) : '';
   $('hint-text').textContent = !on ? ''
-    : `${fresh ? 'First time through: play' : 'Hint:'} ${labelMoves(moves)}${why ? `. ${why}` : ''}`;
+    : `Hint: ${labelMoves(moves)}${why ? `. ${why}` : ''}`;
 }
 
 function show(view) {
@@ -654,7 +654,7 @@ function step() {
       setStatus(`${ok}${announce ? `${announce} ` : ''}Your move.`, ok ? 'good' : '');
     }
     announce = '';
-    return showHint(fresh, fresh);
+    return showHint(fresh);
   }
   const planned = target.path[path.length];
   const san = d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]
