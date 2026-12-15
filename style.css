@@ -175,6 +175,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 #status.surprise::first-line { font-size: 1.15rem; font-weight: 700; }
 .target-line { font-weight: 600; margin-bottom: .25rem; }
 .lines .row.target .nm::before { content: '▶ '; }
+.lines .row.target { background: color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 6px; }
+.lines .row.target .nm { font-weight: 600; }
 .actions button.go { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
 .hint { color: var(--accent); }
 .actions { display: flex; gap: .5rem; flex-wrap: wrap; }

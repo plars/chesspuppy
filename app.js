@@ -560,6 +560,8 @@ function renderLines() {
     };
     head.append(fold, row(item, label, movesFrom));
     wrap.append(head, kids);
+    // The variation being drilled is never hidden in a closed group.
+    if (target.path.length > item.path.length && item.path.every((m, i) => target.path[i] === m)) fold.onclick();
     return wrap;
   };
   const ahead = d.variationTree(tree, from, side, mine()).kids;
@@ -574,7 +576,8 @@ function renderLines() {
     ? `${n} variation${n === 1 ? '' : 's'} ahead from here:`
     : 'No named variations ahead from here.';
   $('lines').replaceChildren(all, note, ...ahead.map((k) => build(k, from.length)));
-  $('lines').scrollTop = 0;
+  const cur = $('lines').querySelector('.row.target'); // scroll the panel, not the page, to it
+  $('lines').scrollTop = cur ? cur.getBoundingClientRect().top - $('lines').getBoundingClientRect().top - 40 : 0;
 }
 
 function setStatus(text, cls = '') {
