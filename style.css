@@ -9,8 +9,10 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; } /* buttons set display, which would override the hidden attribute */
 body { margin: 0; background: var(--bg); color: var(--fg); }
-main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
-main:has(#drill:not([hidden])) { max-width: 1240px; } /* room for the variations panel beside the board */
+/* Page width, shared by the top bar so they line up. Big screens get more: see the media query below. */
+:root { --page: 1000px; }
+:root:has(#drill:not([hidden])) { --page: 1240px; } /* room for the variations panel beside the board */
+main { max-width: var(--page); margin: 0 auto; padding: 1rem; }
 h1, h2 { margin: 0 0 .5rem; }
 h2 { font-size: 1.2rem; }
 .muted { color: var(--muted); }
@@ -200,6 +202,13 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 .lines .row .cnt { color: var(--muted); font-size: .85rem; white-space: nowrap; }
 .lines .row.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
 
+/* Wide, tall screens: a bigger board and a wider page instead of wide empty margins. */
+@media (min-width: 1440px) {
+  :root { --page: 1200px; }
+  :root:has(#drill:not([hidden])) { --page: 1560px; }
+  .board { width: min(100%, 78vh, 820px); }
+}
+
 @media (max-width: 700px) {
   main { padding: .5rem; }
   /* phones: the ECO/due details go under the name instead of squeezing it */
@@ -218,7 +227,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 }
 .topbar { background: #1f1d1b; border-bottom: 3px solid #f2c040; }
 .topbar .brand {
-  max-width: 1000px; margin: 0 auto; padding: .4rem 1rem;
+  max-width: var(--page); margin: 0 auto; padding: .4rem 1rem;
   display: flex; align-items: center; gap: .55rem; text-decoration: none;
 }
 .topbar .brand img { display: block; height: 44px; width: auto; }
@@ -232,7 +241,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 
 /* Right side of the top bar: "Sign in" for guests, the account avatar when signed in */
 .topbar-inner {
-  max-width: 1000px; margin: 0 auto; padding: 0 1rem;
+  max-width: var(--page); margin: 0 auto; padding: 0 1rem;
   display: flex; align-items: center; gap: .5rem;
 }
 .topbar-inner .brand { margin: 0 auto 0 0; padding: .4rem 0; min-width: 0; } /* pushes the account to the right */
@@ -245,7 +254,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 .topbar .menu-btn:hover { background: #3a362f; }
 /* Settings menu: drops down under the ☰ at the top bar's left edge */
 .menu {
-  position: fixed; inset: auto; top: 60px; left: max(.5rem, calc((100vw - 1000px) / 2 + .5rem)); margin: 0;
+  position: fixed; inset: auto; top: 60px; left: max(.5rem, calc((100vw - var(--page)) / 2 + .5rem)); margin: 0;
   width: min(22rem, calc(100vw - 1rem)); padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 10px;
   background: var(--bg); color: var(--fg); box-shadow: 0 10px 40px rgb(0 0 0 / .35);
 }
