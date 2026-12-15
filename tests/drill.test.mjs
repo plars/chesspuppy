@@ -172,4 +172,8 @@ C50\tItalian\t1. e4 e5 2. Nf3 Nc6 3. Bc4`));
   // As Black, the Italian asks only 1...e5 2...Nc6, which the Morphy also asks (and more): White's 3.Bc4 is the opponent's.
   assert.deepEqual(d.variationsIn(t, knight, 'black', false).map((v) => v.name), ['Ruy Lopez: Morphy']);
   assert.deepEqual(d.namedTree(t, knight, 'white', false).kids.map((k) => k.name), ['Ruy Lopez']);
+  // The panel: only drilled variations, a name with one variation below it collapsed into that variation.
+  assert.deepEqual(d.variationTree(t, [], 'white').kids.map((k) => [k.name, k.kids.map((c) => c.name)]),
+    [["King's Knight", ['Ruy Lopez: Morphy', 'Italian']]]);
+  assert.deepEqual(d.variationTree(t, [], 'white', false).kids.map((k) => [k.name, k.kids.length]), [['Ruy Lopez: Morphy', 0]]);
 });

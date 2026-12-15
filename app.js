@@ -562,14 +562,16 @@ function renderLines() {
     wrap.append(head, kids);
     return wrap;
   };
-  const ahead = d.namedTree(tree, from, side, mine()).kids;
+  const ahead = d.variationTree(tree, from, side, mine()).kids;
   const all = document.createElement('div');
   all.className = 'leaf';
   all.append(row(root, `All of ${root.name}`, null));
   const note = document.createElement('p');
   note.className = 'muted small';
-  note.textContent = ahead.length
-    ? `${ahead.length} variation${ahead.length === 1 ? '' : 's'} ahead from here:`
+  const count = (items) => items.reduce((n, k) => n + (k.kids.length ? count(k.kids) : 1), 0);
+  const n = count(ahead);
+  note.textContent = n
+    ? `${n} variation${n === 1 ? '' : 's'} ahead from here:`
     : 'No named variations ahead from here.';
   $('lines').replaceChildren(all, note, ...ahead.map((k) => build(k, from.length)));
   $('lines').scrollTop = 0;
