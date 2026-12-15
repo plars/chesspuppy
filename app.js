@@ -556,7 +556,7 @@ function renderLines() {
     fold.onclick = () => {
       kids.hidden = !kids.hidden;
       fold.setAttribute('aria-expanded', String(!kids.hidden));
-      if (!kids.hidden && !kids.childElementCount) kids.append(...item.kids.map((k) => build(k, item.path.length)));
+      if (!kids.hidden && !kids.childElementCount) kids.append(...item.kids.map((k) => build(k, k.from ?? item.path.length)));
     };
     head.append(fold, row(item, label, movesFrom));
     wrap.append(head, kids);

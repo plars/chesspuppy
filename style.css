@@ -10,6 +10,7 @@
 [hidden] { display: none !important; } /* buttons set display, which would override the hidden attribute */
 body { margin: 0; background: var(--bg); color: var(--fg); }
 main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+main:has(#drill:not([hidden])) { max-width: 1240px; } /* room for the variations panel beside the board */
 h1, h2 { margin: 0 0 .5rem; }
 h2 { font-size: 1.2rem; }
 .muted { color: var(--muted); }
