@@ -648,15 +648,23 @@ function step() {
     missed = false;
     hinted = false;
     // A position never played before: walk through it with the move shown and explained.
-    const fresh = $('guide').checked && !progress[d.keyOf(path)];
+    const entry = progress[d.keyOf(path)];
+    const fresh = $('guide').checked && !entry;
     if (fresh && path.length < 2) $('about').open = true; // a new line: start with what the opening is for
     // Keep a surprise callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'surprise') {
-      const ok = $('status').className === 'good' ? `${$('status').textContent.split('\n')[0]}\n` : '';
+      const ok = $('status').className === 'good' ? `${$('status').textContent}\n` : '';
       setStatus(`${ok}${announce ? `${announce} ` : ''}Your move.`, ok ? 'good' : '');
     }
     announce = '';
-    return showHint(fresh, fresh);
+    showHint(fresh, fresh);
+    // Still learning it (played with help, or missed last time): say what the move should do, not which it is.
+    if (!hinted && $('guide').checked && entry && !(entry.box >= 1)) {
+      const moves = path.length < target.path.length ? [target.path[path.length]] : allowedMoves();
+      const goal = moves.length === 1 ? explainMove(chess, moves[0], true) : '';
+      if (goal) $('hint-text').textContent = `Your goal: ${goal}`;
+    }
+    return;
   }
   const planned = target.path[path.length];
   const san = d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]
@@ -707,7 +715,10 @@ function onUserMove(orig, dest) {
     } else save(); // nothing new for the position, but today's move count changed
     const others = inTrunk() ? [] : allowed.filter((s) => s !== m.san);
     $('moves').textContent = others.length ? `Also book here: ${labelMoves(others)}` : '';
-    setStatus(missed ? `${m.san} — correct on retry.` : `${m.san} ✓`, 'good');
+    chess.undo(); // explain from the position the move was played in
+    const why = $('guide').checked && !hinted ? explainMove(chess, m.san) : ''; // a shown move was explained already
+    chess.move(m.san);
+    setStatus(`${missed ? `${m.san} — correct on retry.` : `${m.san} ✓`}${why ? `\n${why}` : ''}`, 'good');
     cg.setAutoShapes([]);
     $('hint-text').textContent = '';
     lastMove = [m.from, m.to];
