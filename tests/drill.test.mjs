@@ -156,7 +156,7 @@ A20\tEnglish: Two Replies B\t1. c4 e5 2. Nc3 Nc6`));
   assert.deepEqual(d.variationsIn(t, [], 'white').map((v) => v.name), ['English: Two Replies A']);
   // As Black, each reply to 1.c4 is a different move to learn, so all stay.
   assert.deepEqual(d.variationsIn(t, ['c4'], 'black').map((v) => v.name),
-    ['English: Anglo-Lithuanian', 'English: Jaenisch', 'English: Two Replies A', 'English: Two Replies B']);
+    ['English: Two Replies A', 'English: Two Replies B', 'English: Anglo-Lithuanian', 'English: Jaenisch']); // main line first
 });
 
 test('your own alternatives can be left out', () => {
@@ -167,7 +167,7 @@ C68\tRuy Lopez: Morphy\t1. e4 e5 2. Nf3 Nc6 3. Bb5 a6
 C50\tItalian\t1. e4 e5 2. Nf3 Nc6 3. Bc4`));
   const knight = ['e4', 'e5', 'Nf3'];
   assert.equal(d.mainMove(d.nodeAt(t, [...knight, 'Nc6'])), 'Bb5'); // two named variations behind it
-  assert.deepEqual(d.variationsIn(t, knight, 'white').map((v) => v.name), ['Italian', 'Ruy Lopez: Morphy']);
+  assert.deepEqual(d.variationsIn(t, knight, 'white').map((v) => v.name), ['Ruy Lopez: Morphy', 'Italian']); // main line first
   assert.deepEqual(d.variationsIn(t, knight, 'white', false).map((v) => v.name), ['Ruy Lopez: Morphy']);
   // As Black, the Italian asks only 1...e5 2...Nc6, which the Morphy also asks (and more): White's 3.Bc4 is the opponent's.
   assert.deepEqual(d.variationsIn(t, knight, 'black', false).map((v) => v.name), ['Ruy Lopez: Morphy']);

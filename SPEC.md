@@ -31,7 +31,7 @@ the opponent does not always follow the main line, and you must know the book re
    opening's name, e.g. "Defense" → Black, "Opening"/"Game"/"Attack"/"System" → White; otherwise
    whoever plays the variation's last move); White or Black overrides it.
 2. **Drill**: each run heads for one named **variation**, shown as "Drilling: …": half-learned
-   ones first, then due reviews, then new ones, main (shallow) variations first, without repeating one
+   ones first, then due reviews, then new ones, the main line first, then lines that leave it latest, without repeating one
    in a session until all have come up. The app plays the opponent's moves. If the variation ends
    on the opponent's move and the book has a reply, you answer it too. On your turn any book move
    is correct; another one switches to a variation it leads to. A wrong move shows the book moves
