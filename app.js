@@ -373,8 +373,6 @@ $('alternatives').onchange = () => {
   if (!$('picker').hidden) renderList(); // variation counts change
 };
 $('surprises').onchange = () => { store.set('surprises', $('surprises').checked ? 'on' : 'off'); touchSettings(); };
-$('guide').checked = store.get('guide') !== 'off';
-$('guide').onchange = () => { store.set('guide', $('guide').checked ? 'on' : 'off'); touchSettings(); };
 
 $('hints').checked = store.get('hints') === 'on';
 $('hint-btn').hidden = $('hints').checked;
@@ -416,7 +414,7 @@ function showHint(force = false, fresh = false) {
   cg.setAutoShapes(on ? arrowsFor(moves) : []);
   const why = moves.length === 1 ? explainMove(chess, moves[0]) : '';
   $('hint-text').textContent = !on ? ''
-    : `${fresh ? 'New move: play' : 'Hint:'} ${labelMoves(moves)}${fresh ? '.' : ''}${why ? ` ${why}` : ''}`;
+    : `${fresh ? 'First time through: play' : 'Hint:'} ${labelMoves(moves)}${why ? `. ${why}` : ''}`;
 }
 
 function show(view) {
@@ -647,8 +645,8 @@ function step() {
   if (userTurn) {
     missed = false;
     hinted = false;
-    // A position never played before: walk through it with the move shown and explained.
-    const fresh = $('guide').checked && !progress[d.keyOf(path)];
+    // First time through a variation (not every move of it played yet): hints on, with the moves explained.
+    const fresh = !$('hints').checked && !d.variationState(tree, target.path, side, progress, Date.now()).learned;
     if (fresh && path.length < 2) $('about').open = true; // a new line: start with what the opening is for
     // Keep a surprise callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'surprise') {
@@ -708,7 +706,7 @@ function onUserMove(orig, dest) {
     const others = inTrunk() ? [] : allowed.filter((s) => s !== m.san);
     $('moves').textContent = others.length ? `Also book here: ${labelMoves(others)}` : '';
     chess.undo(); // explain from the position the move was played in
-    const why = $('guide').checked && !hinted ? explainMove(chess, m.san) : ''; // a shown move was explained already
+    const why = !hinted ? explainMove(chess, m.san) : ''; // a shown move was explained already
     chess.move(m.san);
     setStatus(`${missed ? `${m.san} — correct on retry.` : `${m.san} ✓`}${why ? `\n${why}` : ''}`, 'good');
     cg.setAutoShapes([]);
@@ -936,19 +934,17 @@ function touchSettings() {
   scheduleSync();
 }
 const localSettings = () => ({
-  side: sidePref, hints: $('hints').checked ? 'on' : 'off', surprises: $('surprises').checked ? 'on' : 'off', guide: $('guide').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
+  side: sidePref, hints: $('hints').checked ? 'on' : 'off', surprises: $('surprises').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
 });
 function applySettings(s) {
   if (['auto', 'white', 'black'].includes(s.side)) sidePref = s.side;
   if (s.hints === 'on' || s.hints === 'off') $('hints').checked = s.hints === 'on';
   if (s.surprises === 'on' || s.surprises === 'off') $('surprises').checked = s.surprises === 'on';
-  if (s.guide === 'on' || s.guide === 'off') $('guide').checked = s.guide === 'on';
   if (s.alternatives === 'on' || s.alternatives === 'off') $('alternatives').checked = s.alternatives === 'on';
   if (Array.isArray(s.collapsed)) { collapsed.clear(); for (const l of s.collapsed) collapsed.add(l); }
   store.set('side', sidePref);
   store.set('hints', $('hints').checked ? 'on' : 'off');
   store.set('surprises', $('surprises').checked ? 'on' : 'off');
-  store.set('guide', $('guide').checked ? 'on' : 'off');
   store.set('alternatives', mine() ? 'on' : 'off');
   store.set('collapsed', JSON.stringify([...collapsed]));
   store.set('settingsT', String(s.t));
