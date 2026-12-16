@@ -490,6 +490,7 @@ function newLine(again = false, pick = null) {
 /** Only one variation to drill here, so every run plays the same moves. */
 const singleLine = () => d.variationsIn(tree, opening.path, side, mine()).length <= 1;
 const STATE_ICON = { new: '○', learning: '◐', learned: '✓', practiced: '★', review: '↻' };
+const STATE_WORD = { new: 'new', learning: 'learning', learned: 'learned', practiced: 'practiced', review: 'due' };
 const STATE_TEXT = {
   new: 'new', learning: 'learning', learned: 'learned (play it without hints to practice it)',
   practiced: 'practiced', review: 'due for review',
@@ -508,28 +509,31 @@ function labelMoves(sans) {
 }
 
 /**
- * Variations panel: the named variations still reachable from the current position (or from the
- * focused variation while its moves are being played). Rows drill that variation.
+ * Variations panel: every variation of the opening, always in the same order, colored by state. Ones the moves
+ * played so far have left behind are faded. Rows drill that variation.
  */
 function renderLines() {
   const now = Date.now();
   const focusKey = d.keyOf(opening.path);
   const listed = new Set(d.variationsIn(tree, opening.path, side, mine()).map((v) => d.keyOf(v.path)));
-  const from = path.length >= opening.path.length ? path : opening.path;
+  const from = opening.path;
   const context = d.nameAt(tree, from).name;
+  const onLine = (p) => p.slice(0, path.length).every((m, i) => path[i] === m) && path.slice(0, p.length).every((m, i) => p[i] === m);
   const row = (item, label, movesFrom) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'row';
     btn.classList.toggle('selected', d.keyOf(item.path) === focusKey);
     btn.classList.toggle('target', d.keyOf(item.path) === d.keyOf(target.path));
+    btn.classList.toggle('gone', item !== root && !onLine(item.path));
     const vs = d.variationState(tree, item.path, side, progress, now);
     const { total } = vs, state = shownState(vs);
     btn.innerHTML = '<span><span class="nm"></span> <span class="mv"></span></span><span class="cnt"></span>';
     btn.querySelector('.nm').textContent = label;
     btn.querySelector('.mv').textContent = movesFrom === null ? '' : d.formatLine(item.path, movesFrom);
     const shown = total && listed.has(d.keyOf(item.path)); // parents of longer variations are covered by them
-    btn.querySelector('.cnt').textContent = shown ? STATE_ICON[state] : '';
+    btn.querySelector('.cnt').textContent = shown ? `${STATE_ICON[state]} ${STATE_WORD[state]}` : '';
+    if (shown) btn.classList.add(`st-${state}`);
     btn.querySelector('.cnt').setAttribute('aria-hidden', 'true');
     if (shown) btn.title = STATE_TEXT[state];
     const said = [shown && STATE_TEXT[state], btn.classList.contains('target') && 'drilling now'].filter(Boolean);
@@ -583,9 +587,7 @@ function renderLines() {
   note.className = 'muted small';
   const count = (items) => items.reduce((n, k) => n + (k.kids.length ? count(k.kids) : 1), 0);
   const n = count(ahead);
-  note.textContent = n
-    ? `${n} variation${n === 1 ? '' : 's'} ahead from here:`
-    : 'No named variations ahead from here.';
+  note.textContent = n ? `${n} variation${n === 1 ? '' : 's'}:` : 'No named variations here.';
   $('lines').replaceChildren(all, note, ...ahead.map((k) => build(k, from.length)));
   const cur = $('lines').querySelector('.row.target'); // scroll the panel, not the page, to it
   $('lines').scrollTop = cur ? cur.getBoundingClientRect().top - $('lines').getBoundingClientRect().top - 40 : 0;

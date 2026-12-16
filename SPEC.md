@@ -47,8 +47,10 @@ the opponent does not always follow the main line, and you must know the book re
    castling, captures, checks, threats, pins, defence, gambits, lines opened); at most three reasons per move.
    Hints: a "Show hints" setting draws the planned move before you move; with it off, a "Hint"
    button shows it once. Hinted answers don't count toward review, so the position stays due.
-   **Variations panel**: the named variations still reachable from the current position, each
-   marked new, learning, due for review or learned; clicking one drills it.
+   **Variations panel**: every variation of the opening in a fixed order, grouped one level deep, each with a
+   colored stripe and labelled state (new, learning, learned, practiced, due); ones the moves on the board have
+   left are faded. Clicking a variation drills it and "Next variation" carries on from there; a group's name
+   opens or closes it.
    A variation isn't drilled on its own when another one asks all of the same moves of you and more, or exactly the
    same moves: variations that differ only in the opponent's last reply are one drill from the learner's side.
    A variation counts as learned once every one of your moves in it has been played (hints allowed), and as
