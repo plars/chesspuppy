@@ -451,7 +451,10 @@ function subtitleText(eco) {
  * session: hinted answers aren't graded, so with hints on the same one would otherwise come up every time.
  */
 function chooseTarget(from) {
-  const all = d.variationsIn(tree, from, side, mine());
+  const listed = d.variationsIn(tree, from, side, mine());
+  // Carry on from the current variation: among equals, pickTarget takes the first, so start the list after it.
+  const at = target ? listed.findIndex((x) => d.keyOf(x.path) === d.keyOf(target.path)) : -1;
+  const all = [...listed.slice(at + 1), ...listed.slice(0, at + 1)];
   const fresh = all.filter((x) => !played.has(d.keyOf(x.path)));
   if (!fresh.length) played.clear(); // all played: start another round
   const v = d.pickTarget(tree, fresh.length ? fresh : all, side, progress, Date.now());
@@ -461,10 +464,14 @@ function chooseTarget(from) {
   return { name: d.nameAt(tree, p).name || opening.name, eco: '', path: p };
 }
 
-/** Start the next variation, or with `again` replay the current run: the opponent repeats its moves. */
-function newLine(again = false) {
+/**
+ * Start the next variation (or `pick`, one chosen in the panel), or with `again` replay the current run: the
+ * opponent repeats its moves.
+ */
+function newLine(again = false, pick = null) {
   replay = again ? path : [];
-  if (!again) target = chooseTarget(opening.path);
+  if (pick) played.add(d.keyOf(pick.path));
+  if (!again) target = pick ? { name: pick.name, eco: pick.eco, path: pick.path } : chooseTarget(opening.path);
   clearTimeout(pendingMove); // a reply queued for the previous run must not land on this one
   chess = new Chess();
   path = [];
@@ -528,10 +535,8 @@ function renderLines() {
     const said = [shown && STATE_TEXT[state], btn.classList.contains('target') && 'drilling now'].filter(Boolean);
     if (said.length) btn.querySelector('.nm').after(Object.assign(document.createElement('span'),
       { className: 'sr-only', textContent: ` (${said.join(', ')})` }));
-    btn.onclick = (e) => {
-      opening = item === root ? root : { name: item.name, eco: item.eco, path: item.path };
-      newLine();
-    };
+    // Drill this variation now; "Next variation" then carries on through the whole opening.
+    btn.onclick = () => { opening = root; newLine(false, item === root ? null : item); };
     return btn;
   };
   const build = (item, movesFrom) => {
@@ -548,17 +553,23 @@ function renderLines() {
     const fold = document.createElement('button');
     fold.type = 'button';
     fold.className = 'fold';
-    fold.setAttribute('aria-expanded', 'false');
-    fold.setAttribute('aria-label', `${label}: show ${item.kids.length} sub-variation${item.kids.length === 1 ? '' : 's'}`);
+    fold.tabIndex = -1; // the name next to it does the same, and is the one announced
+    fold.setAttribute('aria-hidden', 'true');
+    const name = row(item, label, movesFrom);
+    name.setAttribute('aria-expanded', 'false');
+    name.querySelector('.nm').after(Object.assign(document.createElement('span'),
+      { className: 'sr-only', textContent: ` (${item.kids.length} variations)` }));
     const kids = document.createElement('div');
     kids.className = 'kids';
     kids.hidden = true;
     fold.onclick = () => {
       kids.hidden = !kids.hidden;
-      fold.setAttribute('aria-expanded', String(!kids.hidden));
+      fold.setAttribute('aria-expanded', String(!kids.hidden)); // drives the ▸/▾
+      name.setAttribute('aria-expanded', String(!kids.hidden));
       if (!kids.hidden && !kids.childElementCount) kids.append(...item.kids.map((k) => build(k, k.from ?? item.path.length)));
     };
-    head.append(fold, row(item, label, movesFrom));
+    name.onclick = fold.onclick; // a group's name opens and closes it, like "About"
+    head.append(fold, name);
     wrap.append(head, kids);
     // The variation being drilled is never hidden in a closed group.
     if (target.path.length > item.path.length && item.path.every((m, i) => target.path[i] === m)) fold.onclick();
