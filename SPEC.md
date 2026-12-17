@@ -34,8 +34,8 @@ the opponent does not always follow the main line, and you must know the book re
    ones first, then due reviews, then new ones, the main line first, then lines that leave it latest, without repeating one
    in a session until all have come up. The app plays the opponent's moves. If the variation ends
    on the opponent's move and the book has a reply, you answer it too. On your turn any book move
-   is correct; another one switches to a variation it leads to. A wrong move shows the book moves
-   and you retry. "Next variation" moves on; "Start over" replays the run.
+   is correct; another one switches to a variation it leads to. A wrong move (anything but the move being
+   practiced, even one that's book in another line) counts as a miss: "Not quite! Try Nf3 instead.", and you retry. "Next variation" moves on; "Start over" replays the run.
    **Surprises** (setting, off by default): at each opponent move with other book replies, a 35%
    chance it plays one of those instead. A callout names both moves and the variation it now heads
    for, and asks what the move changed.

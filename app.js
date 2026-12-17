@@ -741,19 +741,14 @@ function onUserMove(orig, dest) {
     return step();
   }
   chess.undo();
-  const offBook = !Object.keys(d.nodeAt(tree, path).c ?? {}).includes(m.san);
-  if (offBook) {
-    missed = true;
-    const key = d.keyOf(path);
-    countMove();
-    progress[key] = d.grade(progress[key], false, Date.now());
-    save();
-  }
-  setStatus(offBook
-    ? `${m.san} is not book. Try again.`
-    : `${m.san} is book, but ${inTrunk() ? `this drill is the ${opening.name}`
-      : '"Advanced variations" is off, so only the main move counts'}.`, 'bad');
-  $('moves').textContent = `Book: ${labelMoves(allowed)}`;
+  // Any other move is a miss, even one that's book in another line: it isn't the one being practiced.
+  missed = true;
+  const key = d.keyOf(path);
+  countMove();
+  progress[key] = d.grade(progress[key], false, Date.now());
+  save();
+  setStatus(`Not quite! Try ${allowed.join(' or ')} instead.`, 'bad');
+  $('moves').textContent = '';
   render(true);
   cg.setAutoShapes(arrowsFor(allowed));
 }
