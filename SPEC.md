@@ -1,4 +1,4 @@
-# ChessPuppy — Spec (v1)
+# ChessPuppy — Spec
 
 A chess opening trainer.
 
@@ -11,11 +11,13 @@ the opponent does not always follow the main line, and you must know the book re
 
 - Plain HTML + vanilla JS (ES modules). No build step, no bundler.
 - `vendor/`: chess.js (rules, PGN), chessground (board UI, GPL-3, so the app is GPL-3 if distributed).
-- Progress in `localStorage`, with JSON export/import.
+- Progress in `localStorage`, with JSON export/import; optional account sync (see Accounts).
 - Run locally: `python3 -m http.server` → http://localhost:8000
 - Tests: `node --test` (built-in runner, no deps).
-- Hosting: any static host (GitHub Pages, Cloudflare Pages, Netlify).
-- Responsive: board fills width on phones; tap and drag both work.
+- Hosting: GitHub Pages at https://chesspuppy.com/ (`main`) and https://chesspuppy.com/test/ (`test`),
+  published by `.github/workflows/pages.yml` after the tests of both branches pass. File URLs get the
+  commit id (`?v=dev` → `?v=<sha>`) so browsers never mix fresh and cached files.
+- Responsive: board fills width on phones; tap and drag both work. From 1440px wide the page and board grow.
 
 ## Data
 
@@ -24,14 +26,20 @@ the opponent does not always follow the main line, and you must know the book re
 - `scripts/build-tree.mjs` merges all variations into one move tree → `data/tree.json`.
   Each node: the SAN move, an opening name if that position is named, and child moves.
 - Run once (or when upstream updates); the output is committed and shipped.
+- `scripts/fetch-stats.mjs` → `data/stats.json`: lichess explorer play counts per book move
+  (`{ "<moves>": { "<san>": [games, white score %] } }`), from blitz/rapid/classical games of players rated
+  1600–2200. Needs a lichess token (`LICHESS_TOKEN`, no scopes); resumable; ~2.5 h for all ~6,300 positions.
+  Fetched once and committed. Without it the app falls back to counting named variations.
+- `lib/about.js`: a short background text per opening family, shown under the board ("About the …", closed by default).
 
-## Features (v1)
+## Features
 
 1. **Pick**: search/browse openings by name or ECO. Side defaults to **Recommended** (from the
    opening's name, e.g. "Defense" → Black, "Opening"/"Game"/"Attack"/"System" → White; otherwise
-   whoever plays the variation's last move); White or Black overrides it.
+   whoever plays the variation's last move); White or Black overrides it. A star marks an opening as a
+   favorite; favorites are listed first.
 2. **Drill**: each run heads for one named **variation**, shown as "Drilling: …": half-learned
-   ones first, then due reviews, then new ones, the main line first, then lines that leave it latest, without repeating one
+   ones first, then due reviews, then new ones, in the panel's order, without repeating one
    in a session until all have come up. The app plays the opponent's moves. If the variation ends
    on the opponent's move and the book has a reply, you answer it too. On your turn any book move
    is correct; another one switches to a variation it leads to. A wrong move (anything but the move being
@@ -47,7 +55,8 @@ the opponent does not always follow the main line, and you must know the book re
    castling, captures, checks, threats, pins, defence, gambits, lines opened); at most three reasons per move.
    Hints: a "Show hints" setting draws the planned move before you move; with it off, a "Hint"
    button shows it once. Hinted answers don't count toward review, so the position stays due.
-   **Variations panel**: every variation of the opening in a fixed order, grouped one level deep, each with a
+   **Variations panel**: every variation of the opening in a fixed order (book order: at each branch the
+   most-played move first, then the lines that leave it later), grouped one level deep, each with a
    colored stripe and labelled state (new, learning, learned, practiced, due); ones the moves on the board have
    left are faded. Clicking a variation drills it and "Next variation" carries on from there; a group's name
    opens or closes it.
@@ -60,15 +69,24 @@ the opponent does not always follow the main line, and you must know the book re
    but stays due, so it comes back for practice.
    **Advanced variations** (setting, off by default): off, only your main move counts where the book has
    several (the one club players play most, from `data/stats.json`), and variations named after your
-   other moves are left out, including after a surprise.
-   A variation is **learned** when every move it asks of you was answered correctly without a
-   hint and none is due again.
+   other moves are left out, including after a surprise. Main moves follow club popularity, not theory:
+   e.g. as Black in the Sicilian, 2...Nc6 lines are drilled and the Najdorf is not.
+   **Accessibility**: moves can be typed (SAN), the opponent's move is announced to screen readers, and the
+   board can be read as text.
 3. **Spaced repetition**: track per position (Leitner boxes); a right answer moves a position up a box only when it is due (early repeats are practice), and a miss sends it back to box 0.
 4. **Progress**: per opening, variations learned (every move played, hints allowed), practiced (every move right without a hint) and to review. The rank piece in the top bar opens the Progress page: a rank (Pawn to King, by positions practiced), stat tiles, positions by level (Needs work, Learned, Practiced, Reviewed, Solid, Strong, Mastered), a bar per started opening (mastered = every variation practiced) with a nudge toward the closest, and the weakest positions. Daily streaks: moves played per local day are logged (synced in settings as `days`, merged per day by the larger count); the top bar shows the current streak, and the Progress page shows current and best streak and an 18-week calendar.
 
-## Out of scope (v1)
+5. **Accounts** (optional; guests use everything without one): sign in with an emailed code, GitHub or
+   Google via Supabase (no passwords stored). Progress, settings, favorites and streak days sync to one
+   `user_data` row per user per site (`main`/`test`, so the test site can't touch real progress), merged per
+   position by latest answer. Supabase is loaded only for people who sign in. Database setup:
+   `supabase/schema.sql` (row-level security, row size cap, self-service account deletion);
+   `.github/workflows/keepalive.yml` pings it every 3 days so the free project isn't paused.
+6. **Pages**: About ChessPuppy (`about.html`), Privacy, Terms.
 
-Accounts, sync, engine analysis, live API calls.
+## Out of scope
+
+Engine analysis, live API calls.
 
 ## Later
 
@@ -78,5 +96,5 @@ Accounts, sync, engine analysis, live API calls.
 
 - The tree knows named moves, not good moves: dubious gambits are included.
 - Variations are ~4–15 moves deep.
-- Play counts (`data/stats.json`) are lichess blitz/rapid/classical games, players rated 1600–2200, fetched once by
-  `scripts/fetch-stats.mjs` (needs a lichess token). Main moves follow club popularity, not theory.
+- Positions are keyed by move order, so transpositions count as separate positions.
+- Play counts are a one-time snapshot; rerun `scripts/fetch-stats.mjs` to refresh them.
