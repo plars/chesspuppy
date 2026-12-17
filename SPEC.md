@@ -37,7 +37,7 @@ the opponent does not always follow the main line, and you must know the book re
    is correct; another one switches to a variation it leads to. A wrong move (anything but the move being
    practiced, even one that's book in another line) counts as a miss: "Not quite! Try Nf3 instead.", and you retry. "Next variation" moves on; "Start over" replays the run.
    **Surprises** (setting, off by default): at each opponent move with other book replies, a 35%
-   chance it plays one of those instead. A callout names both moves and the variation it now heads
+   chance it plays one of those instead, picked by how often club players play each. A callout names both moves and the variation it now heads
    for, and asks what the move changed.
    Walkthrough: the first time through a variation (until every one of your positions in it has a progress
    entry), hints are on whatever the setting, with why each move is played (your
@@ -59,7 +59,7 @@ the opponent does not always follow the main line, and you must know the book re
    practiced once every one has been answered right without a hint. A move played with a hint is recorded as seen
    but stays due, so it comes back for practice.
    **Advanced variations** (setting, off by default): off, only your main move counts where the book has
-   several (the one with the most named variations behind it), and variations named after your
+   several (the one club players play most, from `data/stats.json`), and variations named after your
    other moves are left out, including after a surprise.
    A variation is **learned** when every move it asks of you was answered correctly without a
    hint and none is due again.
@@ -72,12 +72,11 @@ Accounts, sync, engine analysis, live API calls.
 
 ## Later
 
-- Master-game stats from the Lichess opening explorer (needs a token since 2025), fetched once
-  by a script and saved to JSON: weight opponent replies by frequency, mark the main move,
-  extend variations deeper.
+- Extend variations deeper using explorer stats.
 
 ## Known limits
 
 - The tree knows named moves, not good moves: dubious gambits are included.
 - Variations are ~4–15 moves deep.
-- With Advanced variations off, your main move is guessed (most named variations behind it) until the stats are added.
+- Play counts (`data/stats.json`) are lichess blitz/rapid/classical games, players rated 1600–2200, fetched once by
+  `scripts/fetch-stats.mjs` (needs a lichess token). Main moves follow club popularity, not theory.
