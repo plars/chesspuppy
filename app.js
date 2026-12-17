@@ -668,7 +668,6 @@ function step() {
     hinted = false;
     // First time through a variation (not every move of it played yet): hints on, with the moves explained.
     const fresh = !$('hints').checked && !d.variationState(tree, target.path, side, progress, Date.now()).learned;
-    if (fresh && path.length < 2) $('about').open = true; // a new line: start with what the opening is for
     // Keep a surprise callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'surprise') {
       const ok = $('status').className === 'good' ? `${$('status').textContent}\n` : '';
