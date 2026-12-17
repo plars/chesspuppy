@@ -182,3 +182,19 @@ C50\tItalian\t1. e4 e5 2. Nf3 Nc6 3. Bc4`));
     [["King's Knight", ['Ruy Lopez: Morphy', 'Italian']]]);
   assert.deepEqual(d.variationTree(t, [], 'white', false).kids.map((k) => [k.name, k.kids.length]), [['Ruy Lopez: Morphy', 0]]);
 });
+
+test('play counts pick the main move and weight the opponent', () => {
+  const t = buildTree(parseTsv(`eco\tname\tpgn
+C60\tRuy Lopez\t1. e4 e5 2. Nf3 Nc6 3. Bb5
+C68\tRuy Lopez: Morphy\t1. e4 e5 2. Nf3 Nc6 3. Bb5 a6
+C50\tItalian\t1. e4 e5 2. Nf3 Nc6 3. Bc4`));
+  const at = ['e4', 'e5', 'Nf3', 'Nc6'];
+  assert.equal(d.mainMove(d.nodeAt(t, at)), 'Bb5'); // without stats: most named variations
+  d.addStats(t, { 'e4 e5 Nf3 Nc6': { Bb5: [100, 52], Bc4: [300, 51] } });
+  assert.equal(d.nodeAt(t, [...at, 'Bc4']).g, 300);
+  assert.equal(d.mainMove(d.nodeAt(t, at)), 'Bc4'); // with stats: most played
+  assert.deepEqual(d.bookMoves(d.nodeAt(t, at), at, 'black'), ['Bc4', 'Bb5']);
+  // Weighted (no due positions either way as White): Bb5 holds the first 101 of 402, Bc4 the rest.
+  assert.equal(d.pickOpponentMove(d.nodeAt(t, at), at, 'white', {}, 0, () => 0.7), 'Bc4');
+  assert.equal(d.pickOpponentMove(d.nodeAt(t, at), at, 'white', {}, 0, () => 0.1), 'Bb5');
+});

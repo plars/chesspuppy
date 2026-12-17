@@ -11,6 +11,9 @@ import { explainMove } from './lib/explain.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
 const tree = await (await fetch('data/tree.json?v=dev')).json();
+// How often each move is played: optional, the drill falls back to the tree's shape without it.
+const stats = await fetch('data/stats.json?v=dev').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+if (stats) d.addStats(tree, stats);
 const openings = d.listOpenings(tree);
 const groups = d.groupOpenings(openings);
 const openingByKey = new Map(openings.map((o) => [d.keyOf(o.path), o]));
