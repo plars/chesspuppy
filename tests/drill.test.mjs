@@ -44,6 +44,11 @@ test('variation states, targets and surprises', () => {
   const hinted = Object.fromEntries(Object.keys(learnedTk).map((k) => [k, d.seenWithHint(undefined, 1)]));
   assert.deepEqual(d.tally(tree, vars, 'white', hinted, 1), { learned: 1, practiced: 0, review: 0 });
   assert.equal(d.variationState(tree, tk, 'white', hinted, 1).state, 'learning');
+  // Per variation: the Giuoco Piano isn't started by the Two Knights' moves it shares (1.e4, 2.Nf3, 3.Bc4).
+  const own = d.ownPositions(tree, vars, 'white');
+  const gp = vars[1].path;
+  assert.equal(d.variationState(tree, gp, 'white', hinted, 1).state, 'learning'); // without own: any move counts
+  assert.equal(d.variationState(tree, gp, 'white', hinted, 1, own.get(d.keyOf(gp))).state, 'new');
   assert.equal(d.seenWithHint(ok, 5), ok); // an existing entry is left alone
   assert.equal(d.grade(d.seenWithHint(undefined, 1), true, 2).box, 1); // then right without a hint: practiced
   assert.equal(d.pickTarget(tree, vars, 'white', {}, 0).name, 'Two Knights'); // all new: first one

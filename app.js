@@ -457,7 +457,8 @@ function chooseTarget(from) {
   const all = [...listed.slice(at + 1), ...listed.slice(0, at + 1)];
   const fresh = all.filter((x) => !played.has(d.keyOf(x.path)));
   if (!fresh.length) played.clear(); // all played: start another round
-  const v = d.pickTarget(tree, fresh.length ? fresh : all, side, progress, Date.now());
+  const v = d.pickTarget(tree, fresh.length ? fresh : all, side, progress, Date.now(), undefined,
+    d.ownPositions(tree, listed, side));
   if (v) { played.add(d.keyOf(v.path)); return v; }
   const p = [...from];
   for (let n = d.nodeAt(tree, p); n.c; n = n.c[p.at(-1)]) p.push(Object.keys(n.c)[0]);
@@ -515,7 +516,9 @@ function labelMoves(sans) {
 function renderLines() {
   const now = Date.now();
   const focusKey = d.keyOf(opening.path);
-  const listed = new Set(d.variationsIn(tree, opening.path, side, mine()).map((v) => d.keyOf(v.path)));
+  const vars = d.variationsIn(tree, opening.path, side, mine());
+  const listed = new Set(vars.map((v) => d.keyOf(v.path)));
+  const own = d.ownPositions(tree, vars, side);
   const from = opening.path;
   const context = d.nameAt(tree, from).name;
   const onLine = (p) => p.slice(0, path.length).every((m, i) => path[i] === m) && path.slice(0, p.length).every((m, i) => p[i] === m);
@@ -526,7 +529,7 @@ function renderLines() {
     btn.classList.toggle('selected', d.keyOf(item.path) === focusKey);
     btn.classList.toggle('target', d.keyOf(item.path) === d.keyOf(target.path));
     btn.classList.toggle('gone', item !== root && !onLine(item.path));
-    const vs = d.variationState(tree, item.path, side, progress, now);
+    const vs = d.variationState(tree, item.path, side, progress, now, own.get(d.keyOf(item.path)));
     const { total } = vs, state = shownState(vs);
     btn.innerHTML = '<span><span class="nm"></span> <span class="mv"></span></span><span class="cnt"></span>';
     btn.querySelector('.nm').textContent = label;
@@ -772,8 +775,9 @@ function openingProgress() {
     const color = sideFor(g.root);
     const vars = d.variationsIn(tree, g.root.path, color, mine());
     let learned = 0, practiced = 0, started = 0;
+    const own = d.ownPositions(tree, vars, color);
     for (const v of vars) {
-      const vs = d.variationState(tree, v.path, color, progress, now);
+      const vs = d.variationState(tree, v.path, color, progress, now, own.get(d.keyOf(v.path)));
       if (vs.state !== 'new') started++;
       if (vs.learned) learned++;
       if (vs.practiced) practiced++;

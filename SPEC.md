@@ -53,6 +53,8 @@ the opponent does not always follow the main line, and you must know the book re
    opens or closes it.
    A variation isn't drilled on its own when another one asks all of the same moves of you and more, or exactly the
    same moves: variations that differ only in the opponent's last reply are one drill from the learner's side.
+   A variation counts as started (learning) once you play one of its own moves, one no other variation of the
+   opening shares; shared opening moves don't start every variation at once.
    A variation counts as learned once every one of your moves in it has been played (hints allowed), and as
    practiced once every one has been answered right without a hint. A move played with a hint is recorded as seen
    but stays due, so it comes back for practice.
