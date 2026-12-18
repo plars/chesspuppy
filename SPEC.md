@@ -55,8 +55,10 @@ the opponent does not always follow the main line, and you must know the book re
    castling, captures, checks, threats, pins, defence, gambits, lines opened); at most three reasons per move.
    Hints: a "Show hints" setting draws the planned move before you move; with it off, a "Hint"
    button shows it once. Hinted answers don't count toward review, so the position stays due.
-   **Variations panel**: every variation of the opening in a fixed order (book order: at each branch the
-   most-played move first, then the lines that leave it later), grouped one level deep, each with a
+   **Variations panel**: every variation of the opening in a fixed order: the ones you'll meet most first,
+   by games reaching the variation's last position halved for each move it asks of you (so short common lines
+   come before long ones and rare gambits last; a group goes where its first variation would; without play
+   counts, book order), grouped one level deep, each with a
    colored stripe and a **mastery gauge** (see 3) with its percent; marks: ○ new, ! a move missed last time,
    ↻ due. Ones the moves on the board have left are faded. Clicking a variation drills it and "Next variation" carries on from there; a group's name
    opens or closes it.

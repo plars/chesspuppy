@@ -467,7 +467,7 @@ function subtitleText(eco) {
  * session: hinted answers aren't graded, so with hints on the same one would otherwise come up every time.
  */
 function chooseTarget(from) {
-  const listed = d.variationsIn(tree, from, side, mine());
+  const listed = d.drillOrder(tree, from, side, mine());
   // Carry on from the current variation: among equals, pickTarget takes the first, so start the list after it.
   const at = target ? listed.findIndex((x) => d.keyOf(x.path) === d.keyOf(target.path)) : -1;
   const all = [...listed.slice(at + 1), ...listed.slice(0, at + 1)];
