@@ -127,7 +127,21 @@
       </div>
     </header>
     <div class="layout">
-      <div id="board" class="board" role="img" aria-label="Chessboard"></div>
+      <div class="board-wrap">
+        <div id="board" class="board" role="img" aria-label="Chessboard"></div>
+        <div id="celebrate" class="celebrate" hidden>
+          <div class="confetti" aria-hidden="true"></div>
+          <div class="card" role="group" aria-labelledby="celebrate-title">
+            <button type="button" class="close" aria-label="Close and look at the board">×</button>
+            <p id="celebrate-title" class="big"></p>
+            <p class="sub"></p>
+            <div class="actions">
+              <button type="button" class="again">Repeat</button>
+              <button type="button" class="next go"></button>
+            </div>
+          </div>
+        </div>
+      </div>
       <section class="panel">
         <p id="target" class="target-line"></p>
         <details id="about" class="about"><summary>About the <span id="about-name"></span></summary><p id="about-text"></p></details>

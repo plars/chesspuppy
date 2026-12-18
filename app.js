@@ -485,8 +485,11 @@ function chooseTarget(from) {
  * Start the next variation (or `pick`, one chosen in the panel), or with `again` replay the current run: the
  * opponent repeats its moves.
  */
+let celebrated = false; // this run's end was celebrated already (step can run again at the end)
 let runStart = null; // { key, fill }: the target's mastery when the run began, for the change shown at the end
 function newLine(again = false, pick = null) {
+  hideCelebration();
+  celebrated = false;
   replay = again ? path : [];
   if (pick) played.add(d.keyOf(pick.path));
   if (!again) target = pick ? { name: pick.name, eco: pick.eco, path: pick.path } : chooseTarget(opening.path);
@@ -690,6 +693,10 @@ function step() {
     const how = !m.fill ? 'Walkthrough done. Play it again without hints to start building mastery.'
       : `Mastery ${pct(m.fill)}${change > 0 ? ` (+${change})` : change < 0 ? ` (${change})` : ''}.`
       + `${m.weak ? ` Watch ${weakMove(target.path, m.weak)}: you missed it.` : ''}`;
+    if (!celebrated) {
+      celebrated = true;
+      celebrate(m.fill ? 'Variation complete! 🎉' : 'Walkthrough complete! 🎉', `${target.name}\n${how.replace(/^Walkthrough done\. /, '')}`);
+    }
     return setStatus(`${surprise}End of variation: ${target.name}\n${how}\n${singleLine()
       ? 'It\'s the only variation here: "Drill again" repeats it.'
       : '"Next variation" moves on; "Start over" repeats this one.'}`, 'end');
@@ -963,6 +970,34 @@ function renderProgress() {
 }
 $('next').onclick = () => newLine();
 $('restart').onclick = () => newLine(true);
+
+// ---------- End-of-variation celebration over the board ----------
+const cel = $('celebrate');
+const CONFETTI = ['#f2c040', '#66bb6a', '#42a5f5', '#ef5350', '#ab47bc', '#ff8a50'];
+/** Confetti and a card over the board: `title`, `text`, and Repeat / Next buttons right there. */
+function celebrate(title, text) {
+  cel.querySelector('.big').textContent = title;
+  cel.querySelector('.sub').textContent = text;
+  cel.querySelector('.again').hidden = singleLine(); // Next already says "Drill again"
+  cel.querySelector('.next').textContent = $('next').textContent;
+  cel.querySelector('.confetti').replaceChildren(...Array.from({ length: 48 }, (_, i) => {
+    const bit = document.createElement('i');
+    bit.style.cssText = `left:${Math.random() * 100}%;background:${CONFETTI[i % CONFETTI.length]};`
+      + `--delay:${(Math.random() * 0.6).toFixed(2)}s;--dur:${(1.6 + Math.random() * 1.2).toFixed(2)}s;`
+      + `--drift:${Math.round(Math.random() * 80 - 40)}px;--spin:${Math.round(Math.random() * 720 - 360)}deg`;
+    return bit;
+  }));
+  cel.hidden = false;
+  // Keyboard players land on Next, unless they're typing moves (Enter there would skip ahead by surprise).
+  if (document.activeElement !== $('move-input')) cel.querySelector('.next').focus({ preventScroll: true });
+}
+// A declaration, not a const: newLine may call it before this part of the module has run.
+function hideCelebration() { $('celebrate').hidden = true; }
+cel.querySelector('.again').onclick = () => $('restart').click();
+cel.querySelector('.next').onclick = () => $('next').click();
+cel.querySelector('.close').onclick = hideCelebration;
+cel.onclick = (e) => { if (e.target === cel) hideCelebration(); }; // a click beside the card shows the board
+cel.onkeydown = (e) => { if (e.key === 'Escape') hideCelebration(); };
 
 
 // ---------- Account and sync (optional) ----------

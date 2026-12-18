@@ -161,7 +161,35 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 #drill header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 #drill header p { margin: 0; }
 .layout { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
-.board { width: min(100%, 75vh, 600px); aspect-ratio: 1; flex: none; }
+.board-wrap { position: relative; width: min(100%, 75vh, 600px); flex: none; }
+.board { width: 100%; aspect-ratio: 1; }
+/* End of a variation: confetti and a card over the board, with Repeat and Next right there. */
+.celebrate { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; overflow: hidden;
+  background: rgb(0 0 0 / .35); animation: cel-fade .3s ease-out; }
+.celebrate[hidden] { display: none; }
+.celebrate .card { position: relative; background: var(--bg); color: var(--fg); border: 2px solid var(--accent);
+  border-radius: 12px; padding: 1.1rem 1.4rem; max-width: 85%; text-align: center; box-shadow: 0 8px 30px rgb(0 0 0 / .4);
+  animation: cel-pop .45s cubic-bezier(.2, 1.4, .4, 1); }
+.celebrate .big { font-size: 1.5rem; font-weight: 700; color: var(--accent); margin: 0 0 .35rem; }
+.celebrate .sub { margin: 0 0 .9rem; white-space: pre-line; }
+.celebrate .actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin: 0; }
+.celebrate .actions button { font-size: 1.05rem; padding: .5rem 1.1rem; }
+.celebrate .close { position: absolute; top: .2rem; right: .35rem; border: 0; background: none; font-size: 1.3rem;
+  line-height: 1; padding: .2rem .4rem; color: var(--muted); cursor: pointer; }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti i { position: absolute; top: -8%; width: .55rem; height: .9rem; border-radius: 2px; opacity: 0;
+  animation: cel-fall var(--dur, 2.2s) ease-in var(--delay, 0s) forwards; }
+@keyframes cel-fade { from { opacity: 0; } }
+@keyframes cel-pop { from { transform: scale(.6); opacity: 0; } }
+@keyframes cel-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: .9; transform: translate(var(--drift, 0), 115cqh) rotate(var(--spin, 540deg)); }
+}
+.celebrate { container-type: size; }
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .celebrate, .celebrate .card { animation: none; }
+}
 .panel { flex: 1 1 18rem; min-width: 0; } /* wraps under the board when there's no room beside it */
 #status { font-size: 1.15rem; font-weight: 600; margin-top: 0; }
 #status { white-space: pre-line; }
@@ -221,7 +249,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 @media (min-width: 1440px) {
   :root { --page: 1200px; }
   :root:has(#drill:not([hidden])) { --page: 1560px; }
-  .board { width: min(100%, 78vh, 820px); }
+  .board-wrap { width: min(100%, 78vh, 820px); }
 }
 
 @media (max-width: 700px) {
@@ -231,7 +259,10 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
   #openings li.opening-row > .pick { min-height: 40px; padding-bottom: 0; }
   #openings li.opening-row > .eco { grid-column: 2 / -1; grid-row: 2; justify-self: start; padding: 0; white-space: normal; text-align: left; font-size: .9rem; }
   .layout { flex-direction: column; gap: .75rem; }
-  .board { width: min(100%, 70vh); }
+  .board-wrap { width: min(100%, 70vh); }
+  .celebrate .card { padding: .8rem 1rem; max-width: 92%; }
+  .celebrate .big { font-size: 1.2rem; }
+  .celebrate .sub { font-size: .95rem; margin-bottom: .6rem; }
   #drill header { gap: .5rem; }
 }
 

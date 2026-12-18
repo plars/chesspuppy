@@ -67,7 +67,9 @@ the opponent does not always follow the main line, and you must know the book re
    A variation counts as started (learning) once you play one of its own moves, one no other variation of the
    opening shares; shared opening moves don't start every variation at once.
    A move played with a hint is recorded as seen but stays due, so it comes back for practice. The end of a
-   run shows the variation's mastery and its change, and names a move missed in it.
+   run shows the variation's mastery and its change, and names a move missed in it: in the status, and in a
+   card over the board with confetti (none with reduced motion) and Repeat / Next variation buttons; × or a
+   click beside the card shows the board.
    **Advanced variations** (setting, off by default): off, only your main move counts where the book has
    several (the one club players play most, from `data/stats.json`), and variations named after your
    other moves are left out, including after a surprise. Main moves follow club popularity, not theory:
