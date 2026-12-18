@@ -126,6 +126,9 @@ test('grade: memory grows with spaced right answers, a miss weakens it without w
   const miss = d.grade(b, false, b.due);
   assert.equal(miss.box, 0);
   assert.equal(miss.misses, 1);
+  // right again before it's due: no longer flagged as missed, memory unchanged
+  const retry = d.grade(miss, true, b.due + 1000);
+  assert.ok(retry.box >= 1 && retry.s === miss.s && retry.due === miss.due);
   assert.ok(miss.s < b.s && miss.s > a.s / 2 && miss.d > b.d);
   // older Leitner saves carry over: box 3 waited 7 days
   assert.deepEqual(d.memory({ box: 3, due: 0, misses: 0 }), { s: 7, d: 5 });
