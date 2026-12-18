@@ -79,7 +79,8 @@ the opponent does not always follow the main line, and you must know the book re
 3. **Spaced repetition and mastery**: memory is tracked per position with FSRS-5 (default weights; `grade` in
    lib/drill.js): stability `s` (days until recall odds fall to 90%, also the wait until due) and difficulty `d`.
    Right without a hint (Good) raises stability, more after a longer gap; a right answer before it's due is
-   practice and changes nothing; a miss (Again) lowers it but keeps part of it. Older Leitner saves convert on
+   practice and changes nothing, except once right after a miss (FSRS-5 same-day review: stability x1.4);
+   a retry right after seeing the answer isn't graded, and several wrong tries on one move count as one miss; a miss (Again) lowers it but keeps part of it. Older Leitner saves convert on
    read (box n → stability of its old wait). `box` is still stored, now as a level derived from stability
    (1 = right without a hint, then 7/21/60/150 days), for levels, ranks and older clients.
    A position's fill = log-scaled stability (full at 60 days) × recall odds now, so it fades between reviews.

@@ -756,8 +756,8 @@ function onUserMove(orig, dest) {
   if (allowed.includes(m.san)) {
     const key = d.keyOf(path);
     countMove();
-    if (!hinted || missed) {
-      progress[key] = d.grade(progress[key], !missed, Date.now());
+    if (!hinted && !missed) { // a retry after a miss was graded already, with the miss
+      progress[key] = d.grade(progress[key], true, Date.now());
       save();
     } else if (!progress[key]) { // a hinted answer isn't recall: just note the move as seen ("Learned")
       progress[key] = d.seenWithHint(progress[key], Date.now());
@@ -781,10 +781,10 @@ function onUserMove(orig, dest) {
   }
   chess.undo();
   // Any other move is a miss, even one that's book in another line: it isn't the one being practiced.
-  missed = true;
   const key = d.keyOf(path);
   countMove();
-  progress[key] = d.grade(progress[key], false, Date.now());
+  if (!missed) progress[key] = d.grade(progress[key], false, Date.now()); // one miss per move, however many tries
+  missed = true;
   save();
   setStatus(`Not quite! Try ${allowed.join(' or ')} instead.`, 'bad');
   $('moves').textContent = '';
