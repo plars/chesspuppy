@@ -232,14 +232,14 @@ C50\tItalian\t1. e4 e5 2. Nf3 Nc6 3. Bc4`));
   assert.equal(d.pickOpponentMove(d.nodeAt(t, at), at, 'white', {}, 0, () => 0.1), 'Bb5');
 });
 
-test('variations you meet most come first, and each extra move of yours halves the count', () => {
+test('variations you meet most come first, and each extra move of yours divides the count by 1.5', () => {
   const t = buildTree(parseTsv(`eco\tname\tpgn
 C50\tLong\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4
 C60\tShort\t1. e4 e5 2. Nf3 Nc6 3. Bb5`));
   const names = () => d.variationsIn(t, [], 'white').map((v) => v.name);
   assert.deepEqual(names(), ['Long', 'Short']); // without stats: book order
-  // Long asks 5 moves of White, Short 3: Long needs over 4x the games to stay first.
-  d.addStats(t, { 'e4 e5 Nf3 Nc6': { Bc4: [1000, 50], Bb5: [400, 50] }, 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6': { d4: [1000, 50] } });
+  // Long asks 5 moves of White, Short 3: Long needs over 2.25x the games to stay first.
+  d.addStats(t, { 'e4 e5 Nf3 Nc6': { Bc4: [1000, 50], Bb5: [500, 50] }, 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6': { d4: [1000, 50] } });
   assert.deepEqual(names(), ['Short', 'Long']);
   assert.deepEqual(d.drillOrder(t, [], 'white').map((v) => v.name), ['Short', 'Long']); // the panel's order matches
 });

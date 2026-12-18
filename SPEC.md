@@ -56,7 +56,7 @@ the opponent does not always follow the main line, and you must know the book re
    Hints: a "Show hints" setting draws the planned move before you move; with it off, a "Hint"
    button shows it once. Hinted answers don't count toward review, so the position stays due.
    **Variations panel**: every variation of the opening in a fixed order: the ones you'll meet most first,
-   by games reaching the variation's last position halved for each move it asks of you (so short common lines
+   by games reaching the variation's last position divided by 1.5 for each move it asks of you (so short common lines
    come before long ones and rare gambits last; a group goes where its first variation would; without play
    counts, book order), grouped one level deep, each with a
    colored stripe and a **mastery gauge** (see 3) with its percent; marks: ○ new, ! a move missed last time,
