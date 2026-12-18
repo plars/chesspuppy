@@ -161,12 +161,20 @@ function aboutButton(o) {
   return [b, pop];
 }
 
-/** " · 12 variations · 3 learned · 2 to review", leaving out zero counts after the first. */
+/** Average mastery (0-1) of `vars` (see d.mastery). */
+const openingFill = (vars, color, now) =>
+  vars.reduce((sum, v) => sum + d.mastery(tree, v.path, color, progress, now).fill, 0) / (vars.length || 1);
+/** An opening counts as mastered from this average mastery on. */
+const MASTERED = 0.9;
+
+/** " · 12 variations · 40% mastered · 2 to review", leaving out zero counts after the first. */
 function varSummary(vars, color) {
   if (!vars.length) return '';
-  const { learned, practiced, review } = d.tally(tree, vars, color, progress, Date.now());
-  return ` · ${vars.length} variation${vars.length === 1 ? '' : 's'}${learned ? ` · ${learned} learned` : ''}`
-    + `${practiced ? ` · ${practiced} practiced` : ''}${review ? ` · ${review} to review` : ''}`;
+  const now = Date.now();
+  const { review } = d.tally(tree, vars, color, progress, now);
+  const f = Math.round(openingFill(vars, color, now) * 100);
+  return ` · ${vars.length} variation${vars.length === 1 ? '' : 's'}${f ? ` · ${f}% mastered` : ''}`
+    + `${review ? ` · ${review} to review` : ''}`;
 }
 
 /** Re-render the list after a star click without the clicked row jumping under the pointer. */
@@ -472,10 +480,12 @@ function chooseTarget(from) {
  * Start the next variation (or `pick`, one chosen in the panel), or with `again` replay the current run: the
  * opponent repeats its moves.
  */
+let runStart = null; // { key, fill }: the target's mastery when the run began, for the change shown at the end
 function newLine(again = false, pick = null) {
   replay = again ? path : [];
   if (pick) played.add(d.keyOf(pick.path));
   if (!again) target = pick ? { name: pick.name, eco: pick.eco, path: pick.path } : chooseTarget(opening.path);
+  runStart = { key: d.keyOf(target.path), fill: d.mastery(tree, target.path, side, progress, Date.now()).fill };
   clearTimeout(pendingMove); // a reply queued for the previous run must not land on this one
   chess = new Chess();
   path = [];
@@ -493,15 +503,18 @@ function newLine(again = false, pick = null) {
 
 /** Only one variation to drill here, so every run plays the same moves. */
 const singleLine = () => d.variationsIn(tree, opening.path, side, mine()).length <= 1;
-const STATE_ICON = { new: '○', learning: '◐', learned: '✓', practiced: '★', review: '↻' };
-const STATE_WORD = { new: 'new', learning: 'learning', learned: 'learned', practiced: 'practiced', review: 'due' };
-const STATE_TEXT = {
-  new: 'new', learning: 'learning', learned: 'learned (play it without hints to practice it)',
-  practiced: 'practiced', review: 'due for review',
+const pct = (f) => `${Math.round(f * 100)}%`;
+/** "7... Nd4": the move asked at the weak position `key` of a variation (see d.mastery), or null. */
+const weakMove = (vpath, key) => {
+  const n = d.pathOf(key).length;
+  return n < vpath.length ? d.formatLine(vpath.slice(0, n + 1), n) : 'your last reply';
 };
-/** What to show for a variation (see variationState): due for review, else practiced, learned, started or new. */
-const shownState = (s) => (s.state === 'review' ? 'review' : s.practiced ? 'practiced' : s.learned ? 'learned'
-  : s.state === 'new' ? 'new' : 'learning');
+/** A variation's gauge, in words: "new", or "42% mastered, due for review, last missed 7... Nd4". */
+function masteryText(vpath, vs, m) {
+  if (vs.state === 'new') return 'new';
+  return [`${pct(m.fill)} mastered`, vs.state === 'review' && 'due for review',
+    m.weak && `last missed ${weakMove(vpath, m.weak)}`].filter(Boolean).join(', ');
+}
 
 /** Book moves with where each leads, e.g. "Ng5 (Knight Attack) · d4 (Open Variation)". */
 function labelMoves(sans) {
@@ -533,16 +546,26 @@ function renderLines() {
     btn.classList.toggle('target', d.keyOf(item.path) === d.keyOf(target.path));
     btn.classList.toggle('gone', item !== root && !onLine(item.path));
     const vs = d.variationState(tree, item.path, side, progress, now, own.get(d.keyOf(item.path)));
-    const { total } = vs, state = shownState(vs);
+    const m = d.mastery(tree, item.path, side, progress, now);
     btn.innerHTML = '<span><span class="nm"></span> <span class="mv"></span></span><span class="cnt"></span>';
     btn.querySelector('.nm').textContent = label;
     btn.querySelector('.mv').textContent = movesFrom === null ? '' : d.formatLine(item.path, movesFrom);
-    const shown = total && listed.has(d.keyOf(item.path)); // parents of longer variations are covered by them
-    btn.querySelector('.cnt').textContent = shown ? `${STATE_ICON[state]} ${STATE_WORD[state]}` : '';
-    if (shown) btn.classList.add(`st-${state}`);
-    btn.querySelector('.cnt').setAttribute('aria-hidden', 'true');
-    if (shown) btn.title = STATE_TEXT[state];
-    const said = [shown && STATE_TEXT[state], btn.classList.contains('target') && 'drilling now'].filter(Boolean);
+    const shown = vs.total && listed.has(d.keyOf(item.path)); // parents of longer variations are covered by them
+    const cnt = btn.querySelector('.cnt');
+    cnt.setAttribute('aria-hidden', 'true');
+    if (shown && vs.state === 'new') {
+      cnt.textContent = '○ new';
+      btn.classList.add('st-new');
+    } else if (shown) {
+      // Gauge: how well the line is known (see d.mastery), with a due marker and a mark for a move missed last time.
+      cnt.innerHTML = '<span class="gauge"><span></span></span><span class="pc"></span>';
+      cnt.querySelector('.gauge > span').style.width = pct(m.fill);
+      cnt.querySelector('.pc').textContent = `${pct(m.fill)}${m.weak ? ' !' : ''}${vs.state === 'review' ? ' ↻' : ''}`;
+      btn.classList.add(vs.state === 'review' ? 'st-review' : m.weak ? 'st-weak' : 'st-started');
+    }
+    const text = shown && masteryText(item.path, vs, m);
+    if (text) btn.title = text;
+    const said = [text, btn.classList.contains('target') && 'drilling now'].filter(Boolean);
     if (said.length) btn.querySelector('.nm').after(Object.assign(document.createElement('span'),
       { className: 'sr-only', textContent: ` (${said.join(', ')})` }));
     // Drill this variation now; "Next variation" then carries on through the whole opening.
@@ -656,10 +679,11 @@ function step() {
     const surprise = $('status').className === 'surprise' ? `${$('status').textContent.split('\n')[0]}\n`
       : announce ? `${announce}\n` : '';
     announce = '';
-    const vs = d.variationState(tree, target.path, side, progress, Date.now());
-    const how = vs.practiced ? 'Practiced ★ Every move answered without a hint.'
-      : vs.learned ? 'Learned ✓ Play it again without hints to mark it practiced.'
-        : `${vs.todo} of your moves here still need practice.`;
+    const m = d.mastery(tree, target.path, side, progress, Date.now());
+    const change = runStart?.key === d.keyOf(target.path) ? Math.round((m.fill - runStart.fill) * 100) : 0;
+    const how = !m.fill ? 'Walkthrough done. Play it again without hints to start building mastery.'
+      : `Mastery ${pct(m.fill)}${change > 0 ? ` (+${change})` : change < 0 ? ` (${change})` : ''}.`
+      + `${m.weak ? ` Watch ${weakMove(target.path, m.weak)}: you missed it.` : ''}`;
     return setStatus(`${surprise}End of variation: ${target.name}\n${how}\n${singleLine()
       ? 'It\'s the only variation here: "Drill again" repeats it.'
       : '"Next variation" moves on; "Start over" repeats this one.'}`, 'end');
@@ -759,7 +783,7 @@ $('back').onclick = () => { show('picker'); renderList(); };
 $('progress-back').onclick = $('back').onclick;
 $('rank-btn').onclick = () => { renderProgress(); show('progress'); window.scrollTo(0, 0); };
 
-/** Each opening family the player has started: variations learned and practiced out of total. */
+/** Each opening family the player has started: variations started, out of total, and average mastery. */
 function openingProgress() {
   const now = Date.now();
   const keys = Object.keys(progress);
@@ -771,17 +795,11 @@ function openingProgress() {
     if (!keys.some((k) => k === root || k.startsWith(`${root} `))) continue;
     const color = sideFor(g.root);
     const vars = d.variationsIn(tree, g.root.path, color, mine());
-    let learned = 0, practiced = 0, started = 0;
     const own = d.ownPositions(tree, vars, color);
-    for (const v of vars) {
-      const vs = d.variationState(tree, v.path, color, progress, now, own.get(d.keyOf(v.path)));
-      if (vs.state !== 'new') started++;
-      if (vs.learned) learned++;
-      if (vs.practiced) practiced++;
-    }
-    if (started) out.push({ g, color, total: vars.length, learned, practiced });
+    const started = vars.filter((v) => d.variationState(tree, v.path, color, progress, now, own.get(d.keyOf(v.path))).state !== 'new').length;
+    if (started) out.push({ g, color, total: vars.length, started, fill: openingFill(vars, color, now) });
   }
-  return out.sort((a, b) => b.practiced / b.total - a.practiced / a.total || b.learned - a.learned);
+  return out.sort((a, b) => b.fill - a.fill);
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -851,11 +869,11 @@ function renderProgress() {
 
   renderStreak();
 
-  const mastered = ops.filter((o) => o.practiced === o.total).length;
+  const mastered = ops.filter((o) => o.fill >= MASTERED).length;
   $('tiles').replaceChildren(...[
     [ps.today, `position${ps.today === 1 ? '' : 's'} played today`],
     [ps.seen, `position${ps.seen === 1 ? '' : 's'} seen`],
-    ...[ops.reduce((n, o) => n + o.learned, 0)].map((n) => [n, `variation${n === 1 ? '' : 's'} learned`]),
+    ...[ops.reduce((n, o) => n + o.started, 0)].map((n) => [n, `variation${n === 1 ? '' : 's'} started`]),
     [mastered, `opening${mastered === 1 ? '' : 's'} mastered`],
   ].map(([n, label]) => {
     const tile = document.createElement('div');
@@ -866,11 +884,11 @@ function renderProgress() {
     return tile;
   }));
 
-  // Nudge toward the opening closest to being mastered (every variation practiced).
-  const goal = ops.filter((o) => o.practiced < o.total).sort((a, b) => (a.total - a.practiced) - (b.total - b.practiced))[0];
+  // Nudge toward the opening closest to being mastered (ops is sorted by mastery, highest first).
+  const goal = ops.find((o) => o.fill < MASTERED);
   $('nudge').hidden = !goal;
   if (goal) {
-    $('nudge').textContent = `Practice ${plural(goal.total - goal.practiced, 'more variation')} to master the ${goal.g.name}. Go`;
+    $('nudge').textContent = `The ${goal.g.name} is ${pct(goal.fill)} mastered. Keep going`;
     $('nudge').onclick = () => startDrill(goal.g.root, goal.color);
   }
 
@@ -901,11 +919,11 @@ function renderProgress() {
       btn.type = 'button';
       btn.innerHTML = '<span><span class="name"></span><span class="line"></span></span><span class="eco"></span>';
       btn.querySelector('.name').textContent = o.g.name;
-      if (o.practiced === o.total) btn.querySelector('.name').insertAdjacentHTML('afterbegin',
+      if (o.fill >= MASTERED) btn.querySelector('.name').insertAdjacentHTML('afterbegin',
         '<span aria-hidden="true">🏆 </span><span class="sr-only">Mastered: </span>');
       btn.querySelector('.line').textContent = `as ${o.color}`;
-      btn.querySelector('.line').after(barEl(o.practiced / o.total, o.learned / o.total));
-      btn.querySelector('.eco').textContent = `${o.learned} learned · ${o.practiced} practiced of ${o.total}`;
+      btn.querySelector('.line').after(barEl(o.fill));
+      btn.querySelector('.eco').textContent = `${pct(o.fill)} mastered · ${o.started} of ${o.total} started`;
       btn.title = `Practice the ${o.g.name}`;
       btn.onclick = () => startDrill(o.g.root, o.color);
       li.append(btn);
@@ -929,7 +947,7 @@ function renderProgress() {
     btn.innerHTML = '<span><span class="name"></span><span class="line"></span></span><span class="eco"></span>';
     btn.querySelector('.name').textContent = name || 'Starting position';
     btn.querySelector('.line').textContent = `${d.formatLine(w.path) || 'First move'} · as ${color}`;
-    btn.querySelector('.eco').textContent = `missed ${w.misses}× · box ${w.box}`;
+    btn.querySelector('.eco').textContent = `missed ${w.misses}× · ${pct(d.fill(w, Date.now()))} known`;
     btn.title = 'Practice this position';
     // practicing a position means playing the side to move there
     btn.onclick = () => startDrill({ name: name || 'Starting position', eco, path: w.path }, color);

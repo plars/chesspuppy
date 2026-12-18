@@ -51,44 +51,50 @@
       <li>Variations that ask the same moves of you, and differ only in the opponent's last reply, are
         drilled as one: there's nothing new for you to learn in the other.</li>
     </ul>
-    <p>The icons in the Variations panel show where you stand:
-      ○ new · ◐ learning · ✓ learned · ★ practiced · ↻ due for review · ▶ drilling now.</p>
+    <p>Each variation in the Variations panel has a <strong>mastery gauge</strong>: how well you know its moves,
+      from 0% to 100%. ○ new = not started · ! = you missed one of its moves last time · ↻ = due for review ·
+      ▶ = drilling now.</p>
 
     <h2>Settings (☰ menu)</h2>
     <ul>
       <li><strong>Show hints</strong> shows the move to play with an arrow and a short note on why it's played:
         developing a piece, claiming the center, getting ready to castle, attacking or pinning a piece, offering a
-        gambit. Every variation starts with hints the first time through, and the About notes for the opening open
-        so you see what your moves are working toward. After that, reviews are without hints so you recall the
-        moves yourself; turn Show hints on any time for a refresher. Moves played with a hint count as learned,
-        but not as practiced. After each right move you find yourself, a note says what the move did.</li>
+        gambit. Every variation starts with hints the first time through. After that, reviews are without hints so you recall the
+        moves yourself; turn Show hints on any time for a refresher. Moves played with a hint don't raise your mastery: play them
+        without hints for that. After each right move you find yourself, a note says what the move did.</li>
       <li><strong>Surprises</strong> lets the opponent sometimes leave the planned variation, so you also learn
         what to do when they don't play the expected move.</li>
       <li><strong>Advanced variations</strong> also drills variations named after your own alternative moves.
         Off, you learn one main move at each turn.</li>
     </ul>
 
-    <h2>Levels</h2>
-    <p>Every position where it's your move has a level. It goes up as you answer it right over time, and
-      drops back when you miss it. This is <em>spaced repetition</em>: a position comes back just as you're
-      about to forget it, which is when practice does the most good.</p>
+    <h2>Mastery and levels</h2>
+    <p>ChessPuppy estimates how long you'll remember each of your moves, using a memory model called
+      <a href="https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm">FSRS</a>. A move comes back
+      for review just as you're about to forget it, which is when practice does the most good
+      (<em>spaced repetition</em>).</p>
+    <ul>
+      <li>Right without a hint after a break: your memory of the move gets stronger, and the longer the break,
+        the bigger the gain. Answering again before it's due is good practice but doesn't add to it.</li>
+      <li>A miss weakens it, but doesn't wipe it out: a move you knew well comes back sooner, and recovers
+        quickly when you get it right again.</li>
+      <li>A variation's mastery is the average over its moves. It's full when you'd remember every move for about
+        two months, and fades slowly between reviews.</li>
+    </ul>
+    <p>Each move also has a level, from how long you'd remember it:</p>
     <table class="levels">
-      <thead><tr><th>Level</th><th>What it means</th><th>Comes back in</th></tr></thead>
+      <thead><tr><th>Level</th><th>What it means</th></tr></thead>
       <tbody>
-        <tr><td><span class="swatch l0"></span>Needs work</td><td>You missed it last time</td><td>Right away</td></tr>
-        <tr><td><span class="swatch l1"></span>Learned</td><td>You've played it, with a hint</td><td>Right away</td></tr>
-        <tr><td><span class="swatch l2"></span>Practiced</td><td>Right without a hint</td><td>1 day</td></tr>
-        <tr><td><span class="swatch l3"></span>Reviewed</td><td>Right again when it came back</td><td>3 days</td></tr>
-        <tr><td><span class="swatch l4"></span>Solid</td><td>Right at the 3-day review</td><td>7 days</td></tr>
-        <tr><td><span class="swatch l5"></span>Strong</td><td>Right at the 7-day review</td><td>21 days</td></tr>
-        <tr><td><span class="swatch l6"></span>Mastered</td><td>Right at the 21-day review</td><td>60 days</td></tr>
+        <tr><td><span class="swatch l0"></span>Needs work</td><td>You missed it last time</td></tr>
+        <tr><td><span class="swatch l1"></span>Learned</td><td>You've played it, with a hint</td></tr>
+        <tr><td><span class="swatch l2"></span>Practiced</td><td>Right without a hint</td></tr>
+        <tr><td><span class="swatch l3"></span>Reviewed</td><td>You'd remember it for a week</td></tr>
+        <tr><td><span class="swatch l4"></span>Solid</td><td>3 weeks</td></tr>
+        <tr><td><span class="swatch l5"></span>Strong</td><td>2 months</td></tr>
+        <tr><td><span class="swatch l6"></span>Mastered</td><td>5 months or more</td></tr>
       </tbody>
     </table>
-    <p>Answering a position again before it's due is good practice, but it doesn't move it up a level: only
-      remembering it after a break does. A miss at any level sends it back to "Needs work".</p>
-    <p>A <strong>variation</strong> is <em>learned</em> once you've played all of your moves in it, and
-      <em>practiced</em> once you've answered all of them right without hints. An <strong>opening</strong> is
-      <em>mastered</em> 🏆 when every one of its variations is practiced.</p>
+    <p>An <strong>opening</strong> is <em>mastered</em> 🏆 when its variations average 90% mastery.</p>
 
     <h2>Ranks and progress</h2>
     <p>The chess piece in the top bar is your rank. It turns red once you've practiced today. Tap it to see your progress: positions played today, your

@@ -57,24 +57,31 @@ the opponent does not always follow the main line, and you must know the book re
    button shows it once. Hinted answers don't count toward review, so the position stays due.
    **Variations panel**: every variation of the opening in a fixed order (book order: at each branch the
    most-played move first, then the lines that leave it later), grouped one level deep, each with a
-   colored stripe and labelled state (new, learning, learned, practiced, due); ones the moves on the board have
-   left are faded. Clicking a variation drills it and "Next variation" carries on from there; a group's name
+   colored stripe and a **mastery gauge** (see 3) with its percent; marks: ○ new, ! a move missed last time,
+   ↻ due. Ones the moves on the board have left are faded. Clicking a variation drills it and "Next variation" carries on from there; a group's name
    opens or closes it.
    A variation isn't drilled on its own when another one asks all of the same moves of you and more, or exactly the
    same moves: variations that differ only in the opponent's last reply are one drill from the learner's side.
    A variation counts as started (learning) once you play one of its own moves, one no other variation of the
    opening shares; shared opening moves don't start every variation at once.
-   A variation counts as learned once every one of your moves in it has been played (hints allowed), and as
-   practiced once every one has been answered right without a hint. A move played with a hint is recorded as seen
-   but stays due, so it comes back for practice.
+   A move played with a hint is recorded as seen but stays due, so it comes back for practice. The end of a
+   run shows the variation's mastery and its change, and names a move missed in it.
    **Advanced variations** (setting, off by default): off, only your main move counts where the book has
    several (the one club players play most, from `data/stats.json`), and variations named after your
    other moves are left out, including after a surprise. Main moves follow club popularity, not theory:
    e.g. as Black in the Sicilian, 2...Nc6 lines are drilled and the Najdorf is not.
    **Accessibility**: moves can be typed (SAN), the opponent's move is announced to screen readers, and the
    board can be read as text.
-3. **Spaced repetition**: track per position (Leitner boxes); a right answer moves a position up a box only when it is due (early repeats are practice), and a miss sends it back to box 0.
-4. **Progress**: per opening, variations learned (every move played, hints allowed), practiced (every move right without a hint) and to review. The rank piece in the top bar opens the Progress page: a rank (Pawn to King, by positions practiced), stat tiles, positions by level (Needs work, Learned, Practiced, Reviewed, Solid, Strong, Mastered), a bar per started opening (mastered = every variation practiced) with a nudge toward the closest, and the weakest positions. Daily streaks: moves played per local day are logged (synced in settings as `days`, merged per day by the larger count); the top bar shows the current streak, and the Progress page shows current and best streak and an 18-week calendar.
+3. **Spaced repetition and mastery**: memory is tracked per position with FSRS-5 (default weights; `grade` in
+   lib/drill.js): stability `s` (days until recall odds fall to 90%, also the wait until due) and difficulty `d`.
+   Right without a hint (Good) raises stability, more after a longer gap; a right answer before it's due is
+   practice and changes nothing; a miss (Again) lowers it but keeps part of it. Older Leitner saves convert on
+   read (box n → stability of its old wait). `box` is still stored, now as a level derived from stability
+   (1 = right without a hint, then 7/21/60/150 days), for levels, ranks and older clients.
+   A position's fill = log-scaled stability (full at 60 days) × recall odds now, so it fades between reviews.
+   A variation's mastery = average fill of your moves in it (unplayed = 0); it is reviewed as a whole line.
+   An opening's mastery = average over its variations; mastered at 90%.
+4. **Progress**: per opening in the picker, mastery and variations to review. The rank piece in the top bar opens the Progress page: a rank (Pawn to King, by positions practiced), stat tiles, positions by level (Needs work, Learned, Practiced, Reviewed, Solid, Strong, Mastered), a mastery bar per started opening with a nudge toward the closest to mastered, and the weakest positions. Daily streaks: moves played per local day are logged (synced in settings as `days`, merged per day by the larger count); the top bar shows the current streak, and the Progress page shows current and best streak and an 18-week calendar.
 
 5. **Accounts** (optional; guests use everything without one): sign in with an emailed code, GitHub or
    Google via Supabase (no passwords stored). Progress, settings, favorites and streak days sync to one

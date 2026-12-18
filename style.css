@@ -200,17 +200,20 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 }
 .lines .row .mv { color: var(--muted); font-size: .85rem; }
 .lines .row .cnt { color: var(--muted); font-size: .8rem; white-space: nowrap; align-self: center; }
-/* State colors: a stripe on the row and a labelled pill, so state never rests on color alone. */
-:root { --st-learning: #a15c00; --st-learned: #1565c0; --st-practiced: var(--accent); --st-review: #c2410c; }
+/* Mastery: a stripe on the row and a gauge with its percent (plus ! and ↻ marks), so it never rests on color alone. */
+:root { --st-weak: #a15c00; --st-review: #c2410c; }
 @media (prefers-color-scheme: dark) {
-  :root { --st-learning: #f0b429; --st-learned: #64b5f6; --st-review: #ff8a50; }
+  :root { --st-weak: #f0b429; --st-review: #ff8a50; }
 }
 .lines .row[class*="st-"] { border-left: 4px solid var(--line); border-radius: 4px; }
-.lines .row[class*="st-"] .cnt { border: 1px solid currentColor; border-radius: 999px; padding: 0 .45rem; }
-.lines .row.st-learning { border-left-color: var(--st-learning); } .lines .row.st-learning .cnt { color: var(--st-learning); }
-.lines .row.st-learned { border-left-color: var(--st-learned); } .lines .row.st-learned .cnt { color: var(--st-learned); }
-.lines .row.st-practiced { border-left-color: var(--st-practiced); } .lines .row.st-practiced .cnt { color: var(--st-practiced); }
-.lines .row.st-review { border-left-color: var(--st-review); } .lines .row.st-review .cnt { color: var(--st-review); font-weight: 600; }
+.lines .row.st-new .cnt { border: 1px solid currentColor; border-radius: 999px; padding: 0 .45rem; }
+.lines .row .cnt:has(.gauge) { display: inline-flex; align-items: center; gap: .35rem; }
+.lines .gauge { position: relative; width: 3.5rem; height: .45rem; border-radius: 1rem; background: rgb(127 127 127 / .25); overflow: hidden; }
+.lines .gauge > span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--accent); }
+.lines .row .pc { min-width: 3.2em; }
+.lines .row.st-started { border-left-color: var(--accent); }
+.lines .row.st-weak { border-left-color: var(--st-weak); } .lines .row.st-weak .pc { color: var(--st-weak); font-weight: 600; }
+.lines .row.st-review { border-left-color: var(--st-review); } .lines .row.st-review .pc { color: var(--st-review); font-weight: 600; }
 .lines .row.gone { opacity: .5; } /* off the line being played */
 .lines .row.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
 

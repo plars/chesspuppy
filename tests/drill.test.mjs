@@ -32,12 +32,12 @@ test('variation states, targets and surprises', () => {
   assert.equal(d.variationsIn(tree, ['h4'], 'white').length, 0); // not in the tree
   const tk = vars[0].path;
   assert.deepEqual(d.yourPositions(tree, tk, 'white'), ['', 'e4 e5', 'e4 e5 Nf3 Nc6', d.keyOf(italian.concat('Nf6'))]);
-  const ok = d.grade(undefined, true, 0); // box 1, due in a day
+  const ok = d.grade(undefined, true, 0); // box 1, due in ~3 days
   const learnedTrunk = Object.fromEntries(d.yourPositions(tree, italian, 'white').map((k) => [k, ok]));
   assert.deepEqual(d.variationState(tree, tk, 'white', {}, 0), { state: 'new', total: 4, todo: 4, learned: false, practiced: false });
   assert.deepEqual(d.variationState(tree, tk, 'white', learnedTrunk, 1), { state: 'learning', total: 4, todo: 1, learned: false, practiced: false });
   assert.equal(d.variationState(tree, italian, 'white', learnedTrunk, 1).state, 'learned');
-  assert.equal(d.variationState(tree, italian, 'white', learnedTrunk, 2 * 86400000).state, 'review');
+  assert.equal(d.variationState(tree, italian, 'white', learnedTrunk, 4 * 86400000).state, 'review');
   const learnedTk = { ...learnedTrunk, [d.keyOf([...italian, 'Nf6'])]: ok };
   assert.deepEqual(d.tally(tree, vars, 'white', learnedTk, 1), { learned: 1, practiced: 1, review: 0 });
   // moves played with hints count as learned, not practiced, and stay due
@@ -112,16 +112,42 @@ test('groups openings for the picker', async () => {
   assert.equal(real.find((x) => x.root.eco[0] === 'B').name, 'Sicilian Defense'); // biggest first
 });
 
-test('grade moves boxes', () => {
+test('grade: memory grows with spaced right answers, a miss weakens it without wiping it', () => {
+  const DAY = 864e5;
   const a = d.grade(undefined, true, 0);
   assert.equal(a.box, 1);
-  assert.equal(a.due, d.INTERVALS[1]);
-  assert.deepEqual(d.grade({ box: 4, due: 0 }, false, 5), { box: 0, due: 5, misses: 1, t: 5 });
-  assert.equal(d.grade({ box: 5 }, true, 0).box, 5);
-  // answering again before it's due keeps the level and due date; a miss still resets it
+  assert.ok(a.s > 3 && a.s < 3.5 && a.due === a.s * DAY);
+  // answering again before it's due keeps the level and due date
   assert.deepEqual(d.grade(a, true, 1000), { ...a, t: 1000 });
-  assert.equal(d.grade(a, true, d.INTERVALS[1]).box, 2);
-  assert.equal(d.grade(a, false, 1000).box, 0);
+  const b = d.grade(a, true, a.due);
+  assert.ok(b.s > 3 * a.s && b.box === 2);
+  // a later right answer counts for more than an on-time one
+  assert.ok(d.grade(b, true, b.due + 20 * DAY).s > d.grade(b, true, b.due).s);
+  const miss = d.grade(b, false, b.due);
+  assert.equal(miss.box, 0);
+  assert.equal(miss.misses, 1);
+  assert.ok(miss.s < b.s && miss.s > a.s / 2 && miss.d > b.d);
+  // older Leitner saves carry over: box 3 waited 7 days
+  assert.deepEqual(d.memory({ box: 3, due: 0, misses: 0 }), { s: 7, d: 5 });
+  assert.equal(d.memory(d.seenWithHint(undefined, 0)), null);
+  assert.equal(d.grade({ box: 4, due: 0 }, false, 5).box, 0);
+  // fill: 0 unseen, grows with stability, fades when overdue
+  assert.equal(d.fill(undefined, 0), 0);
+  assert.ok(d.fill(b, b.due - b.s * DAY) > d.fill(a, 0));
+  assert.ok(d.fill(b, b.due + 30 * DAY) < d.fill(b, b.due));
+});
+
+test('mastery averages your moves and points at the one you missed', () => {
+  const tk = [...italian, 'Nf6', 'Ng5'];
+  const keys = d.yourPositions(tree, tk, 'white');
+  const right = Object.fromEntries(keys.map((k) => [k, d.grade(undefined, true, 0)]));
+  assert.deepEqual(d.mastery(tree, tk, 'white', {}, 0), { fill: 0, weak: null });
+  const m = d.mastery(tree, tk, 'white', right, 0);
+  assert.ok(m.fill > 0.3 && m.weak === null);
+  const slipped = { ...right, [keys[2]]: d.grade(right[keys[2]], false, 0) };
+  const m2 = d.mastery(tree, tk, 'white', slipped, 0);
+  assert.equal(m2.weak, keys[2]);
+  assert.ok(m2.fill < m.fill);
 });
 
 test('weak positions', () => {
