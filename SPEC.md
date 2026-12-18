@@ -79,8 +79,9 @@ the opponent does not always follow the main line, and you must know the book re
    read (box n → stability of its old wait). `box` is still stored, now as a level derived from stability
    (1 = right without a hint, then 7/21/60/150 days), for levels, ranks and older clients.
    A position's fill = log-scaled stability (full at 60 days) × recall odds now, so it fades between reviews.
-   A variation's mastery = average fill of your moves in it (unplayed = 0); it is reviewed as a whole line.
-   An opening's mastery = average over its variations; mastered at 90%.
+   A variation's mastery = average fill of its own moves (ones no other variation of the opening shares;
+   unplayed = 0), so practicing one line never raises another; it is reviewed as a whole line.
+   An opening's mastery = average fill of all your moves in it, shared ones counted once; mastered at 90%.
 4. **Progress**: per opening in the picker, mastery and variations to review. The rank piece in the top bar opens the Progress page: a rank (Pawn to King, by positions practiced), stat tiles, positions by level (Needs work, Learned, Practiced, Reviewed, Solid, Strong, Mastered), a mastery bar per started opening with a nudge toward the closest to mastered, and the weakest positions. Daily streaks: moves played per local day are logged (synced in settings as `days`, merged per day by the larger count); the top bar shows the current streak, and the Progress page shows current and best streak and an 18-week calendar.
 
 5. **Accounts** (optional; guests use everything without one): sign in with an emailed code, GitHub or

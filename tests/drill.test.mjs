@@ -148,6 +148,13 @@ test('mastery averages your moves and points at the one you missed', () => {
   const m2 = d.mastery(tree, tk, 'white', slipped, 0);
   assert.equal(m2.weak, keys[2]);
   assert.ok(m2.fill < m.fill);
+  // with own moves only, practicing the Two Knights leaves the Giuoco Piano's gauge alone
+  const gp = [...italian, 'Bc5', 'c3'];
+  const vars = [{ path: tk }, { path: gp }];
+  const own = d.ownPositions(tree, vars, 'white');
+  assert.ok(d.mastery(tree, gp, 'white', right, 0).fill > 0); // shared moves count without `own`
+  assert.equal(d.mastery(tree, gp, 'white', right, 0, own.get(d.keyOf(gp))).fill, 0);
+  assert.ok(d.mastery(tree, tk, 'white', right, 0, own.get(d.keyOf(tk))).fill > 0.3);
 });
 
 test('weak positions', () => {

@@ -161,9 +161,14 @@ function aboutButton(o) {
   return [b, pop];
 }
 
-/** Average mastery (0-1) of `vars` (see d.mastery). */
-const openingFill = (vars, color, now) =>
-  vars.reduce((sum, v) => sum + d.mastery(tree, v.path, color, progress, now).fill, 0) / (vars.length || 1);
+/** An opening's mastery (0-1): the average fill of every one of your moves in `vars`, shared ones counted once. */
+function openingFill(vars, color, now) {
+  const keys = new Set(vars.flatMap((v) => d.yourPositions(tree, v.path, color)));
+  return [...keys].reduce((sum, k) => sum + d.fill(progress[k], now), 0) / (keys.size || 1);
+}
+/** A variation's mastery from its own moves only (see d.mastery), within the opening being drilled. */
+const ownMastery = (vpath, now) => d.mastery(tree, vpath, side, progress, now,
+  d.ownPositions(tree, d.variationsIn(tree, opening.path, side, mine()), side).get(d.keyOf(vpath)));
 /** An opening counts as mastered from this average mastery on. */
 const MASTERED = 0.9;
 
@@ -485,7 +490,7 @@ function newLine(again = false, pick = null) {
   replay = again ? path : [];
   if (pick) played.add(d.keyOf(pick.path));
   if (!again) target = pick ? { name: pick.name, eco: pick.eco, path: pick.path } : chooseTarget(opening.path);
-  runStart = { key: d.keyOf(target.path), fill: d.mastery(tree, target.path, side, progress, Date.now()).fill };
+  runStart = { key: d.keyOf(target.path), fill: ownMastery(target.path, Date.now()).fill };
   clearTimeout(pendingMove); // a reply queued for the previous run must not land on this one
   chess = new Chess();
   path = [];
@@ -546,7 +551,7 @@ function renderLines() {
     btn.classList.toggle('target', d.keyOf(item.path) === d.keyOf(target.path));
     btn.classList.toggle('gone', item !== root && !onLine(item.path));
     const vs = d.variationState(tree, item.path, side, progress, now, own.get(d.keyOf(item.path)));
-    const m = d.mastery(tree, item.path, side, progress, now);
+    const m = d.mastery(tree, item.path, side, progress, now, own.get(d.keyOf(item.path)));
     btn.innerHTML = '<span><span class="nm"></span> <span class="mv"></span></span><span class="cnt"></span>';
     btn.querySelector('.nm').textContent = label;
     btn.querySelector('.mv').textContent = movesFrom === null ? '' : d.formatLine(item.path, movesFrom);
@@ -679,7 +684,8 @@ function step() {
     const surprise = $('status').className === 'surprise' ? `${$('status').textContent.split('\n')[0]}\n`
       : announce ? `${announce}\n` : '';
     announce = '';
-    const m = d.mastery(tree, target.path, side, progress, Date.now());
+    const m = ownMastery(target.path, Date.now());
+    m.weak = d.mastery(tree, target.path, side, progress, Date.now()).weak; // any move missed this run, shared or not
     const change = runStart?.key === d.keyOf(target.path) ? Math.round((m.fill - runStart.fill) * 100) : 0;
     const how = !m.fill ? 'Walkthrough done. Play it again without hints to start building mastery.'
       : `Mastery ${pct(m.fill)}${change > 0 ? ` (+${change})` : change < 0 ? ` (${change})` : ''}.`
