@@ -20,24 +20,39 @@ const openings = d.listOpenings(book);
 const trickData = await fetch('data/tricks.json?v=dev').then((r) => (r.ok ? r.json() : [])).catch(() => []);
 const tricks = trickData.map((t) => {
   const own = d.trickTree(t);
+  own.k = `trick:${t.id}`; // progress for a trick is saved under this prefix, apart from the book's (see progressFor)
   ABOUT[t.name] = ABOUT[`${t.name} Defense`] = t.about;
   const mate = t.lines.find((l) => /Mating line$/.test(l.name));
   const moves = d.formatLine(mate.moves.split(' ').map((m) => m.replace(/\?\?$/, '')));
   const defender = t.attacker === 'white' ? 'black' : 'white';
   return {
     name: t.name,
-    attack: { name: t.name, eco: '', path: [], tree: own, side: t.attacker, role: 'attack', moves },
-    defend: { name: `${t.name} Defense`, eco: '', path: [], tree: own, side: defender, role: 'defend', moves },
+    attack: { name: t.name, eco: '', path: [], tree: own, side: t.attacker, role: 'attack', moves, key: own.k },
+    defend: { name: `${t.name} Defense`, eco: '', path: [], tree: own, side: defender, role: 'defend', moves, key: `${own.k} defense` },
   };
 });
-/** Book or trick tree holding this line, with the name there (for positions saved in progress). */
-function lookup(path) {
-  if (d.nodeAt(book, path)) return { tree: book, ...d.nameAt(book, path) };
-  const t = tricks.find((x) => d.nodeAt(x.attack.tree, path));
-  return t ? { tree: t.attack.tree, name: d.nameAt(t.attack.tree, path).name || t.name, eco: '' } : { tree: book, name: '', eco: '' };
+/** Where a saved progress key belongs: { tree, path, name, eco }. Trick keys start with their tree's prefix. */
+function lookup(key) {
+  const [head, ...rest] = d.pathOf(key);
+  const t = head?.startsWith('trick:') && tricks.find((x) => x.attack.tree.k === head);
+  if (!t) return { tree: book, path: d.pathOf(key), ...d.nameAt(book, d.pathOf(key)) };
+  return { tree: t.attack.tree, path: rest, name: d.nameAt(t.attack.tree, rest).name || t.name, eco: '' };
 }
+/**
+ * The progress entries for one tree, keyed by move path as usual: the book's own, or a view onto a trick's
+ * prefixed entries, so practicing a trick never changes the book positions it passes through (and vice versa).
+ */
+function progressFor(t) {
+  if (!t.k) return progress;
+  const full = (k) => (k ? `${t.k} ${k}` : t.k);
+  return t.view ??= new Proxy({}, { // reads `progress` at each access: sync and import replace that object
+    get: (_, k) => (typeof k === 'string' ? progress[full(k)] : undefined),
+    set: (_, k, v) => { progress[full(k)] = v; return true; },
+  });
+}
+const P = () => progressFor(tree);
 const groups = d.groupOpenings(openings);
-const openingByKey = new Map(openings.map((o) => [d.keyOf(o.path), o]));
+const openingByKey = new Map([...openings.map((o) => [d.keyOf(o.path), o]), ...tricks.flatMap((t) => [[t.attack.key, t.attack], [t.defend.key, t.defend]])]);
 
 // Saved settings are prefixed: GitHub Pages project sites share one origin, so bare keys could collide.
 // The test site (/chesspuppy/test/) keeps its own copy so experiments can't touch real progress.
@@ -103,19 +118,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) rend
 let favorites = JSON.parse(store.get('favorites') ?? '{}'); // { "<moves>": { on, t } }, see lib/favorites.js
 const saveFavorites = () => { store.set('favorites', JSON.stringify(favorites)); scheduleSync(); };
 function toggleFavorite(o) {
-  const key = d.keyOf(o.path);
+  const key = o.key ?? d.keyOf(o.path);
   favorites = fav.setFavorite(favorites, key, !fav.isFavorite(favorites, key), Date.now());
   saveFavorites();
 }
 /** Star toggle for one opening: filled when it's a favorite. */
 function starButton(o, onToggle) {
-  const key = d.keyOf(o.path);
+  const key = o.key ?? d.keyOf(o.path);
   const on = fav.isFavorite(favorites, key);
   const b = document.createElement('button');
   b.type = 'button';
   b.className = `star${on ? ' on' : ''}`;
   b.dataset.key = key;
-  b.textContent = on ? '★' : '☆';
+  b.textContent = o.role ? (on ? '◆' : '◇') : (on ? '★' : '☆'); // a diamond marks trick openings apart from real ones
   b.title = on ? `Remove ${o.name} from favorites` : `Add ${o.name} to favorites`;
   b.setAttribute('aria-label', b.title);
   b.setAttribute('aria-pressed', String(on));
@@ -155,9 +170,7 @@ function openingRow(o, label, cls = '') {
   meta.textContent = `${head}${varSummary(d.variationsIn(t, o.path, color, mine()), color, t)}`;
   btn.setAttribute('aria-describedby', meta.id);
   btn.onclick = () => startDrill(o, color);
-  // Trick openings have no star (favorites are keyed by book position): an invisible one keeps the rows aligned.
   const star = starButton(o, keepPlace);
-  if (o.role) star.style.visibility = 'hidden'; // also takes it out of tab order and screen reader output
   li.append(star, btn, ...(cls === 'variation' ? [] : aboutButton(o)), meta);
   return li;
 }
@@ -190,10 +203,11 @@ function aboutButton(o) {
 /** An opening's mastery (0-1): the average fill of every one of your moves in `vars`, shared ones counted once. */
 function openingFill(vars, color, now, t = tree) {
   const keys = new Set(vars.flatMap((v) => d.yourPositions(t, v.path, color)));
-  return [...keys].reduce((sum, k) => sum + d.fill(progress[k], now), 0) / (keys.size || 1);
+  const p = progressFor(t);
+  return [...keys].reduce((sum, k) => sum + d.fill(p[k], now), 0) / (keys.size || 1);
 }
 /** A variation's mastery from its own moves only (see d.mastery), within the opening being drilled. */
-const ownMastery = (vpath, now) => d.mastery(tree, vpath, side, progress, now,
+const ownMastery = (vpath, now) => d.mastery(tree, vpath, side, P(), now,
   d.ownPositions(tree, d.variationsIn(tree, opening.path, side, mine()), side).get(d.keyOf(vpath)));
 /** An opening counts as mastered from this average mastery on. */
 const MASTERED = 0.9;
@@ -202,7 +216,7 @@ const MASTERED = 0.9;
 function varSummary(vars, color, t = tree) {
   if (!vars.length) return '';
   const now = Date.now();
-  const { review } = d.tally(t, vars, color, progress, now);
+  const { review } = d.tally(t, vars, color, progressFor(t), now);
   const f = Math.round(openingFill(vars, color, now, t) * 100);
   return ` · ${vars.length} variation${vars.length === 1 ? '' : 's'}${f ? ` · ${f}% mastered` : ''}`
     + `${review ? ` · ${review} to review` : ''}`;
@@ -308,7 +322,7 @@ function favoritesEl(rows, searching) {
   sec.dataset.sec = 'fav';
   sec.className = 'favorites';
   sec.innerHTML = `<div class="section-head"><h3><button type="button" class="fold"><span aria-hidden="true">★</span> Favorites</button></h3>
-    <p class="moves">Tap ★ again to remove one.</p></div><ul></ul>`;
+    <p class="moves">Tap ★ or ◆ again to remove one.</p></div><ul></ul>`;
   sec.querySelector('ul').append(...rows);
   foldable(sec, 'fav', searching);
   return sec;
@@ -513,7 +527,7 @@ function chooseTarget(from) {
   const all = [...listed.slice(at + 1), ...listed.slice(0, at + 1)];
   const fresh = all.filter((x) => !played.has(d.keyOf(x.path)));
   if (!fresh.length) played.clear(); // all played: start another round
-  const v = d.pickTarget(tree, fresh.length ? fresh : all, side, progress, Date.now(), undefined,
+  const v = d.pickTarget(tree, fresh.length ? fresh : all, side, P(), Date.now(), undefined,
     d.ownPositions(tree, listed, side));
   if (v) { played.add(d.keyOf(v.path)); return v; }
   const p = [...from];
@@ -593,8 +607,8 @@ function renderLines() {
     btn.classList.toggle('selected', d.keyOf(item.path) === focusKey);
     btn.classList.toggle('target', d.keyOf(item.path) === d.keyOf(target.path));
     btn.classList.toggle('gone', item !== root && !onLine(item.path));
-    const vs = d.variationState(tree, item.path, side, progress, now, own.get(d.keyOf(item.path)));
-    const m = d.mastery(tree, item.path, side, progress, now, own.get(d.keyOf(item.path)));
+    const vs = d.variationState(tree, item.path, side, P(), now, own.get(d.keyOf(item.path)));
+    const m = d.mastery(tree, item.path, side, P(), now, own.get(d.keyOf(item.path)));
     btn.innerHTML = '<span><span class="nm"></span> <span class="mv"></span></span><span class="cnt"></span>';
     btn.querySelector('.nm').textContent = label;
     btn.querySelector('.mv').textContent = movesFrom === null ? '' : d.formatLine(item.path, movesFrom);
@@ -703,7 +717,7 @@ function render(userTurn) {
 /** Star beside the drill title: favorites the opening or variation being drilled. */
 function renderDrillStar() {
   const slot = $('drill-star');
-  slot.replaceChildren(...(openingByKey.has(d.keyOf(opening.path)) ? [starButton(opening, renderDrillStar)] : []));
+  slot.replaceChildren(...(openingByKey.has(opening.key ?? d.keyOf(opening.path)) ? [starButton(opening, renderDrillStar)] : []));
 }
 
 const inTrunk = () => path.length < opening.path.length;
@@ -728,7 +742,7 @@ function step() {
       : announce ? `${announce}\n` : '';
     announce = '';
     const m = ownMastery(target.path, Date.now());
-    m.weak = d.mastery(tree, target.path, side, progress, Date.now()).weak; // any move missed this run, shared or not
+    m.weak = d.mastery(tree, target.path, side, P(), Date.now()).weak; // any move missed this run, shared or not
     const change = runStart?.key === d.keyOf(target.path) ? Math.round((m.fill - runStart.fill) * 100) : 0;
     const how = !m.fill ? 'Walkthrough done. Play it again without hints to start building mastery.'
       : `Mastery ${pct(m.fill)}${change > 0 ? ` (+${change})` : change < 0 ? ` (${change})` : ''}.`
@@ -747,7 +761,7 @@ function step() {
     missed = false;
     hinted = false;
     // First time through a variation (not every move of it played yet): hints on, with the moves explained.
-    const fresh = !$('hints').checked && !d.variationState(tree, target.path, side, progress, Date.now()).learned;
+    const fresh = !$('hints').checked && !d.variationState(tree, target.path, side, P(), Date.now()).learned;
     // Keep a deviation callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'deviation') {
       const ok = $('status').className === 'good' ? `${$('status').textContent}\n` : '';
@@ -759,7 +773,7 @@ function step() {
   const planned = target.path[path.length];
   const san = d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]
     || (!inTrunk() && $('deviations').checked
-      && d.deviationMove(node, path, planned, side, progress, Date.now(), DEVIATION_CHANCE))
+      && d.deviationMove(node, path, planned, side, P(), Date.now(), DEVIATION_CHANCE))
     || planned;
   pendingMove = setTimeout(() => play(san, planned), 450);
 }
@@ -797,10 +811,10 @@ function onUserMove(orig, dest) {
     const key = d.keyOf(path);
     countMove();
     if (!hinted && !missed) { // a retry after a miss was graded already, with the miss
-      progress[key] = d.grade(progress[key], true, Date.now());
+      P()[key] = d.grade(P()[key], true, Date.now());
       save();
-    } else if (!progress[key]) { // a hinted answer isn't recall: just note the move as seen ("Learned")
-      progress[key] = d.seenWithHint(progress[key], Date.now());
+    } else if (!P()[key]) { // a hinted answer isn't recall: just note the move as seen ("Learned")
+      P()[key] = d.seenWithHint(P()[key], Date.now());
       save();
     } else save(); // nothing new for the position, but today's move count changed
     const others = inTrunk() ? [] : allowed.filter((s) => s !== m.san);
@@ -823,7 +837,7 @@ function onUserMove(orig, dest) {
   // Any other move is a miss, even one that's book in another line: it isn't the one being practiced.
   const key = d.keyOf(path);
   countMove();
-  if (!missed) progress[key] = d.grade(progress[key], false, Date.now()); // one miss per move, however many tries
+  if (!missed) P()[key] = d.grade(P()[key], false, Date.now()); // one miss per move, however many tries
   missed = true;
   save();
   setStatus(`Not quite! Try ${allowed.join(' or ')} instead.`, 'bad');
@@ -995,7 +1009,7 @@ function renderProgress() {
     }));
   }
 
-  const weak = d.weakPositions(progress);
+  const weak = d.weakPositions(progress).map((w) => ({ ...w, ...lookup(d.keyOf(w.path)) }));
   if (!weak.length) {
     const li = document.createElement('li');
     li.className = 'muted';
@@ -1003,7 +1017,7 @@ function renderProgress() {
     return $('weak').replaceChildren(li);
   }
   $('weak').replaceChildren(...weak.map((w) => {
-    const { name, eco, tree: t } = lookup(w.path);
+    const { name, eco, tree: t } = w;
     const color = d.sideToMove(w.path);
     const li = document.createElement('li');
     const btn = document.createElement('button');
@@ -1014,7 +1028,8 @@ function renderProgress() {
     btn.querySelector('.eco').textContent = `missed ${w.misses}× · ${pct(d.fill(w, Date.now()))} known`;
     btn.title = 'Practice this position';
     // practicing a position means playing the side to move there
-    btn.onclick = () => startDrill({ name: name || 'Starting position', eco, path: w.path, tree: t }, color);
+    // key '' for a trick position: no favorite star there (its path could look like a book opening's)
+    btn.onclick = () => startDrill({ name: name || 'Starting position', eco, path: w.path, tree: t, key: t === book ? undefined : '' }, color);
     li.append(btn);
     return li;
   }));

@@ -1,5 +1,6 @@
 [
   {
+    "id": "fools-mate",
     "name": "Fool's Mate",
     "attacker": "black",
     "about": "The quickest checkmate possible: two weak pawn moves by White open the diagonal from h4 to the king, and the black queen mates on move two. It only happens when White pushes the f- and g-pawns early. Known since at least 1656, when Francis Beale described it, building on Gioachino Greco. The lesson for White: don't loosen the pawns in front of your king.",
@@ -9,6 +10,7 @@
     ]
   },
   {
+    "id": "scholars-mate",
     "name": "Scholar's Mate",
     "attacker": "white",
     "about": "White brings the queen and the light-squared bishop out at once and aims both at f7, the square only Black's king protects. If Black develops the king's knight without noticing, Qxf7 is mate in four moves. Beginners fall for it often; anyone who watches f7 will not. Black defends with ...g6 to push the queen away, then ...Nf6 with gain of time.",
@@ -18,6 +20,7 @@
     ]
   },
   {
+    "id": "legal-trap",
     "name": "Légal Trap",
     "attacker": "white",
     "about": "White seems to blunder the queen: the knight on f3 is pinned, but White takes on e5 anyway. If Black grabs the queen, the bishop and both knights mate the king in two more moves. Named after the 18th-century French master Sire de Légal. Black stays safe by taking the knight instead of the queen, and should avoid ...Bh5 in the first place.",
@@ -27,6 +30,7 @@
     ]
   },
   {
+    "id": "blackburne-shilling",
     "name": "Blackburne Shilling Gambit",
     "attacker": "black",
     "about": "Black's 3...Nd4 looks like a mistake that drops the e5-pawn. If White takes it, the black queen hits the knight and the g2-pawn at once, and a greedy Nxf7 runs into a smothered mate with Nf3. The name comes from a story that Blackburne won a shilling a game with it, which historians doubt. White simply takes the knight on d4 or castles and keeps an edge.",
@@ -36,6 +40,7 @@
     ]
   },
   {
+    "id": "englund-trap",
     "name": "Englund Gambit Trap",
     "attacker": "black",
     "about": "Black gives up a pawn with 1...e5 against 1.d4, named after the Swedish player Fritz Englund. After the queen check on b4 and the grab on b2, a natural-looking Bc3 lets Black pin and trade off the bishop, and the queen mates on c1. White avoids it with Nc3, which keeps the rook and the c1-square covered.",
@@ -45,6 +50,7 @@
     ]
   },
   {
+    "id": "kieninger-trap",
     "name": "Kieninger Trap",
     "attacker": "black",
     "about": "A trap in the Budapest Gambit (1.d4 Nf6 2.c4 e5), named after Georg Kieninger, who played it in 1925. Black's queen on e7 pins the e2-pawn, so when White takes the bishop on b4, the knight jumps to d3 for a smothered mate. White instead trades knights on e5 and plays e3, and the danger is over.",
@@ -54,6 +60,7 @@
     ]
   },
   {
+    "id": "siberian-trap",
     "name": "Siberian Trap",
     "attacker": "black",
     "about": "A trap against the Smith-Morra Gambit, named after Boris Schipkov from Novosibirsk. When White pushes h3 to chase the knight on g4, the h2-square is left for Black's queen: ...Nd4 hits the queen and threatens mate on h2, and White can't stop both. White answers ...Ng4 with Nb5 instead, hitting the black queen first.",
@@ -63,6 +70,7 @@
     ]
   },
   {
+    "id": "caro-kann-smothered",
     "name": "Caro-Kann Smothered Mate",
     "attacker": "white",
     "about": "In the Caro-Kann, 5.Qe2 sets a one-move trap: if Black develops the g8-knight to f6, Nd6 is mate. The black king is boxed in by its own pieces, and the e7-pawn can't take because the queen pins it. Alekhine won this way in a 1935 simultaneous game. Black plays ...Ndf6 instead, moving the other knight.",
