@@ -20,14 +20,14 @@ const openings = d.listOpenings(book);
 const trickData = await fetch('data/tricks.json?v=dev').then((r) => (r.ok ? r.json() : [])).catch(() => []);
 const tricks = trickData.map((t) => {
   const own = d.trickTree(t);
-  ABOUT[t.name] = t.about;
+  ABOUT[t.name] = ABOUT[`${t.name} Defense`] = t.about;
   const mate = t.lines.find((l) => /Mating line$/.test(l.name));
   const moves = d.formatLine(mate.moves.split(' ').map((m) => m.replace(/\?\?$/, '')));
   const defender = t.attacker === 'white' ? 'black' : 'white';
   return {
     name: t.name,
     attack: { name: t.name, eco: '', path: [], tree: own, side: t.attacker, role: 'attack', moves },
-    defend: { name: t.name, eco: '', path: [], tree: own, side: defender, role: 'defend', moves },
+    defend: { name: `${t.name} Defense`, eco: '', path: [], tree: own, side: defender, role: 'defend', moves },
   };
 });
 /** Book or trick tree holding this line, with the name there (for positions saved in progress). */
@@ -151,12 +151,13 @@ function openingRow(o, label, cls = '') {
   meta.id = `meta-${metaIds++}`;
   const tag = sidePref === 'auto' ? ` · ${Cap(color)}` : '';
   const t = o.tree ?? book;
-  const head = o.role ? `${o.role === 'attack' ? 'Set the trap · ' : ''}${Cap(color)}` : `${o.eco}${tag}`;
+  const head = o.role ? Cap(color) : `${o.eco}${tag}`;
   meta.textContent = `${head}${varSummary(d.variationsIn(t, o.path, color, mine()), color, t)}`;
   btn.setAttribute('aria-describedby', meta.id);
   btn.onclick = () => startDrill(o, color);
-  // Trick openings have no star: favorites are keyed by book position.
-  const star = o.role ? Object.assign(document.createElement('span'), { className: 'star' }) : starButton(o, keepPlace);
+  // Trick openings have no star (favorites are keyed by book position): an invisible one keeps the rows aligned.
+  const star = starButton(o, keepPlace);
+  if (o.role) star.style.visibility = 'hidden'; // also takes it out of tab order and screen reader output
   li.append(star, btn, ...(cls === 'variation' ? [] : aboutButton(o)), meta);
   return li;
 }
@@ -338,7 +339,7 @@ function renderList() {
     sections.get(letter).push(...rows);
   }
   const trickRows = tricks.filter((t) => !q || t.name.toLowerCase().includes(q) || 'trick openings'.includes(q))
-    .flatMap((t) => [openingRow(t.attack, t.name), openingRow(t.defend, 'Defend against it', 'variation')]);
+    .flatMap((t) => [openingRow(t.attack, t.attack.name), openingRow(t.defend, t.defend.name)]);
   const favRows = fav.favoriteKeys(favorites).map((k) => openingByKey.get(k)).filter((o) => o && (!q || hit(o)))
     .map((o) => openingRow(o, o.name));
   $('hint').textContent = !q ? ''

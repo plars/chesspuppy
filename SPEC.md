@@ -35,7 +35,7 @@ the opponent does not always follow the main line, and you must know the book re
   Wikipedia (CC BY-SA 4.0, credited in README and About). `tests/tricks.test.mjs` checks every line with chess.js
   and that mating lines end in mate. In the app each trick is its own small tree (`trickTree`), never merged into
   the book; a `bad` move is offered to the attacker as an opponent reply but never accepted from the defender
-  (see `bookMoves`). The picker lists them last, in "Trick openings", as two rows: Set the trap / Defend against it.
+  (see `bookMoves`). The picker lists them last, in "Trick openings", as two rows: "<name>" (set the trap) and "<name> Defense".
   Progress is per position, so a trick position that is also a book position shares its entry.
 - `lib/about.js`: a short background text per opening family, shown under the board ("About the …", closed by default).
 
