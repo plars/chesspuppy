@@ -110,7 +110,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 #drill .star { width: 2.5rem; min-height: 40px; border-radius: 50%; }
 .eco { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .menu-links button { width: 100%; border: 0; border-radius: 0; background: none; font: inherit; min-height: 0; cursor: pointer; }
-#account-page .backup-section h3 { margin-top: 1.5rem; }
+#account-page .backup-section h3, #account-delete h3 { margin-top: 1.5rem; }
 
 .bar { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 .bar h2 { margin: 0; }

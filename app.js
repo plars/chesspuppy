@@ -1275,17 +1275,19 @@ function renderAccount(message = '') {
       <p class="sync-state muted" role="status"></p>
       <p>Your progress and settings sync across every device where you sign in.</p>
       <p class="account-actions"><button type="button" class="sign-out">Sign out</button></p>
-      <h3>Delete account</h3>
-      <p class="muted">Removes your account and the progress saved to it. Progress in this browser is kept.</p>
-      <p class="account-actions"><button type="button" class="delete danger">Delete account</button></p>
       <p class="muted small note"></p>`;
+    // below the backup section, at the bottom of the page
+    $('account-delete').hidden = false;
+    $('account-delete').innerHTML = `<h3>Delete account</h3>
+      <p class="muted">Removes your account and the progress saved to it. Progress in this browser is kept.</p>
+      <p class="account-actions"><button type="button" class="delete danger">Delete account</button></p>`;
     box.querySelector('.via').textContent = PROVIDERS[provider] ?? (provider === 'email' ? 'email' : 'your account');
     box.querySelector('.who').textContent = userName(session.user);
     box.querySelector('.sign-out').onclick = async () => {
       await sb.auth.signOut();
       renderAccount('Signed out. Your progress stays in this browser.');
     };
-    box.querySelector('.delete').onclick = async () => {
+    $('account-delete').querySelector('.delete').onclick = async () => {
       if (!confirm('Delete your ChessPuppy account and the progress saved to it? Progress in this browser is kept.')) return;
       const { error } = await sb.rpc('delete_my_account');
       if (error) return alert(`Could not delete the account: ${error.message}`);
@@ -1294,6 +1296,7 @@ function renderAccount(message = '') {
     };
   } else {
     $('account-title').textContent = 'Sign in';
+    $('account-delete').hidden = true;
     box.innerHTML = `<p>ChessPuppy works without an account: as a guest, your progress is saved in this browser.</p>
       <p>Sign in to sync your progress and settings across your devices. New here? Signing in the first time
       creates your account, and the progress you already have in this browser comes with you.</p>
