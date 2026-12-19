@@ -106,6 +106,22 @@
     <p class="muted small">By signing in you agree to the <a href="terms.html">terms</a>.
       See what an account stores in the <a href="privacy.html">privacy policy</a>.</p>
   </dialog>
+  <dialog id="delete-dialog" class="signin delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-desc">
+    <button type="button" class="close" aria-label="Cancel">×</button>
+    <h2 id="delete-heading">Delete your account?</h2>
+    <p id="delete-desc">This permanently deletes your ChessPuppy account and everything saved to it: your progress,
+      favorites and settings. It can't be undone. Progress already in this browser stays here.</p>
+    <p><button type="button" class="backup-first">Export progress first</button></p>
+    <form class="confirm-form">
+      <label for="delete-confirm">Type <strong>I understand</strong> to confirm</label>
+      <input id="delete-confirm" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="account-actions">
+        <button type="button" class="cancel">Cancel</button>
+        <button type="submit" class="danger" disabled>Delete my account</button>
+      </p>
+    </form>
+    <p class="note" role="alert"></p>
+  </dialog>
   <main id="account-page" hidden>
     <header class="bar">
       <button id="account-back" type="button">← Back</button>

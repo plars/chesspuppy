@@ -364,6 +364,12 @@ dialog.signin {
   border-radius: 16px; background: var(--bg); color: var(--fg); text-align: center;
   box-shadow: 0 20px 60px rgb(0 0 0 / .45);
 }
+dialog.delete-dialog { text-align: left; }
+.delete-dialog h2 { color: var(--bad); }
+.delete-dialog label { display: block; margin: 0 0 .35rem; }
+.delete-dialog input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 .75rem; margin: 0 0 1rem;
+  border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+.delete-dialog .danger:disabled { opacity: .45; cursor: not-allowed; }
 dialog.signin::backdrop { background: rgb(0 0 0 / .55); }
 dialog.signin:focus { outline: none; } /* focused on open so no button starts highlighted; buttons keep their own focus ring */
 .signin img { display: block; margin: 0 auto .5rem; height: 58px; width: auto; }
@@ -394,7 +400,7 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
 .signin button.link { display: inline; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted);
   font: inherit; text-decoration: underline; cursor: pointer; }
 #account-page h3 { margin: 1.5rem 0 .25rem; font-size: 1rem; }
-.account .danger { color: var(--bad); border-color: var(--bad); }
+.account .danger, .delete-dialog .danger { color: var(--bad); border-color: var(--bad); }
 @media (max-width: 420px) {
   .wordmark { font-size: 1.3rem; }
   .topbar .brand img { height: 38px; }

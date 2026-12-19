@@ -1263,6 +1263,35 @@ function renderNav() {
   slot.append(btn);
 }
 
+/** Account deletion: warns, offers a backup, and only deletes once "I understand" is typed. */
+const deleteDialog = $('delete-dialog');
+const deleteInput = $('delete-confirm');
+const deleteBtn = deleteDialog.querySelector('[type=submit]');
+function openDeleteDialog() {
+  deleteInput.value = '';
+  deleteBtn.disabled = true;
+  deleteDialog.querySelector('.note').textContent = '';
+  deleteDialog.showModal();
+  deleteInput.focus();
+}
+deleteInput.oninput = () => { deleteBtn.disabled = deleteInput.value.trim().toLowerCase() !== 'i understand'; };
+deleteDialog.querySelector('.backup-first').onclick = () => $('export').click();
+for (const b of deleteDialog.querySelectorAll('.close, .cancel')) b.onclick = () => deleteDialog.close();
+deleteDialog.querySelector('form').onsubmit = async (e) => {
+  e.preventDefault();
+  if (deleteBtn.disabled) return; // Enter in the box before the phrase is typed
+  deleteBtn.disabled = true;
+  const { error } = await sb.rpc('delete_my_account');
+  if (error) {
+    deleteBtn.disabled = false;
+    deleteDialog.querySelector('.note').textContent = `Could not delete the account: ${error.message}`;
+    return;
+  }
+  deleteDialog.close();
+  await sb.auth.signOut();
+  renderAccount('Account deleted. Your progress stays in this browser.');
+};
+
 /** The account page, plus the top bar entry that leads to it. */
 function renderAccount(message = '') {
   renderNav();
@@ -1287,13 +1316,7 @@ function renderAccount(message = '') {
       await sb.auth.signOut();
       renderAccount('Signed out. Your progress stays in this browser.');
     };
-    $('account-delete').querySelector('.delete').onclick = async () => {
-      if (!confirm('Delete your ChessPuppy account and the progress saved to it? Progress in this browser is kept.')) return;
-      const { error } = await sb.rpc('delete_my_account');
-      if (error) return alert(`Could not delete the account: ${error.message}`);
-      await sb.auth.signOut();
-      renderAccount('Account deleted. Your progress stays in this browser.');
-    };
+    $('account-delete').querySelector('.delete').onclick = openDeleteDialog;
   } else {
     $('account-title').textContent = 'Sign in';
     $('account-delete').hidden = true;
