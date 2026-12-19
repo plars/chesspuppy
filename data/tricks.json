@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Fool's Mate",
+    "attacker": "black",
+    "about": "The quickest checkmate possible: two weak pawn moves by White open the diagonal from h4 to the king, and the black queen mates on move two. It only happens when White pushes the f- and g-pawns early. Known since at least 1656, when Francis Beale described it, building on Gioachino Greco. The lesson for White: don't loosen the pawns in front of your king.",
+    "lines": [
+      { "name": "Fool's Mate: Mating line", "moves": "f3 e6 g4?? Qh4#" },
+      { "name": "Fool's Mate: Defended", "moves": "f3 e6 e4 Qh4+ g3" }
+    ]
+  },
+  {
+    "name": "Scholar's Mate",
+    "attacker": "white",
+    "about": "White brings the queen and the light-squared bishop out at once and aims both at f7, the square only Black's king protects. If Black develops the king's knight without noticing, Qxf7 is mate in four moves. Beginners fall for it often; anyone who watches f7 will not. Black defends with ...g6 to push the queen away, then ...Nf6 with gain of time.",
+    "lines": [
+      { "name": "Scholar's Mate: Mating line", "moves": "e4 e5 Qh5 Nc6 Bc4 Nf6?? Qxf7#" },
+      { "name": "Scholar's Mate: Defended", "moves": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6" }
+    ]
+  },
+  {
+    "name": "Légal Trap",
+    "attacker": "white",
+    "about": "White seems to blunder the queen: the knight on f3 is pinned, but White takes on e5 anyway. If Black grabs the queen, the bishop and both knights mate the king in two more moves. Named after the 18th-century French master Sire de Légal. Black stays safe by taking the knight instead of the queen, and should avoid ...Bh5 in the first place.",
+    "lines": [
+      { "name": "Légal Trap: Mating line", "moves": "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1?? Bxf7+ Ke7 Nd5#" },
+      { "name": "Légal Trap: Defended", "moves": "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Nxe5 Qxh5 Nxc4" }
+    ]
+  },
+  {
+    "name": "Blackburne Shilling Gambit",
+    "attacker": "black",
+    "about": "Black's 3...Nd4 looks like a mistake that drops the e5-pawn. If White takes it, the black queen hits the knight and the g2-pawn at once, and a greedy Nxf7 runs into a smothered mate with Nf3. The name comes from a story that Blackburne won a shilling a game with it, which historians doubt. White simply takes the knight on d4 or castles and keeps an edge.",
+    "lines": [
+      { "name": "Blackburne Shilling Gambit: Mating line", "moves": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5?? Qg5 Nxf7?? Qxg2 Rf1 Qxe4+ Be2 Nf3#" },
+      { "name": "Blackburne Shilling Gambit: Defended", "moves": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 c3" }
+    ]
+  },
+  {
+    "name": "Englund Gambit Trap",
+    "attacker": "black",
+    "about": "Black gives up a pawn with 1...e5 against 1.d4, named after the Swedish player Fritz Englund. After the queen check on b4 and the grab on b2, a natural-looking Bc3 lets Black pin and trade off the bishop, and the queen mates on c1. White avoids it with Nc3, which keeps the rook and the c1-square covered.",
+    "lines": [
+      { "name": "Englund Gambit Trap: Mating line", "moves": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3?? Bb4 Qd2 Bxc3 Qxc3 Qc1#" },
+      { "name": "Englund Gambit Trap: Defended", "moves": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3" }
+    ]
+  },
+  {
+    "name": "Kieninger Trap",
+    "attacker": "black",
+    "about": "A trap in the Budapest Gambit (1.d4 Nf6 2.c4 e5), named after Georg Kieninger, who played it in 1925. Black's queen on e7 pins the e2-pawn, so when White takes the bishop on b4, the knight jumps to d3 for a smothered mate. White instead trades knights on e5 and plays e3, and the danger is over.",
+    "lines": [
+      { "name": "Kieninger Trap: Mating line", "moves": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4?? Nd3#" },
+      { "name": "Kieninger Trap: Defended", "moves": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 Nxe5 Nxe5 e3" }
+    ]
+  },
+  {
+    "name": "Siberian Trap",
+    "attacker": "black",
+    "about": "A trap against the Smith-Morra Gambit, named after Boris Schipkov from Novosibirsk. When White pushes h3 to chase the knight on g4, the h2-square is left for Black's queen: ...Nd4 hits the queen and threatens mate on h2, and White can't stop both. White answers ...Ng4 with Nb5 instead, hitting the black queen first.",
+    "lines": [
+      { "name": "Siberian Trap: Mating line", "moves": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3?? Nd4 Nxd4 Qh2#" },
+      { "name": "Siberian Trap: Defended", "moves": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 Nb5" }
+    ]
+  },
+  {
+    "name": "Caro-Kann Smothered Mate",
+    "attacker": "white",
+    "about": "In the Caro-Kann, 5.Qe2 sets a one-move trap: if Black develops the g8-knight to f6, Nd6 is mate. The black king is boxed in by its own pieces, and the e7-pawn can't take because the queen pins it. Alekhine won this way in a 1935 simultaneous game. Black plays ...Ndf6 instead, moving the other knight.",
+    "lines": [
+      { "name": "Caro-Kann Smothered Mate: Mating line", "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6?? Nd6#" },
+      { "name": "Caro-Kann Smothered Mate: Defended", "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ndf6" }
+    ]
+  }
+]

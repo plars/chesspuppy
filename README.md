@@ -32,6 +32,9 @@ Supabase library.
 ## Credits and license
 
 - Opening names and variations: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0)
+- Trick openings (`data/tricks.json`): lines and descriptions paraphrased from English Wikipedia's articles on
+  each trap, e.g. [Scholar's mate](https://en.wikipedia.org/wiki/Scholar%27s_mate) and
+  [Légal Trap](https://en.wikipedia.org/wiki/L%C3%A9gal_Trap) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))
 - Board: [chessground](https://github.com/lichess-org/chessground) (GPL-3.0-or-later)
 - Pieces: cburnett set by [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces) (GPL-2.0-or-later)
 - Move rules: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause)

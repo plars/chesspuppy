@@ -10,11 +10,32 @@ import * as streak from './lib/streak.js?v=dev';
 import { explainMove } from './lib/explain.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
-const tree = await (await fetch('data/tree.json?v=dev')).json();
+const book = await (await fetch('data/tree.json?v=dev')).json();
+let tree = book; // the tree being drilled: the book, or a trick opening's own tree
 // How often each move is played: optional, the drill falls back to the tree's shape without it.
 const stats = await fetch('data/stats.json?v=dev').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-if (stats) d.addStats(tree, stats);
-const openings = d.listOpenings(tree);
+if (stats) d.addStats(book, stats);
+const openings = d.listOpenings(book);
+// Trick openings: each has its own small tree (kept out of the book) and two rows, attack and defense.
+const trickData = await fetch('data/tricks.json?v=dev').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+const tricks = trickData.map((t) => {
+  const own = d.trickTree(t);
+  ABOUT[t.name] = t.about;
+  const mate = t.lines.find((l) => /Mating line$/.test(l.name));
+  const moves = d.formatLine(mate.moves.split(' ').map((m) => m.replace(/\?\?$/, '')));
+  const defender = t.attacker === 'white' ? 'black' : 'white';
+  return {
+    name: t.name,
+    attack: { name: t.name, eco: '', path: [], tree: own, side: t.attacker, role: 'attack', moves },
+    defend: { name: t.name, eco: '', path: [], tree: own, side: defender, role: 'defend', moves },
+  };
+});
+/** Book or trick tree holding this line, with the name there (for positions saved in progress). */
+function lookup(path) {
+  if (d.nodeAt(book, path)) return { tree: book, ...d.nameAt(book, path) };
+  const t = tricks.find((x) => d.nodeAt(x.attack.tree, path));
+  return t ? { tree: t.attack.tree, name: d.nameAt(t.attack.tree, path).name || t.name, eco: '' } : { tree: book, name: '', eco: '' };
+}
 const groups = d.groupOpenings(openings);
 const openingByKey = new Map(openings.map((o) => [d.keyOf(o.path), o]));
 
@@ -107,7 +128,7 @@ const recFor = (name) => recommended.get(d.familyOf(name));
 const Cap = (c) => (c === 'white' ? 'White' : 'Black');
 /** True when the user drills the other side of an opening, e.g. White against the Dutch Defense. */
 const facing = (name, color) => !!recFor(name) && recFor(name) !== color;
-const sideFor = (o) => (sidePref === 'auto' ? recommended.get(d.familyOf(o.name)) : sidePref);
+const sideFor = (o) => o.side ?? (sidePref === 'auto' ? recommended.get(d.familyOf(o.name)) : sidePref);
 let side; // the color being drilled
 
 // ---------- Picker ----------
@@ -129,10 +150,14 @@ function openingRow(o, label, cls = '') {
   meta.className = 'eco';
   meta.id = `meta-${metaIds++}`;
   const tag = sidePref === 'auto' ? ` · ${Cap(color)}` : '';
-  meta.textContent = `${o.eco}${tag}${varSummary(d.variationsIn(tree, o.path, color, mine()), color)}`;
+  const t = o.tree ?? book;
+  const head = o.role ? `${o.role === 'attack' ? 'Set the trap · ' : ''}${Cap(color)}` : `${o.eco}${tag}`;
+  meta.textContent = `${head}${varSummary(d.variationsIn(t, o.path, color, mine()), color, t)}`;
   btn.setAttribute('aria-describedby', meta.id);
   btn.onclick = () => startDrill(o, color);
-  li.append(starButton(o, keepPlace), btn, ...(cls === 'variation' ? [] : aboutButton(o)), meta);
+  // Trick openings have no star: favorites are keyed by book position.
+  const star = o.role ? Object.assign(document.createElement('span'), { className: 'star' }) : starButton(o, keepPlace);
+  li.append(star, btn, ...(cls === 'variation' ? [] : aboutButton(o)), meta);
   return li;
 }
 let metaIds = 0;
@@ -156,14 +181,14 @@ function aboutButton(o) {
   pop.innerHTML = `<h4></h4><p class="moves"></p><p class="text"></p>
     <button type="button" popovertarget="${id}" popovertargetaction="hide">Close</button>`;
   pop.querySelector('h4').textContent = family;
-  pop.querySelector('.moves').textContent = d.formatLine(o.path);
+  pop.querySelector('.moves').textContent = o.moves ?? d.formatLine(o.path);
   pop.querySelector('.text').textContent = ABOUT[family];
   return [b, pop];
 }
 
 /** An opening's mastery (0-1): the average fill of every one of your moves in `vars`, shared ones counted once. */
-function openingFill(vars, color, now) {
-  const keys = new Set(vars.flatMap((v) => d.yourPositions(tree, v.path, color)));
+function openingFill(vars, color, now, t = tree) {
+  const keys = new Set(vars.flatMap((v) => d.yourPositions(t, v.path, color)));
   return [...keys].reduce((sum, k) => sum + d.fill(progress[k], now), 0) / (keys.size || 1);
 }
 /** A variation's mastery from its own moves only (see d.mastery), within the opening being drilled. */
@@ -173,11 +198,11 @@ const ownMastery = (vpath, now) => d.mastery(tree, vpath, side, progress, now,
 const MASTERED = 0.9;
 
 /** " · 12 variations · 40% mastered · 2 to review", leaving out zero counts after the first. */
-function varSummary(vars, color) {
+function varSummary(vars, color, t = tree) {
   if (!vars.length) return '';
   const now = Date.now();
-  const { review } = d.tally(tree, vars, color, progress, now);
-  const f = Math.round(openingFill(vars, color, now) * 100);
+  const { review } = d.tally(t, vars, color, progress, now);
+  const f = Math.round(openingFill(vars, color, now, t) * 100);
   return ` · ${vars.length} variation${vars.length === 1 ? '' : 's'}${f ? ` · ${f}% mastered` : ''}`
     + `${review ? ` · ${review} to review` : ''}`;
 }
@@ -218,6 +243,13 @@ const SECTION_HELP = {
       + 'slowly around controlling key squares: the Queen\'s Gambit (2.c4), Slav, Semi-Slav and Tarrasch. '
       + 'The Grünfeld (1.d4 Nf6 2.c4 g6 3.Nc3 d5) is here too.',
   },
+  T: {
+    title: 'Trick openings',
+    moves: 'Quick traps that end in checkmate',
+    text: 'Short traps that can win in a handful of moves. They are fun, but experienced players rarely fall for them, '
+      + 'so don\'t build your repertoire on them. They are still worth knowing from both sides: set the trap to see how '
+      + 'the mate works, and practice the defense so you spot it and answer it correctly when someone tries it on you.',
+  },
   E: {
     moves: '1.d4 Nf6 2.c4',
     text: 'Black answers 1.d4 with 1…Nf6, holds back …d5 and often puts a bishop on the long diagonal (g7 or b7). '
@@ -234,18 +266,19 @@ const collapsed = new Set(JSON.parse(store.get('collapsed') ?? '[]')); // sectio
  */
 function sectionEl(letter, rows, searching) {
   const help = SECTION_HELP[letter];
+  const title = help.title ?? d.ECO_SECTIONS[letter];
   const id = `section-help-${letter}`;
   const sec = document.createElement('section');
   sec.dataset.sec = letter;
   // A heading with a show/hide button, not <details>: a <summary> can't hold the ⓘ button for screen readers.
   sec.innerHTML = `<div class="section-head"><h3><button type="button" class="fold"></button></h3><button type="button" class="info"
-      popovertarget="${id}" aria-label="What are ${d.ECO_SECTIONS[letter].toLowerCase()}?">i</button>
+      popovertarget="${id}" aria-label="What are ${title.toLowerCase()}?">i</button>
       <p class="moves"></p></div><ul></ul>
     <div popover id="${id}" class="help"><h4></h4><p class="moves"></p><p class="text"></p>
-      <p class="muted small">Sections follow the ECO codes (A–E) that chess books and databases use.</p>
+      ${help.title ? '' : '<p class="muted small">Sections follow the ECO codes (A–E) that chess books and databases use.</p>'}
       <button type="button" popovertarget="${id}" popovertargetaction="hide">Close</button></div>`;
-  sec.querySelector('.fold').textContent = `${d.ECO_SECTIONS[letter]} (${letter})`;
-  sec.querySelector('.help h4').textContent = d.ECO_SECTIONS[letter];
+  sec.querySelector('.fold').textContent = help.title ?? `${title} (${letter})`;
+  sec.querySelector('.help h4').textContent = title;
   for (const el of sec.querySelectorAll('.moves')) el.textContent = help.moves;
   sec.querySelector('.help .text').textContent = help.text;
   sec.querySelector('ul').append(...rows);
@@ -304,11 +337,13 @@ function renderList() {
     if (!sections.has(letter)) sections.set(letter, []);
     sections.get(letter).push(...rows);
   }
+  const trickRows = tricks.filter((t) => !q || t.name.toLowerCase().includes(q) || 'trick openings'.includes(q))
+    .flatMap((t) => [openingRow(t.attack, t.name), openingRow(t.defend, 'Defend against it', 'variation')]);
   const favRows = fav.favoriteKeys(favorites).map((k) => openingByKey.get(k)).filter((o) => o && (!q || hit(o)))
     .map((o) => openingRow(o, o.name));
   $('hint').textContent = !q ? ''
     : families ? `${families} famil${families === 1 ? 'y' : 'ies'}${variations ? `, ${variations} variation${variations === 1 ? '' : 's'}` : ''}`
-      : 'No matches.';
+      : trickRows.length ? `${trickRows.length / 2} trick opening${trickRows.length === 2 ? '' : 's'}` : 'No matches.';
   if (sidePref !== 'auto') {
     const other = sidePref === 'white' ? 'Black' : 'White';
     $('hint').textContent += ` Playing ${Cap(sidePref)} in every opening: rows marked "you face it" are ${other}'s`
@@ -319,6 +354,7 @@ function renderList() {
   $('openings').replaceChildren(
     ...(favRows.length ? [favoritesEl(favRows, !!q)] : []),
     ...[...sections].map(([letter, rows]) => sectionEl(letter, rows, !!q)),
+    ...(trickRows.length ? [sectionEl('T', trickRows, !!q)] : []),
   );
 }
 
@@ -444,6 +480,7 @@ function show(view) {
 
 function startDrill(o, color) {
   root = opening = o;
+  tree = o.tree ?? book;
   played = new Set();
   side = color;
   show('drill');
@@ -458,6 +495,7 @@ function startDrill(o, color) {
 }
 
 function subtitleText(eco) {
+  if (root.role) return `Trick opening · you ${root.role === 'attack' ? 'set the trap' : 'defend'} as ${Cap(side)}`;
   return facing(root.name, side)
     ? `${eco} · you play ${Cap(side)} against the ${d.familyOf(root.name)}`
     : `${eco} · playing ${side}`;
@@ -808,10 +846,10 @@ function openingProgress() {
     const root = d.keyOf(g.root.path);
     if (!keys.some((k) => k === root || k.startsWith(`${root} `))) continue;
     const color = sideFor(g.root);
-    const vars = d.variationsIn(tree, g.root.path, color, mine());
-    const own = d.ownPositions(tree, vars, color);
-    const started = vars.filter((v) => d.variationState(tree, v.path, color, progress, now, own.get(d.keyOf(v.path))).state !== 'new').length;
-    if (started) out.push({ g, color, total: vars.length, started, fill: openingFill(vars, color, now) });
+    const vars = d.variationsIn(book, g.root.path, color, mine());
+    const own = d.ownPositions(book, vars, color);
+    const started = vars.filter((v) => d.variationState(book, v.path, color, progress, now, own.get(d.keyOf(v.path))).state !== 'new').length;
+    if (started) out.push({ g, color, total: vars.length, started, fill: openingFill(vars, color, now, book) });
   }
   return out.sort((a, b) => b.fill - a.fill);
 }
@@ -964,7 +1002,7 @@ function renderProgress() {
     return $('weak').replaceChildren(li);
   }
   $('weak').replaceChildren(...weak.map((w) => {
-    const { name, eco } = d.nameAt(tree, w.path);
+    const { name, eco, tree: t } = lookup(w.path);
     const color = d.sideToMove(w.path);
     const li = document.createElement('li');
     const btn = document.createElement('button');
@@ -975,7 +1013,7 @@ function renderProgress() {
     btn.querySelector('.eco').textContent = `missed ${w.misses}× · ${pct(d.fill(w, Date.now()))} known`;
     btn.title = 'Practice this position';
     // practicing a position means playing the side to move there
-    btn.onclick = () => startDrill({ name: name || 'Starting position', eco, path: w.path }, color);
+    btn.onclick = () => startDrill({ name: name || 'Starting position', eco, path: w.path, tree: t }, color);
     li.append(btn);
     return li;
   }));
