@@ -1269,6 +1269,7 @@ const deleteInput = $('delete-confirm');
 const deleteBtn = deleteDialog.querySelector('[type=submit]');
 function openDeleteDialog() {
   deleteInput.value = '';
+  $('delete-local').checked = false;
   deleteBtn.disabled = true;
   deleteDialog.querySelector('.note').textContent = '';
   deleteDialog.showModal();
@@ -1289,6 +1290,11 @@ deleteDialog.querySelector('form').onsubmit = async (e) => {
   }
   deleteDialog.close();
   await sb.auth.signOut();
+  if ($('delete-local').checked) {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX)) localStorage.removeItem(k);
+    store.set('progress', '{}'); // so the pre-prefix migration doesn't copy old progress back in
+    return location.reload(); // start fresh, as a new guest
+  }
   renderAccount('Account deleted. Your progress stays in this browser.');
 };
 

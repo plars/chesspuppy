@@ -109,10 +109,13 @@
   <dialog id="delete-dialog" class="signin delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-desc">
     <button type="button" class="close" aria-label="Cancel">×</button>
     <h2 id="delete-heading">Delete your account?</h2>
-    <p id="delete-desc">This permanently deletes your ChessPuppy account and everything saved to it: your progress,
-      favorites and settings. It can't be undone. Progress already in this browser stays here.</p>
+    <p id="delete-desc">This permanently deletes your ChessPuppy account and everything saved to it on our server:
+      your progress, favorites and settings. It can't be undone.</p>
     <p><button type="button" class="backup-first">Export progress first</button></p>
     <form class="confirm-form">
+      <label class="toggle wipe-local"><input id="delete-local" type="checkbox">
+        <span>Also delete the progress, favorites and settings saved in this browser
+        <small>Unchecked, this browser keeps its copy and you can go on playing as a guest.</small></span></label>
       <label for="delete-confirm">Type <strong>I understand</strong> to confirm</label>
       <input id="delete-confirm" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
       <p class="account-actions">

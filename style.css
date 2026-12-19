@@ -365,9 +365,12 @@ dialog.signin {
   box-shadow: 0 20px 60px rgb(0 0 0 / .45);
 }
 dialog.delete-dialog { text-align: left; }
+.delete-dialog .wipe-local { display: flex; gap: .6rem; align-items: flex-start; margin: 0 0 1rem; }
+.delete-dialog .wipe-local input { margin-top: .25rem; }
+.delete-dialog .wipe-local small { display: block; color: var(--muted); font-size: .85rem; }
 .delete-dialog h2 { color: var(--bad); }
 .delete-dialog label { display: block; margin: 0 0 .35rem; }
-.delete-dialog input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 .75rem; margin: 0 0 1rem;
+#delete-confirm { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 .75rem; margin: 0 0 1rem;
   border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: inherit; }
 .delete-dialog .danger:disabled { opacity: .45; cursor: not-allowed; }
 dialog.signin::backdrop { background: rgb(0 0 0 / .55); }
