@@ -128,6 +128,9 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
   border: 1px solid var(--line); border-radius: 12px; background: rgb(127 127 127 / .08);
 }
 .rank-icon { font-size: 3.5rem; line-height: 1; }
+.piece-icon { display: inline-block; width: 1.5em; height: 1.5em; vertical-align: -.4em; }
+.piece-icon piece { width: 100%; height: 100%; }
+.rank-icon .piece-icon { display: block; }
 .rank-body { flex: 1; }
 .rank-body p { margin: 0 0 .35rem; }
 .rank-name { font-size: 1.35rem; font-weight: 700; }

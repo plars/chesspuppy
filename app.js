@@ -864,6 +864,16 @@ function renderStreak() {
   card.querySelector('.calendar').setAttribute('aria-label', `Days played in the last 18 weeks: ${active}`);
 }
 
+/** The board's own piece image: the ♟ characters look different on every device (the pawn is also an emoji). */
+function pieceIcon(name) {
+  const wrap = document.createElement('span');
+  wrap.className = 'cg-wrap piece-icon';
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.append(document.createElement('piece'));
+  wrap.firstChild.className = `${name.toLowerCase()} white`;
+  return wrap;
+}
+
 function renderProgress() {
   const ps = st.positionStats(progress, Date.now());
   const ops = openingProgress();
@@ -871,13 +881,14 @@ function renderProgress() {
   const rank = st.rankFor(ps.practiced);
   $('rank').innerHTML = '<span class="rank-icon" aria-hidden="true"></span><div class="rank-body">'
     + '<p class="rank-name"></p><p class="muted"></p><p class="small muted rank-next"></p></div>';
-  $('rank').querySelector('.rank-icon').textContent = rank.icon;
+  $('rank').querySelector('.rank-icon').append(pieceIcon(rank.name));
   $('rank').querySelector('.rank-name').textContent = `Rank: ${rank.name}`;
   $('rank').querySelector('.muted').textContent = ps.seen
     ? `${plural(ps.practiced, 'position')} practiced`
     : 'Practice an opening to start climbing the ranks.';
   const next = $('rank').querySelector('.rank-next');
-  next.textContent = rank.next ? `${rank.toNext} more to ${rank.next.icon} ${rank.next.name}` : 'Top rank. Keep your positions fresh!';
+  if (rank.next) next.append(`${rank.toNext} more to `, pieceIcon(rank.next.name), ` ${rank.next.name}`);
+  else next.textContent = 'Top rank. Keep your positions fresh!';
   next.before(barEl(rank.next ? (ps.practiced - rank.at) / (rank.next.at - rank.at) : 1));
 
   renderStreak();
