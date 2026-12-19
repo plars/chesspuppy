@@ -109,7 +109,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 #drill .title-row h2 { margin: 0; }
 #drill .star { width: 2.5rem; min-height: 40px; border-radius: 50%; }
 .eco { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.backup { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+.menu-links button { width: 100%; border: 0; border-radius: 0; background: none; font: inherit; min-height: 0; cursor: pointer; }
+#account-page .backup-section h3 { margin-top: 1.5rem; }
 
 .bar { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 .bar h2 { margin: 0; }
@@ -315,7 +316,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 .menu .toggle input { margin-top: .25rem; }
 .menu .toggle small { display: block; color: var(--muted); font-size: .85rem; }
 .menu-links { display: flex; flex-direction: column; margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); }
-.menu-links a { display: flex; align-items: center; gap: .5rem; padding: .5rem 0; color: var(--fg); }
+.menu-links a, .menu-links button { display: flex; align-items: center; gap: .5rem; padding: .5rem 0; color: var(--fg); }
 .menu-legal { margin: .25rem 0 0; font-size: .85rem; color: var(--muted); }
 .menu-legal a { color: var(--muted); }
 /* Privacy policy and terms pages */
@@ -328,6 +329,7 @@ main.doc { max-width: 42rem; line-height: 1.55; }
 .menu-links .info { display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid currentColor;
   border-radius: 50%; font: italic 700 .75rem/1 Georgia, serif; }
 .menu-links .gh { width: 1.1rem; height: 1.1rem; fill: currentColor; flex: none; } /* GitHub mark from Octicons (MIT) */
+.menu-links .gh.line { fill: none; }
 .topbar .sign-in-nav {
   min-height: 36px; padding: .3rem .9rem; border: 1px solid #f2c040; border-radius: 999px;
   color: #f2c040; font-weight: 600; background: transparent;

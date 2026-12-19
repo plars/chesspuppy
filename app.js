@@ -336,6 +336,7 @@ $('export').onclick = () => {
   URL.revokeObjectURL(a.href);
 };
 $('import-btn').onclick = () => $('import').click();
+$('menu-backup').onclick = () => { $('menu').hidePopover(); openAccount(); };
 $('import').onchange = async (e) => {
   const file = e.target.files[0];
   e.target.value = '';
