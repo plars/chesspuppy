@@ -31,7 +31,9 @@ the opponent does not always follow the main line, and you must know the book re
   1600–2200. Needs a lichess token (`LICHESS_TOKEN`, no scopes); resumable; ~2.5 h for all ~6,300 positions.
   Fetched once and committed. Without it the app falls back to counting named variations.
 - `data/tricks.json`: hand-written trick openings (traps that end in mate), each with the side that sets it, an
-  about text, a "Mating line" and a "Defended" line; `??` marks the defender's losing move(s). Paraphrased from
+  about text, a "Mating line", a "Defended" line (and optionally others, like the Siberian's "Queen given up"),
+  and `notes` keyed by moves: shown instead of the general move explanation, for your moves and the
+  opponent's; `??` marks the defender's losing move(s). Every line asks the attacker for a move of its own. Paraphrased from
   Wikipedia (CC BY-SA 4.0, credited in README and About). `tests/tricks.test.mjs` checks every line with chess.js
   and that mating lines end in mate. In the app each trick is its own small tree (`trickTree`), never merged into
   the book; a `bad` move is offered to the attacker as an opponent reply but never accepted from the defender

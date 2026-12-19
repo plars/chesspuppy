@@ -17,9 +17,14 @@ test('every trick line is legal; mating lines end in mate, defended lines have n
         assert.ok(chess.isCheckmate(), `${line.name} ends in mate`);
         assert.equal(chess.turn() === 'w' ? 'black' : 'white', t.attacker, `${line.name}: the attacker mates`);
       } else {
-        assert.ok(!chess.isCheckmate() && !line.moves.includes('??'), `${line.name} is safe`);
+        assert.ok(!chess.isCheckmate(), `${line.name} doesn't end in mate`);
+        if (/Defended$/.test(line.name)) assert.ok(!line.moves.includes('??'), `${line.name} has no blunder`);
       }
     }
+    // every line asks the attacker for at least one move the others don't, so each shows as its own variation
+    const tree = d.trickTree(t);
+    assert.equal(d.variationsIn(tree, [], t.attacker).length, t.lines.length, `${t.name}: all lines listed for the attacker`);
+    for (const moves of Object.keys(t.notes ?? {})) assert.ok(d.nodeAt(tree, moves.split(' ')), `${t.name}: note for ${moves}`);
   }
 });
 

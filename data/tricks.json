@@ -5,9 +5,24 @@
     "attacker": "black",
     "about": "The quickest checkmate possible: two weak pawn moves by White open the diagonal from h4 to the king, and the black queen mates on move two. It only happens when White pushes the f- and g-pawns early. Known since at least 1656, when Francis Beale described it, building on Gioachino Greco. The lesson for White: don't loosen the pawns in front of your king.",
     "lines": [
-      { "name": "Fool's Mate: Mating line", "moves": "f3 e6 g4?? Qh4#" },
-      { "name": "Fool's Mate: Defended", "moves": "f3 e6 e4 Qh4+ g3" }
-    ]
+      {
+        "name": "Fool's Mate: Mating line",
+        "moves": "f3 e6 g4?? Qh4#"
+      },
+      {
+        "name": "Fool's Mate: Defended",
+        "moves": "f3 e6 e4 Qh4+ g3"
+      }
+    ],
+    "notes": {
+      "f3": "A weak first move: it opens the diagonal from h4 to the white king.",
+      "f3 e6": "Frees the black queen, which can now reach h4 in one move.",
+      "f3 e6 g4": "The decisive mistake: with the f- and g-pawns both gone, nothing can block a queen on h4.",
+      "f3 e6 g4 Qh4#": "Checkmate. The king can't move, and no piece can block the check or take the queen.",
+      "f3 e6 e4": "Takes the center and keeps g3 free, so a queen check on h4 can be blocked.",
+      "f3 e6 e4 Qh4+": "The check still comes, but this time it isn't mate.",
+      "f3 e6 e4 Qh4+ g3": "Blocks the check and attacks the queen, which has to retreat. White is fine."
+    }
   },
   {
     "id": "scholars-mate",
@@ -15,9 +30,25 @@
     "attacker": "white",
     "about": "White brings the queen and the light-squared bishop out at once and aims both at f7, the square only Black's king protects. If Black develops the king's knight without noticing, Qxf7 is mate in four moves. Beginners fall for it often; anyone who watches f7 will not. Black defends with ...g6 to push the queen away, then ...Nf6 with gain of time.",
     "lines": [
-      { "name": "Scholar's Mate: Mating line", "moves": "e4 e5 Qh5 Nc6 Bc4 Nf6?? Qxf7#" },
-      { "name": "Scholar's Mate: Defended", "moves": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6" }
-    ]
+      {
+        "name": "Scholar's Mate: Mating line",
+        "moves": "e4 e5 Qh5 Nc6 Bc4 Nf6?? Qxf7#"
+      },
+      {
+        "name": "Scholar's Mate: Defended",
+        "moves": "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6"
+      }
+    ],
+    "notes": {
+      "e4 e5 Qh5": "The queen comes out early, attacking e5 and eyeing f7, the square only Black's king protects.",
+      "e4 e5 Qh5 Nc6": "Defends e5. Good, but Black must keep watching f7.",
+      "e4 e5 Qh5 Nc6 Bc4": "The bishop joins the queen against f7: Qxf7 is now mate unless Black blocks it.",
+      "e4 e5 Qh5 Nc6 Bc4 Nf6": "Develops and attacks the queen, but ignores the threat on f7.",
+      "e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#": "Checkmate: the bishop protects the queen on f7, and the king has nowhere to go.",
+      "e4 e5 Qh5 Nc6 Bc4 g6": "The right defense: blocks the queen's path to f7 and attacks it.",
+      "e4 e5 Qh5 Nc6 Bc4 g6 Qf3": "The queen steps back and aims at f7 again, from f3.",
+      "e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6": "Blocks the queen's line to f7 while developing. Black is fine; White's queen came out too early."
+    }
   },
   {
     "id": "legal-trap",
@@ -25,9 +56,30 @@
     "attacker": "white",
     "about": "White seems to blunder the queen: the knight on f3 is pinned, but White takes on e5 anyway. If Black grabs the queen, the bishop and both knights mate the king in two more moves. Named after the 18th-century French master Sire de Légal. Black stays safe by taking the knight instead of the queen, and should avoid ...Bh5 in the first place.",
     "lines": [
-      { "name": "Légal Trap: Mating line", "moves": "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1?? Bxf7+ Ke7 Nd5#" },
-      { "name": "Légal Trap: Defended", "moves": "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Nxe5 Qxh5 Nxc4" }
-    ]
+      {
+        "name": "Légal Trap: Mating line",
+        "moves": "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1?? Bxf7+ Ke7 Nd5#"
+      },
+      {
+        "name": "Légal Trap: Defended",
+        "moves": "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Nxe5 Qxh5 Nxc4 Qb5+ c6 Qxc4"
+      }
+    ],
+    "notes": {
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4": "Pins the knight on f3 to White's queen.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3": "Asks the bishop to decide: take on f3, or keep the pin.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5": "Keeps the pin. This is the real mistake: the pin only holds if White cares about the queen.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5": "The trick: the pinned knight leaves anyway, offering the queen and attacking f7.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1": "Black takes the queen and walks into mate in two.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1 Bxf7+": "Check from the bishop, protected by the knight on e5. The king can only go to e7.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1 Bxf7+ Ke7": "Forced.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#": "Checkmate: three minor pieces cover every square around the king.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Nxe5": "The right reply: take the knight, not the queen.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Nxe5 Qxh5": "White wins the bishop back.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Nxe5 Qxh5 Nxc4": "Black takes White's bishop.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Nxe5 Qxh5 Nxc4 Qb5+": "Check, and the knight on c4 is attacked too: a fork.",
+      "e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Nxe5 Qxh5 Nxc4 Qb5+ c6 Qxc4": "White gets the piece back and is a pawn up. No mate, but White keeps a small edge."
+    }
   },
   {
     "id": "blackburne-shilling",
@@ -35,9 +87,29 @@
     "attacker": "black",
     "about": "Black's 3...Nd4 looks like a mistake that drops the e5-pawn. If White takes it, the black queen hits the knight and the g2-pawn at once, and a greedy Nxf7 runs into a smothered mate with Nf3. The name comes from a story that Blackburne won a shilling a game with it, which historians doubt. White simply takes the knight on d4 or castles and keeps an edge.",
     "lines": [
-      { "name": "Blackburne Shilling Gambit: Mating line", "moves": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5?? Qg5 Nxf7?? Qxg2 Rf1 Qxe4+ Be2 Nf3#" },
-      { "name": "Blackburne Shilling Gambit: Defended", "moves": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 c3" }
-    ]
+      {
+        "name": "Blackburne Shilling Gambit: Mating line",
+        "moves": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5?? Qg5 Nxf7?? Qxg2 Rf1 Qxe4+ Be2 Nf3#"
+      },
+      {
+        "name": "Blackburne Shilling Gambit: Defended",
+        "moves": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 c3"
+      }
+    ],
+    "notes": {
+      "e4 e5 Nf3 Nc6 Bc4 Nd4": "Looks like a blunder that leaves e5 hanging. It's bait.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5": "Takes the pawn, but the knight on e5 and the pawn on g2 are now both loose.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5": "Attacks the knight on e5 and the g2-pawn at the same time.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7": "Greedy: it forks queen and rook, but leaves g2 undefended.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2": "Attacks the rook on h1 and closes in on the king.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1": "Saves the rook, but the king loses its last free square.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+": "Check: White can only block on e2.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2": "The only move, and it walls the king in.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#": "Smothered mate: the knight checks, and the king's own pieces block every escape.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4": "The right reply: take the bait knight, not the pawn.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4": "Black has to recapture.",
+      "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 c3": "Challenges the pawn on d4. White has the better game."
+    }
   },
   {
     "id": "englund-trap",
@@ -45,9 +117,34 @@
     "attacker": "black",
     "about": "Black gives up a pawn with 1...e5 against 1.d4, named after the Swedish player Fritz Englund. After the queen check on b4 and the grab on b2, a natural-looking Bc3 lets Black pin and trade off the bishop, and the queen mates on c1. White avoids it with Nc3, which keeps the rook and the c1-square covered.",
     "lines": [
-      { "name": "Englund Gambit Trap: Mating line", "moves": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3?? Bb4 Qd2 Bxc3 Qxc3 Qc1#" },
-      { "name": "Englund Gambit Trap: Defended", "moves": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3" }
-    ]
+      {
+        "name": "Englund Gambit Trap: Mating line",
+        "moves": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3?? Bb4 Qd2 Bxc3 Qxc3 Qc1#"
+      },
+      {
+        "name": "Englund Gambit Trap: Defended",
+        "moves": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3"
+      }
+    ],
+    "notes": {
+      "d4 e5": "The Englund Gambit: Black offers a pawn on move one.",
+      "d4 e5 dxe5 Nc6": "Develops and attacks the pawn on e5.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7": "Piles up on e5 and gets ready for a queen check on b4.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4": "Defends e5, but the bishop no longer guards b2.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+": "A double attack: check, and the b2-pawn hangs.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2": "Blocks the check.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2": "Grabs the pawn and attacks the rook on a1.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3": "Attacks the queen, but walks into a pin.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4": "Pins the bishop on c3 to White's king.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2": "Defends c3, but the queen no longer guards c1.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3": "Removes the defender.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3": "Forced, and now c1 is unguarded.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#": "Checkmate on the back rank: the king is boxed in by its own pieces.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3": "The right reply: develops and protects the rook, so the pin trick doesn't work.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4": "Pins the knight to the king.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1": "Attacks the queen and moves the rook to safety.",
+      "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3": "The queen retreats. White has fast development for the pawn."
+    }
   },
   {
     "id": "kieninger-trap",
@@ -55,9 +152,29 @@
     "attacker": "black",
     "about": "A trap in the Budapest Gambit (1.d4 Nf6 2.c4 e5), named after Georg Kieninger, who played it in 1925. Black's queen on e7 pins the e2-pawn, so when White takes the bishop on b4, the knight jumps to d3 for a smothered mate. White instead trades knights on e5 and plays e3, and the danger is over.",
     "lines": [
-      { "name": "Kieninger Trap: Mating line", "moves": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4?? Nd3#" },
-      { "name": "Kieninger Trap: Defended", "moves": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 Nxe5 Nxe5 e3" }
-    ]
+      {
+        "name": "Kieninger Trap: Mating line",
+        "moves": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4?? Nd3#"
+      },
+      {
+        "name": "Kieninger Trap: Defended",
+        "moves": "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 Nxe5 Nxe5 e3"
+      }
+    ],
+    "notes": {
+      "d4 Nf6 c4 e5": "The Budapest Gambit: Black offers the e-pawn.",
+      "d4 Nf6 c4 e5 dxe5 Ng4": "Attacks e5 to win the pawn back.",
+      "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6": "A second attacker on e5.",
+      "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+": "Check, to get the bishop out with tempo.",
+      "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7": "The queen lines up on the e-file: once e5 falls, the e2-pawn is pinned to the king.",
+      "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3": "Attacks the bishop, hoping to win it.",
+      "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5": "Wins the pawn back and lets the bishop hang.",
+      "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4": "Takes the bishop, but the pinned e2-pawn can't cover d3.",
+      "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4 Nd3#": "Smothered mate: the e2-pawn is pinned, so it can't take the knight, and the king is walled in.",
+      "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 Nxe5": "The right reply: trade knights before anything else.",
+      "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 Nxe5 Nxe5": "Black recaptures.",
+      "d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 Nxe5 Nxe5 e3": "Now the bishop on f1 covers d3, and the mate threat is gone."
+    }
   },
   {
     "id": "siberian-trap",
@@ -65,9 +182,33 @@
     "attacker": "black",
     "about": "A trap against the Smith-Morra Gambit, named after Boris Schipkov from Novosibirsk. When White pushes h3 to chase the knight on g4, the h2-square is left for Black's queen: ...Nd4 hits the queen and threatens mate on h2, and White can't stop both. White answers ...Ng4 with Nb5 instead, hitting the black queen first.",
     "lines": [
-      { "name": "Siberian Trap: Mating line", "moves": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3?? Nd4 Nxd4 Qh2#" },
-      { "name": "Siberian Trap: Defended", "moves": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 Nb5" }
-    ]
+      {
+        "name": "Siberian Trap: Mating line",
+        "moves": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3?? Nd4 Nxd4?? Qh2#"
+      },
+      {
+        "name": "Siberian Trap: Queen given up",
+        "moves": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3?? Nd4 hxg4 Nxe2+ Bxe2"
+      },
+      {
+        "name": "Siberian Trap: Defended",
+        "moves": "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 Nb5 Qb8"
+      }
+    ],
+    "notes": {
+      "e4 c5 d4 cxd4 c3": "The Smith-Morra Gambit: White gives a pawn for quick development.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7": "The queen on c7 looks along the diagonal toward h2.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4": "The knight joins in: now both queen and knight aim at h2. Only the knight on f3 guards it.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3": "Natural, but a blunder: it kicks the knight and does nothing about the threat to h2.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4": "The point: it attacks White's queen and the knight on f3, the only guard of h2.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 Nxd4": "Takes the knight, but now nothing guards h2.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 Nxd4 Qh2#": "Checkmate: the knight on g4 protects the queen, and White's rook blocks f1.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 hxg4": "White's best try: removing the knight on g4 stops the mate, but the queen is lost.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 hxg4 Nxe2+": "Wins the queen with check.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 hxg4 Nxe2+ Bxe2": "White has two knights for the queen. Black is winning.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 Nb5": "The right reply: attack the queen first, so Black has no time for the h2 plan.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 Nb5 Qb8": "The queen has to leave the c7-h2 diagonal, and the threat is gone."
+    }
   },
   {
     "id": "caro-kann-smothered",
@@ -75,8 +216,22 @@
     "attacker": "white",
     "about": "In the Caro-Kann, 5.Qe2 sets a one-move trap: if Black develops the g8-knight to f6, Nd6 is mate. The black king is boxed in by its own pieces, and the e7-pawn can't take because the queen pins it. Alekhine won this way in a 1935 simultaneous game. Black plays ...Ndf6 instead, moving the other knight.",
     "lines": [
-      { "name": "Caro-Kann Smothered Mate: Mating line", "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6?? Nd6#" },
-      { "name": "Caro-Kann Smothered Mate: Defended", "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ndf6" }
-    ]
+      {
+        "name": "Caro-Kann Smothered Mate: Mating line",
+        "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6?? Nd6#"
+      },
+      {
+        "name": "Caro-Kann Smothered Mate: Defended",
+        "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ndf6 Nf3"
+      }
+    ],
+    "notes": {
+      "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7": "Prepares ...Ngf6, so a knight trade on f6 can be answered by the other knight.",
+      "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2": "Sets the trap: the queen lines up on the e-file against Black's king.",
+      "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6": "Natural, but a blunder: Nd6 is now mate.",
+      "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#": "Smothered mate: the e7-pawn is pinned by the queen, and the king is walled in by its own pieces.",
+      "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ndf6": "The right knight: d7 stays free for the king, so Nd6 is no longer mate.",
+      "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ndf6 Nf3": "White just develops. The trap is gone and the game goes on normally."
+    }
   }
 ]

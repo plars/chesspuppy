@@ -475,12 +475,15 @@ $('move-form').onsubmit = (e) => {
   onUserMove(m.from, m.to);
 };
 
+/** Why `san` is played from `at`: a trick opening's own note for that move, or the general explanation. */
+const whyMove = (at, san) => d.nodeAt(tree, [...at, san])?.x ?? explainMove(chess, san);
+
 function showHint(force = false) {
   const on = (force || $('hints').checked) && !!d.nodeAt(tree, path).c;
   if (on) hinted = true;
   const moves = on ? (path.length < target.path.length ? [target.path[path.length]] : allowedMoves()) : [];
   cg.setAutoShapes(on ? arrowsFor(moves) : []);
-  const why = moves.length === 1 ? explainMove(chess, moves[0]) : '';
+  const why = moves.length === 1 ? whyMove(path, moves[0]) : '';
   $('hint-text').textContent = !on ? ''
     : `Hint: ${labelMoves(moves)}${why ? `. ${why}` : ''}`;
 }
@@ -580,6 +583,7 @@ function masteryText(vpath, vs, m) {
 
 /** Book moves with where each leads, e.g. "Ng5 (Knight Attack) · d4 (Open Variation)". */
 function labelMoves(sans) {
+  if (tree.k) return sans.join(' · '); // a trick names only its lines' ends: the nearest one says little mid-line
   const here = d.nameAt(tree, path).name;
   return sans.map((san) => {
     const next = d.nearestName(d.nodeAt(tree, [...path, san]));
@@ -739,7 +743,8 @@ function step() {
     $('hint-text').textContent = '';
     $('next').classList.add('go');
     const deviation = $('status').className === 'deviation' ? `${$('status').textContent.split('\n')[0]}\n`
-      : announce ? `${announce}\n` : '';
+      : announce ? `${announce.trimEnd()}\n`
+      : d.sideToMove(path) !== side && node.x ? `${path.at(-1)} ✓ ${node.x}\n` : ''; // your last move's note (trick openings)
     announce = '';
     const m = ownMastery(target.path, Date.now());
     m.weak = d.mastery(tree, target.path, side, P(), Date.now()).weak; // any move missed this run, shared or not
@@ -765,7 +770,7 @@ function step() {
     // Keep a deviation callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'deviation') {
       const ok = $('status').className === 'good' ? `${$('status').textContent}\n` : '';
-      setStatus(`${ok}${announce ? `${announce} ` : ''}Your move.`, ok ? 'good' : '');
+      setStatus(`${ok}${announce ? `${announce}${announce.endsWith('\n') ? '' : ' '}` : ''}Your move.`, ok ? 'good' : '');
     }
     announce = '';
     return showHint(fresh);
@@ -791,7 +796,8 @@ function play(san, planned = san) {
       + `That leaves ${was} and heads for ${target.name}.\n`
       + 'Before you reply, ask what it changed: a threat, a loose piece, a free move?', 'deviation');
   } else {
-    announce = `${Cap(d.sideToMove(path.slice(0, -1)))} played ${d.formatLine(path, path.length - 1)}.`;
+    const note = d.nodeAt(tree, path).x; // trick openings explain the opponent's moves too
+    announce = `${Cap(d.sideToMove(path.slice(0, -1)))} played ${d.formatLine(path, path.length - 1)}.${note ? `\n${note}\n` : ''}`;
   }
   step();
 }
@@ -820,7 +826,7 @@ function onUserMove(orig, dest) {
     const others = inTrunk() ? [] : allowed.filter((s) => s !== m.san);
     $('moves').textContent = others.length ? `Also book here: ${labelMoves(others)}` : '';
     chess.undo(); // explain from the position the move was played in
-    const why = !hinted ? explainMove(chess, m.san) : ''; // a shown move was explained already
+    const why = !hinted ? whyMove(path, m.san) : ''; // a shown move was explained already
     chess.move(m.san);
     setStatus(`${missed ? `${m.san} — correct on retry.` : `${m.san} ✓`}${why ? `\n${why}` : ''}`, 'good');
     cg.setAutoShapes([]);
