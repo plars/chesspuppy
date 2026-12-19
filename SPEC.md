@@ -44,7 +44,7 @@ the opponent does not always follow the main line, and you must know the book re
    on the opponent's move and the book has a reply, you answer it too. On your turn any book move
    is correct; another one switches to a variation it leads to. A wrong move (anything but the move being
    practiced, even one that's book in another line) counts as a miss: "Not quite! Try Nf3 instead.", and you retry. "Next variation" moves on; "Start over" replays the run.
-   **Opponent deviations** (setting `surprises`, off by default): at each opponent move with other book replies, a 35%
+   **Opponent deviations** (setting `deviations`, stored as `surprises` before the rename; off by default): at each opponent move with other book replies, a 35%
    chance it plays one of those instead, picked by how often club players play each. A callout names both moves and the variation it now heads
    for, and asks what the move changed.
    Walkthrough: the first time through a variation (until every one of your positions in it has a progress
@@ -72,7 +72,7 @@ the opponent does not always follow the main line, and you must know the book re
    click beside the card shows the board.
    **Advanced variations** (setting, off by default): off, only your main move counts where the book has
    several (the one club players play most, from `data/stats.json`), and variations named after your
-   other moves are left out, including after a surprise. Main moves follow club popularity, not theory:
+   other moves are left out, including after a deviation. Main moves follow club popularity, not theory:
    e.g. as Black in the Sicilian, 2...Nc6 lines are drilled and the Najdorf is not.
    **Accessibility**: moves can be typed (SAN), the opponent's move is announced to screen readers, and the
    board can be read as text.

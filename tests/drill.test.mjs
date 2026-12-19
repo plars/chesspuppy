@@ -26,7 +26,7 @@ test('counts user positions and prefers due branches', () => {
   assert.equal(d.pickOpponentMove(d.nodeAt(tree, [...italian, 'Nf6', 'Ng5']), [], 'white', {}, 0), null);
 });
 
-test('variation states, targets and surprises', () => {
+test('variation states, targets and deviations', () => {
   const vars = d.variationsIn(tree, italian, 'white');
   assert.deepEqual(vars.map((v) => v.name), ['Two Knights', 'Giuoco Piano']); // Italian Game lies inside both
   assert.equal(d.variationsIn(tree, ['h4'], 'white').length, 0); // not in the tree
@@ -56,9 +56,9 @@ test('variation states, targets and surprises', () => {
   assert.equal(d.pickTarget(tree, vars, 'white', { ...learnedTk, [d.keyOf(tk.slice(0, 2))]: d.grade(ok, false, 1) }, 1).name,
     'Two Knights'); // a miss makes it half-learned again, which comes first
   const node = d.nodeAt(tree, italian);
-  assert.equal(d.surpriseMove(node, italian, 'Bc5', 'white', {}, 0, 0.5, () => 0.9), null); // roll missed
-  assert.equal(d.surpriseMove(node, italian, 'Bc5', 'white', {}, 0, 0.5, () => 0.1), 'Nf6');
-  assert.equal(d.surpriseMove(d.nodeAt(tree, [...italian, 'Nf6']), [...italian, 'Nf6'], 'Ng5', 'white', {}, 0, 1), null); // nothing else
+  assert.equal(d.deviationMove(node, italian, 'Bc5', 'white', {}, 0, 0.5, () => 0.9), null); // roll missed
+  assert.equal(d.deviationMove(node, italian, 'Bc5', 'white', {}, 0, 0.5, () => 0.1), 'Nf6');
+  assert.equal(d.deviationMove(d.nodeAt(tree, [...italian, 'Nf6']), [...italian, 'Nf6'], 'Ng5', 'white', {}, 0, 1), null); // nothing else
 });
 
 test('named variation tree', () => {

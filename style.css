@@ -209,8 +209,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 #status.bad { color: var(--bad); }
 #status.end { white-space: pre-line; color: var(--fg); font-weight: 400; font-size: 1rem; padding: .6rem .8rem; border: 2px solid var(--accent); border-radius: 8px; }
 #status.end::first-line { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
-#status.surprise { white-space: pre-line; font-weight: 400; font-size: 1rem; padding: .6rem .8rem; border: 2px solid #f0b429; border-radius: 8px; }
-#status.surprise::first-line { font-size: 1.15rem; font-weight: 700; }
+#status.deviation { white-space: pre-line; font-weight: 400; font-size: 1rem; padding: .6rem .8rem; border: 2px solid #f0b429; border-radius: 8px; }
+#status.deviation::first-line { font-size: 1.15rem; font-weight: 700; }
 .target-line { font-weight: 600; margin-bottom: .25rem; }
 .lines .row.target .nm::before { content: '▶ '; }
 .lines .row.target { background: color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 6px; }

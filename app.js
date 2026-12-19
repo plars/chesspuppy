@@ -376,9 +376,10 @@ let replay = []; // opponent moves to repeat after "Start over"
 let announce = ''; // the opponent's last move in words, e.g. "Black played 2... Nc6.", for the status (read by screen readers)
 let played = new Set(); // variations started this drill session, by key
 let target; // the variation this run heads for, { name, eco, path }; its path always extends `path`
-const SURPRISE_CHANCE = 0.35; // per opponent move that has other book replies
+const DEVIATION_CHANCE = 0.35; // per opponent move that has other book replies
 
-$('surprises').checked = store.get('surprises') === 'on';
+// Saved as 'surprises' before the setting was renamed: read that if there's no new value yet.
+$('deviations').checked = (store.get('deviations') ?? store.get('surprises')) === 'on';
 $('alternatives').checked = store.get('alternatives') === 'on';
 /** Whether variations named after the user's own alternative book moves are drilled (see d.bookMoves). */
 const mine = () => $('alternatives').checked;
@@ -388,7 +389,7 @@ $('alternatives').onchange = () => {
   if (chess && !$('drill').hidden) newLine(); // a drill on screen starts over with the new variation list
   if (!$('picker').hidden) renderList(); // variation counts change
 };
-$('surprises').onchange = () => { store.set('surprises', $('surprises').checked ? 'on' : 'off'); touchSettings(); };
+$('deviations').onchange = () => { store.set('deviations', $('deviations').checked ? 'on' : 'off'); touchSettings(); };
 
 $('hints').checked = store.get('hints') === 'on';
 $('hint-btn').hidden = $('hints').checked;
@@ -684,7 +685,7 @@ function step() {
     $('moves').textContent = '';
     $('hint-text').textContent = '';
     $('next').classList.add('go');
-    const surprise = $('status').className === 'surprise' ? `${$('status').textContent.split('\n')[0]}\n`
+    const deviation = $('status').className === 'deviation' ? `${$('status').textContent.split('\n')[0]}\n`
       : announce ? `${announce}\n` : '';
     announce = '';
     const m = ownMastery(target.path, Date.now());
@@ -697,7 +698,7 @@ function step() {
       celebrated = true;
       celebrate(m.fill ? 'Variation complete! 🎉' : 'Walkthrough complete! 🎉', `${target.name}\n${how.replace(/^Walkthrough done\. /, '')}`);
     }
-    return setStatus(`${surprise}End of variation: ${target.name}\n${how}\n${singleLine()
+    return setStatus(`${deviation}End of variation: ${target.name}\n${how}\n${singleLine()
       ? 'It\'s the only variation here: "Drill again" repeats it.'
       : '"Next variation" moves on; "Start over" repeats this one.'}`, 'end');
   }
@@ -708,8 +709,8 @@ function step() {
     hinted = false;
     // First time through a variation (not every move of it played yet): hints on, with the moves explained.
     const fresh = !$('hints').checked && !d.variationState(tree, target.path, side, progress, Date.now()).learned;
-    // Keep a surprise callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
-    if ($('status').className !== 'surprise') {
+    // Keep a deviation callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
+    if ($('status').className !== 'deviation') {
       const ok = $('status').className === 'good' ? `${$('status').textContent}\n` : '';
       setStatus(`${ok}${announce ? `${announce} ` : ''}Your move.`, ok ? 'good' : '');
     }
@@ -718,8 +719,8 @@ function step() {
   }
   const planned = target.path[path.length];
   const san = d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]
-    || (!inTrunk() && $('surprises').checked
-      && d.surpriseMove(node, path, planned, side, progress, Date.now(), SURPRISE_CHANCE))
+    || (!inTrunk() && $('deviations').checked
+      && d.deviationMove(node, path, planned, side, progress, Date.now(), DEVIATION_CHANCE))
     || planned;
   pendingMove = setTimeout(() => play(san, planned), 450);
 }
@@ -735,7 +736,7 @@ function play(san, planned = san) {
     const moveText = (x) => d.formatLine([...path.slice(0, -1), x], path.length - 1);
     setStatus(`Deviation! ${moveText(san)} instead of ${moveText(planned)}.\n`
       + `That leaves ${was} and heads for ${target.name}.\n`
-      + 'Before you reply, ask what it changed: a threat, a loose piece, a free move?', 'surprise');
+      + 'Before you reply, ask what it changed: a threat, a loose piece, a free move?', 'deviation');
   } else {
     announce = `${Cap(d.sideToMove(path.slice(0, -1)))} played ${d.formatLine(path, path.length - 1)}.`;
   }
@@ -999,7 +1000,7 @@ function celebrate(title, text) {
     return bit;
   }));
   cel.hidden = false;
-  // Keyboard players land on Next, unless they're typing moves (Enter there would skip ahead by surprise).
+  // Keyboard players land on Next, unless they're typing moves (Enter there would skip ahead by accident).
   if (document.activeElement !== $('move-input')) cel.querySelector('.next').focus({ preventScroll: true });
 }
 // A declaration, not a const: newLine may call it before this part of the module has run.
@@ -1023,17 +1024,18 @@ function touchSettings() {
   scheduleSync();
 }
 const localSettings = () => ({
-  side: sidePref, hints: $('hints').checked ? 'on' : 'off', surprises: $('surprises').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
+  side: sidePref, hints: $('hints').checked ? 'on' : 'off', deviations: $('deviations').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
 });
 function applySettings(s) {
   if (['auto', 'white', 'black'].includes(s.side)) sidePref = s.side;
   if (s.hints === 'on' || s.hints === 'off') $('hints').checked = s.hints === 'on';
-  if (s.surprises === 'on' || s.surprises === 'off') $('surprises').checked = s.surprises === 'on';
+  const dev = s.deviations ?? s.surprises; // 'surprises' in settings synced before the rename
+  if (dev === 'on' || dev === 'off') $('deviations').checked = dev === 'on';
   if (s.alternatives === 'on' || s.alternatives === 'off') $('alternatives').checked = s.alternatives === 'on';
   if (Array.isArray(s.collapsed)) { collapsed.clear(); for (const l of s.collapsed) collapsed.add(l); }
   store.set('side', sidePref);
   store.set('hints', $('hints').checked ? 'on' : 'off');
-  store.set('surprises', $('surprises').checked ? 'on' : 'off');
+  store.set('deviations', $('deviations').checked ? 'on' : 'off');
   store.set('alternatives', mine() ? 'on' : 'off');
   store.set('collapsed', JSON.stringify([...collapsed]));
   store.set('settingsT', String(s.t));
