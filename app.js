@@ -306,10 +306,7 @@ function renderList() {
   }
   const favRows = fav.favoriteKeys(favorites).map((k) => openingByKey.get(k)).filter((o) => o && (!q || hit(o)))
     .map((o) => openingRow(o, o.name));
-  const anyFavs = fav.favoriteKeys(favorites).some((k) => openingByKey.has(k));
-  $('hint').textContent = !q
-    ? `${families} opening families. Search finds variations by name or ECO code, e.g. Najdorf or B90.`
-      + (anyFavs ? '' : ' Tap ☆ next to an opening to pin it to the top.')
+  $('hint').textContent = !q ? ''
     : families ? `${families} famil${families === 1 ? 'y' : 'ies'}${variations ? `, ${variations} variation${variations === 1 ? '' : 's'}` : ''}`
       : 'No matches.';
   if (sidePref !== 'auto') {
@@ -317,6 +314,8 @@ function renderList() {
     $('hint').textContent += ` Playing ${Cap(sidePref)} in every opening: rows marked "you face it" are ${other}'s`
       + ` openings, so the app plays them and you learn ${Cap(sidePref)}'s replies.`;
   }
+  $('hint').textContent = $('hint').textContent.trim();
+  $('hint').hidden = !$('hint').textContent; // no empty gap under the search box
   $('openings').replaceChildren(
     ...(favRows.length ? [favoritesEl(favRows, !!q)] : []),
     ...[...sections].map(([letter, rows]) => sectionEl(letter, rows, !!q)),
