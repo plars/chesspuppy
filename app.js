@@ -733,7 +733,7 @@ function play(san, planned = san) {
     const was = target.name;
     target = chooseTarget(path);
     const moveText = (x) => d.formatLine([...path.slice(0, -1), x], path.length - 1);
-    setStatus(`Surprise! ${moveText(san)} instead of ${moveText(planned)}.\n`
+    setStatus(`Deviation! ${moveText(san)} instead of ${moveText(planned)}.\n`
       + `That leaves ${was} and heads for ${target.name}.\n`
       + 'Before you reply, ask what it changed: a threat, a loose piece, a free move?', 'surprise');
   } else {
