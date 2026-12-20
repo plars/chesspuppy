@@ -1,0 +1,21 @@
+{
+  "Hungarian Opening: Asten Gambit": "A sharp line where Black grabs space with ...d4 and ...f5, chasing White's knights around the center.",
+  "Hungarian Opening: Burk Gambit": "White plays a3, Nf3, Nh4 and d3, offering a pawn to break up Black's advanced e4-pawn.",
+  "Hungarian Opening: Paris Gambit": "White plays Nh3 and f4, and after ...Bxh3 Bxh3 exf4 castles, giving up a pawn for open lines.",
+  "Hungarian Opening: Reversed Alekhine": "After ...e5, White plays Nf3, inviting ...e4 to chase the knight like an Alekhine Defense in reverse.",
+  "Hungarian Opening: Reversed Brooklyn Defense, Brooklyn Benko Gambit": "After ...e4, White retreats Ng1 and then plays b4, a reversed Brooklyn with a Benko-style pawn offer.",
+  "Hungarian Opening: Reversed Norwegian Defense": "After ...e4, White plays Nh4, a reversed Norwegian Defense with the knight on the rim.",
+  "Hungarian Opening: Bücker Gambit": "After ...d5 Bg2 e5, White plays b4, offering a pawn to deflect Black's dark-squared bishop.",
+  "Hungarian Opening: Winterberg Gambit": "After ...d5 Bg2 e5 c4 dxc4, White plays b3, offering a pawn for the long diagonal.",
+  "Hungarian Opening: Catalan Formation": "Black plays ...d5 and ...e6, a solid setup like a reversed Catalan, keeping the g2-bishop's diagonal blocked.",
+  "Hungarian Opening: Reversed Modern Defense": "Black plays ...d5 and ...c5, building a big center against White's fianchetto.",
+  "Hungarian Opening: Slav Formation": "Black plays ...d5 and ...c6, a solid setup that supports ...Bf5 or ...Bg4.",
+  "Hungarian Opening: Wiedenhagen-Beta Gambit": "After ...d5 Nf3, Black plays ...g5, offering a pawn to chase the knight.",
+  "Hungarian Opening: Dutch Defense": "1...f5 is a Dutch-style answer to the fianchetto, aiming to control e4.",
+  "Hungarian Opening: Pachman Gambit": "After ...f5, White plays e4, and after ...fxe4 checks with Qh5+, forcing ...g6.",
+  "Hungarian Opening: Indian Defense": "1...Nf6 develops and keeps options for ...d5, ...g6 or ...e5, waiting to see White's setup.",
+  "Hungarian Opening: Myers Defense": "1...g5 is a rare mirror move that grabs space and gives the g-pawn a quick role on the kingside.",
+  "Hungarian Opening: Sicilian Invitation": "1...c5 grabs queenside space, often leading to an English-like game or a reversed Closed Sicilian.",
+  "Hungarian Opening: Symmetrical Variation": "1...g6 copies White, a mirror fianchetto setup where both sides fight for the long diagonals.",
+  "Hungarian Opening: Van Kuijk Gambit": "Black plays ...h5 and ...h4, attacking White's fianchetto at once and offering a pawn to open the h-file."
+}

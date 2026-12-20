@@ -1,0 +1,21 @@
+{
+  "Grob Opening: Alessi Gambit": "1...f5 hits the g4-pawn at once. After gxf5 Black hopes for quick play, but the king's side is loose for both. Rare.",
+  "Grob Opening: Double Grob": "1...g5 copies White, a mirror setup where both sides fianchetto with weakened kingsides. Very rare.",
+  "Grob Opening: Double Grob, Coca-Cola Gambit": "After ...g5, White plays f4, offering a pawn to open lines against Black's loose kingside.",
+  "Grob Opening: Grob Gambit": "After ...d5, White plays Bg2, hitting d5 and offering the g4-pawn. If ...Bxg4, c4 strikes at d5 and b7.",
+  "Grob Opening: Grob Gambit Declined": "Black plays ...c6, defending d5 and leaving the g4-pawn alone. A safe way to meet the Grob.",
+  "Grob Opening: Grob Gambit, Richter-Grob Gambit": "After ...c6 c4 dxc4, White plays b3, offering another pawn to open the long diagonal for the g2-bishop.",
+  "Grob Opening: Spike Attack": "After ...c6, White pushes g5, grabbing space and keeping the f6-square from Black's knight.",
+  "Grob Opening: Grob Gambit, Basman Gambit": "Black plays ...h5, offering a pawn to open the h-file against the g4-pawn.",
+  "Grob Opening: Grob Gambit, Fritz Gambit": "After ...Bxg4, White plays c4, striking at d5 so the g2-bishop can hit b7.",
+  "Grob Opening: Romford Countergambit": "After ...Bxg4 c4, Black pushes ...d4, giving up b7 and a8 to grab space and trap White's bishop out of play.",
+  "Grob Opening: Grob Gambit, Fritz Gambit, Romford Countergambit": "After Bxb7 Nd7 Bxa8 Qxa8, Black has given up the exchange for a strong center and a lead in development.",
+  "Grob Opening: Grob Gambit, Keres Gambit": "Black plays ...e5, and after d4 exd4 White plays c3, offering a pawn for open lines.",
+  "Grob Opening: Keene Defense": "Black plays ...d5, ...e5 and ...c6 against h3 and Bg2, building a big center that blunts the bishop.",
+  "Grob Opening: Keene Defense, Main Line": "Black pushes ...e4 and develops ...Bd6 and ...Ne7, a solid setup that keeps White's bishop shut out.",
+  "Grob Opening: Zilbermints Gambit": "White plays e4 and after ...dxe4 offers Nc3, a gambit for quick development.",
+  "Grob Opening: Zilbermints Gambit, Schiller Defense": "After Nc3, Black plays ...h5, hitting the g4-pawn at once and opening the h-file against White's kingside.",
+  "Grob Opening: Zilbermints Gambit, Zilbermints-Hartlaub Gambit": "After Nc3 e5, White plays d3, offering more material after ...exd3 to open lines for the bishops.",
+  "Grob Opening: London Defense": "Black plays ...e5 and ...Nc6 against h3, taking the center and developing quickly.",
+  "Grob Opening: Spike, Hurst Attack": "After ...e5 Bg2 d5, White plays c4, striking at d5 to open the long diagonal."
+}
