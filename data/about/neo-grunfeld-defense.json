@@ -1,0 +1,11 @@
+{
+  "Neo-Grünfeld Defense: Exchange Variation": "White takes on d5 and Black recaptures with the knight, a Grünfeld with White's bishop on g2.",
+  "Neo-Grünfeld Defense: Delayed Exchange Variation": "White castles first and then trades on d5, a quiet line with the king already safe.",
+  "Neo-Grünfeld Defense: with Nf3": "Black plays ...d5 against Nf3, a Grünfeld setup where White can choose g3 or Nc3.",
+  "Neo-Grünfeld Defense: Classical Variation, Original Defense": "Black plays ...c6 and ...d5, a solid Slav-like setup against the fianchetto.",
+  "Neo-Grünfeld Defense: Ultra-Delayed Exchange Variation": "After ...c6 and ...d5, White trades on d5 and Black takes back with the c-pawn, a symmetrical structure.",
+  "Neo-Grünfeld Defense: with g3": "Black plays ...d5 against g3, a Grünfeld setup against the fianchetto.",
+  "Neo-Grünfeld Defense: Classical Variation": "After both sides castle, Black plays ...d5 and White answers c4, the classical setup.",
+  "Neo-Grünfeld Defense: Classical Variation, Modern Defense": "After c4, Black takes on c4, opening the long diagonal for both bishops.",
+  "Neo-Grünfeld Defense: Classical Variation, Polgar Variation": "After c4, Black plays ...Nc6, pressing on d4 at once and inviting cxd5 Nxd5 tactics."
+}

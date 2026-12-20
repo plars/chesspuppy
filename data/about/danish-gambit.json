@@ -1,0 +1,9 @@
+{
+  "Danish Gambit Accepted": "Black takes on c3. White usually offers a second pawn with Bc4 to get two bishops raking the board.",
+  "Danish Gambit Accepted: Chigorin Defense": "After Bc4 cxb2 Bxb2, Black plays ...Qe7, hitting e4 and guarding f7 before developing the kingside.",
+  "Danish Gambit Accepted: Classical Defense": "After Bc4 cxb2 Bxb2, Black plays ...Nf6, hitting e4 and developing while two pawns up.",
+  "Danish Gambit Accepted: Copenhagen Defense": "After Bc4 cxb2 Bxb2, Black checks with ...Bb4+, trading off a defender.",
+  "Danish Gambit Accepted: Schlechter Defense": "After Bc4 cxb2 Bxb2, Black plays ...d5, giving back a pawn to free the game. The safest reply.",
+  "Danish Gambit Accepted: Svenonius Defense": "After c3, Black plays ...Ne7, a quiet move that keeps the d4-pawn and prepares ...d5.",
+  "Danish Gambit Declined: Sörensen Defense": "After c3, Black plays ...d5, declining the gambit and opening the center at once. A safe, popular choice."
+}
