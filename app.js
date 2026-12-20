@@ -246,7 +246,7 @@ function aboutButton(o) {
   pop.popover = 'auto';
   pop.id = id;
   pop.className = 'help';
-  pop.innerHTML = `<h4></h4><p class="moves"></p><p class="var" hidden></p><p class="text"></p>
+  pop.innerHTML = `<h4></h4><p class="moves"></p><p class="text"></p><p class="var" hidden></p>
     <button type="button" popovertarget="${id}" popovertargetaction="hide">Close</button>`;
   pop.querySelector('h4').textContent = o.name;
   pop.querySelector('.moves').textContent = o.moves ?? d.formatLine(o.path);

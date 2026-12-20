@@ -52,7 +52,7 @@ the opponent does not always follow the main line, and you must know the book re
   tricks and book openings never share entries even where the moves match. Tricks can be favorited with a ◇/◆
   (keys `trick:<id>` and `trick:<id> defense`), shown with the other favorites.
 - `lib/about.js`: a short background text per opening family, shown under the board ("About the …", closed by default).
-- `data/about/<family slug>.json` (listed in `data/about/index.json`): a hand-written background per variation, keyed by full name, fetched the first time one of that family's variations is opened. It is shown above the family text in the drill's About panel and in the ⓘ popover, which variation rows now have too. `tests/about.test.mjs` checks that a family with a file covers every variation, with texts of 60-360 characters.
+- `data/about/<family slug>.json` (listed in `data/about/index.json`): a hand-written background per variation, keyed by full name, fetched the first time one of that family's variations is opened. It is shown after the family text in the drill's About panel and in the ⓘ popover, which variation rows now have too. `tests/about.test.mjs` checks that a family with a file covers every variation, with texts of 60-360 characters.
 
 ## Features
 
