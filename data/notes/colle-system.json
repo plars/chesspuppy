@@ -1,0 +1,8 @@
+{
+  "Nf3 c5 e3": {"t": "A quiet setup: White supports a later d4.", "sq": ["d4"]},
+  "Nf3 c5 e3 g6": {"t": "Prepares ...Bg7 to press on d4.", "sq": ["g7"]},
+  "Nf3 c5 e3 g6 d4": {"t": "Takes the center.", "sq": ["d4"]},
+  "Nf3 c5 e3 g6 d4 Bg7": {"t": "The bishop presses on d4.", "sq": ["d4"], "ar": ["g7d4"]},
+  "Nf3 c5 e3 g6 d4 Bg7 dxc5": {"t": "White takes the c-pawn.", "sq": ["c5"]},
+  "Nf3 c5 e3 g6 d4 Bg7 dxc5 Qa5+": {"t": "Checks and wins the pawn back on c5 next.", "sq": ["c5", "e1"], "ar": ["a5e1"]}
+}

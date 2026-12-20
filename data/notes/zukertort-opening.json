@@ -1,5 +1,4 @@
 {
-  "Nf3": {"t": "The Zukertort: White develops first and keeps d4, c4 or g3 setups open, watching e5 and d4.", "sq": ["e5", "d4"]},
   "Nf3 Na6": {"t": "The Drunken Cavalry: an odd knight move to the rim.", "sq": ["a6"]},
   "Nf3 Na6 e4": {"t": "Takes the center.", "sq": ["e4"]},
   "Nf3 Na6 e4 Nh6": {"t": "The other knight goes to the rim too.", "sq": ["h6"]},
@@ -29,7 +28,6 @@
   "Nf3 Nh6": {"t": "An unusual knight move to the rim.", "sq": ["h6"]},
   "Nf3 Nh6 d4": {"t": "Takes the center.", "sq": ["d4"]},
   "Nf3 Nh6 d4 g6": {"t": "Prepares ...Bg7 and keeps the knight's route to f5.", "sq": ["g7", "f5"]},
-  "Nf3 c5": {"t": "Takes space and controls d4.", "sq": ["d4"]},
   "Nf3 c5 c4": {"t": "White copies with the c-pawn, English style.", "sq": ["d5"]},
   "Nf3 c5 c4 g6": {"t": "Prepares ...Bg7.", "sq": ["g7"]},
   "Nf3 c5 c4 g6 d4": {"t": "Strikes at c5 and takes the center.", "sq": ["c5"], "ar": ["d4c5"]},

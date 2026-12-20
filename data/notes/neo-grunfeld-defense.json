@@ -1,5 +1,4 @@
 {
-  "d4 Nf6 c4 g6": {"t": "Prepares ...Bg7, King's Indian or Grünfeld style.", "sq": ["g7"]},
   "d4 Nf6 c4 g6 f3": {"t": "Prepares e4 with pawn support.", "sq": ["e4"]},
   "d4 Nf6 c4 g6 f3 d5": {"t": "Strikes at the center before White plays e4.", "sq": ["c4"], "ar": ["d5c4"]}
 }

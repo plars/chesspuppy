@@ -1,0 +1,10 @@
+{
+  "e3": {"t": "A modest first move that opens the f1-bishop and the queen.", "sq": ["d4"]},
+  "e3 e5": {"t": "Takes the center.", "sq": ["e5"]},
+  "e3 e5 c4": {"t": "Takes space and controls d5.", "sq": ["d5"]},
+  "e3 e5 c4 d6": {"t": "Supports e5.", "sq": ["e5"]},
+  "e3 e5 c4 d6 Nc3": {"t": "Develops and controls d5.", "sq": ["d5"]},
+  "e3 e5 c4 d6 Nc3 Nc6": {"t": "Develops and controls d4.", "sq": ["d4"]},
+  "e3 e5 c4 d6 Nc3 Nc6 b3": {"t": "Prepares Bb2 to press on e5.", "sq": ["b2"]},
+  "e3 e5 c4 d6 Nc3 Nc6 b3 Nf6": {"t": "Develops.", "sq": ["e4"]}
+}

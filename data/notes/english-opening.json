@@ -1,6 +1,4 @@
 {
-  "c4": {"t": "The English Opening: the c-pawn controls d5 from the side, keeping the center flexible.", "sq": ["d5"]},
-  "c4 Nf6": {"t": "Develops and keeps Black's options open.", "sq": ["e4", "d5"]},
   "c4 Nf6 Nc3": {"t": "Develops and adds control of d5 and e4.", "sq": ["d5", "e4"]},
   "c4 Nf6 Nc3 c5": {"t": "The Symmetrical setup: Black copies the c-pawn move.", "sq": ["d4"]},
   "c4 Nf6 Nc3 c5 g3": {"t": "Prepares Bg2 to aim along the long diagonal.", "sq": ["g2"]},

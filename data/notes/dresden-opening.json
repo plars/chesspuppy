@@ -1,0 +1,5 @@
+{
+  "e4 e5 Nf3 Nc6 c4": {"t": "The Dresden: White grabs d5 with the c-pawn.", "sq": ["d5"]},
+  "e4 e5 Nf3 Nc6 c4 Nf6": {"t": "Develops and attacks e4.", "sq": ["e4"], "ar": ["f6e4"]},
+  "e4 e5 Nf3 Nc6 c4 Nf6 Nxe5": {"t": "White takes e5, leaving e4 for Black to take in return.", "sq": ["e5"]}
+}

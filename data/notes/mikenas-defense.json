@@ -1,0 +1,10 @@
+{
+  "d4 Nc6 c4": {"t": "Takes more space.", "sq": ["d5"]},
+  "d4 Nc6 c4 e5": {"t": "The Mikenas: Black strikes at d4, backed by the knight.", "sq": ["d4"], "ar": ["e5d4"]},
+  "d4 Nc6 c4 e5 d5": {"t": "Gains space and attacks the knight.", "sq": ["c6"], "ar": ["d5c6"]},
+  "d4 Nc6 c4 e5 d5 Nce7": {"t": "The knight drops back to e7, ready for ...Ng6 or ...f5.", "sq": ["e7"]},
+  "d4 Nc6 c4 e5 dxe5": {"t": "White takes the pawn.", "sq": ["e5"]},
+  "d4 Nc6 c4 e5 dxe5 Nxe5": {"t": "The knight recaptures in the center and eyes c4.", "sq": ["c4"], "ar": ["e5c4"]},
+  "d4 Nc6 c4 e5 dxe5 Nxe5 Nc3": {"t": "Develops and lets the c4-pawn go for quick development.", "sq": ["c4"]},
+  "d4 Nc6 c4 e5 dxe5 Nxe5 Nc3 Nxc4": {"t": "Black grabs the pawn.", "sq": ["c4"]}
+}

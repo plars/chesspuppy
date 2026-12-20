@@ -1,0 +1,10 @@
+{
+  "d4 Nf6 Nf3 b6": {"t": "Prepares ...Bb7, Queen's Indian style.", "sq": ["b7"]},
+  "d4 Nf6 Nf3 b6 g3": {"t": "Prepares Bg2 to meet Black's bishop on the long diagonal.", "sq": ["g2"]},
+  "d4 Nf6 Nf3 b6 g3 Bb7": {"t": "The bishop takes the long diagonal.", "sq": ["e4"]},
+  "d4 Nf6 Nf3 b6 g3 Bb7 Bg2": {"t": "The bishops face each other on the long diagonal.", "sq": ["b7"]},
+  "d4 Nf6 Nf3 b6 g3 Bb7 Bg2 c5": {"t": "The Marienbad: Black strikes at d4.", "sq": ["d4"], "ar": ["c5d4"]},
+  "d4 Nf6 Nf3 b6 g3 Bb7 Bg2 c5 c4": {"t": "Takes space and controls d5.", "sq": ["d5"]},
+  "d4 Nf6 Nf3 b6 g3 Bb7 Bg2 c5 c4 cxd4": {"t": "Black trades on d4.", "sq": ["d4"]},
+  "d4 Nf6 Nf3 b6 g3 Bb7 Bg2 c5 c4 cxd4 Qxd4": {"t": "The queen recaptures in the center; ...Nc6 can attack it later.", "sq": ["d4"]}
+}
