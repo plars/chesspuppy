@@ -1458,7 +1458,6 @@ function renderAccount(message = '') {
     nameInput.value = displayName;
     nameInput.placeholder = accountName(session.user).slice(0, NAME_MAX);
     const nameMsg = box.querySelector('#name-msg');
-    nameMsg.textContent = 'What ChessPuppy calls you. Leave it empty to use your account name.';
     box.querySelector('.name-form').onsubmit = (e) => {
       e.preventDefault();
       const name = tidyName(nameInput.value);
