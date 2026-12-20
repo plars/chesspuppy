@@ -1,0 +1,19 @@
+{
+  "h4": {"t": "The Kádas: a rim pawn move that does little for the center.", "sq": ["h4"]},
+  "h4 c5": {"t": "Takes space on the other side.", "sq": ["d4"]},
+  "h4 c5 b4": {"t": "A pawn offer on the queenside.", "sq": ["c5"], "ar": ["b4c5"]},
+  "h4 d5": {"t": "Takes the center.", "sq": ["d5"]},
+  "h4 d5 d4": {"t": "Takes space in the center.", "sq": ["d4"]},
+  "h4 d5 d4 c5": {"t": "Strikes at d4.", "sq": ["d4"], "ar": ["c5d4"]},
+  "h4 d5 d4 c5 Nf3": {"t": "Develops and defends d4.", "sq": ["d4"]},
+  "h4 d5 d4 c5 Nf3 cxd4": {"t": "Black takes.", "sq": ["d4"]},
+  "h4 d5 d4 c5 Nf3 cxd4 c3": {"t": "Offers a pawn to open lines.", "sq": ["d4"], "ar": ["c3d4"]},
+  "h4 e5": {"t": "Takes the center.", "sq": ["e5"]},
+  "h4 e5 d4": {"t": "Strikes at e5.", "sq": ["e5"], "ar": ["d4e5"]},
+  "h4 e5 d4 exd4": {"t": "Black takes.", "sq": ["d4"]},
+  "h4 e5 d4 exd4 c3": {"t": "Offers a pawn to open lines.", "sq": ["d4"], "ar": ["c3d4"]},
+  "h4 f5": {"t": "A Dutch setup.", "sq": ["e4"]},
+  "h4 f5 e4": {"t": "A gambit to open lines.", "sq": ["e4"], "ar": ["e4f5"]},
+  "h4 f5 e4 fxe4": {"t": "Black takes.", "sq": ["e4"]},
+  "h4 f5 e4 fxe4 d3": {"t": "Offers a second pawn to open lines.", "sq": ["e4"], "ar": ["d3e4"]}
+}

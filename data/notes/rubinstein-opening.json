@@ -1,0 +1,5 @@
+{
+  "d4 Nf6 Nf3 e6 e3 c5 Bd3 d5 b3 Nc6 O-O Be7": {"t": "Develops and prepares to castle."},
+  "d4 Nf6 Nf3 e6 e3 c5 Bd3 d5 b3 Nc6 O-O Be7 Bb2": {"t": "The bishop takes the long diagonal.", "sq": ["b2"]},
+  "d4 Nf6 Nf3 e6 e3 c5 Bd3 d5 b3 Nc6 O-O Be7 Bb2 O-O": {"t": "Black castles."}
+}

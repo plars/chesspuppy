@@ -1,0 +1,13 @@
+{
+  "d4 Nf6 c4 e6 Nf3 c5": {"t": "Strikes at d4.", "sq": ["d4"], "ar": ["c5d4"]},
+  "d4 Nf6 c4 e6 Nf3 c5 d5": {"t": "Gains space.", "sq": ["d5"]},
+  "d4 Nf6 c4 e6 Nf3 c5 d5 b5": {"t": "The Blumenfeld: offers a pawn to win the center.", "sq": ["c4"], "ar": ["b5c4"]},
+  "d4 Nf6 c4 e6 Nf3 c5 d5 b5 Bg5": {"t": "Pins the f6-knight, a guard of d5.", "sq": ["f6"], "ar": ["g5f6"]},
+  "d4 Nf6 c4 e6 Nf3 c5 d5 b5 Bg5 exd5": {"t": "Black takes.", "sq": ["d5"]},
+  "d4 Nf6 c4 e6 Nf3 c5 d5 b5 Bg5 exd5 cxd5": {"t": "White recaptures.", "sq": ["d5"]},
+  "d4 Nf6 c4 e6 Nf3 c5 d5 b5 Bg5 exd5 cxd5 h6": {"t": "Attacks the bishop.", "sq": ["g5"], "ar": ["h6g5"]},
+  "d4 Nf6 c4 e6 Nf3 c5 d5 b5 dxe6": {"t": "White takes on e6.", "sq": ["e6"]},
+  "d4 Nf6 c4 e6 Nf3 c5 d5 b5 dxe6 fxe6": {"t": "Black recaptures, getting a big center.", "sq": ["e6"]},
+  "d4 Nf6 c4 e6 Nf3 c5 d5 b5 dxe6 fxe6 cxb5": {"t": "White takes the pawn.", "sq": ["b5"]},
+  "d4 Nf6 c4 e6 Nf3 c5 d5 b5 dxe6 fxe6 cxb5 d5": {"t": "Takes the full center for the pawn.", "sq": ["d5"]}
+}

@@ -1,0 +1,17 @@
+{
+  "a4": {"t": "The Ware: a rim pawn move that does little for the center.", "sq": ["a4"]},
+  "a4 b5": {"t": "A pawn offer.", "sq": ["b5"]},
+  "a4 b5 axb5": {"t": "White takes.", "sq": ["b5"]},
+  "a4 b5 axb5 Bb7": {"t": "Develops onto the long diagonal.", "sq": ["g2"]},
+  "a4 b6": {"t": "Prepares ...Bb7.", "sq": ["b7"]},
+  "a4 b6 d4": {"t": "Takes the center.", "sq": ["d4"]},
+  "a4 b6 d4 d5": {"t": "Takes the center.", "sq": ["d5"]},
+  "a4 b6 d4 d5 Nc3": {"t": "Develops.", "sq": ["e4"]},
+  "a4 b6 d4 d5 Nc3 Nd7": {"t": "Develops.", "sq": ["d7"]},
+  "a4 e5": {"t": "Takes the center.", "sq": ["e5"]},
+  "a4 e5 a5": {"t": "Advances the pawn again.", "sq": ["a5"]},
+  "a4 e5 a5 d5": {"t": "Takes the full center.", "sq": ["d5"]},
+  "a4 e5 a5 d5 e3": {"t": "Opens the f1-bishop.", "sq": ["e3"]},
+  "a4 e5 a5 d5 e3 f5": {"t": "Takes more space.", "sq": ["e4"]},
+  "a4 e5 a5 d5 e3 f5 a6": {"t": "Advances again, hitting b7.", "sq": ["b7"], "ar": ["a6b7"]}
+}

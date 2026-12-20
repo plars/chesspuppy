@@ -1,0 +1,13 @@
+{
+  "Nh3": {"t": "The Amar: the knight goes to the rim, heading for f4.", "sq": ["f4"]},
+  "Nh3 d5": {"t": "Takes the center.", "sq": ["d5"]},
+  "Nh3 d5 g3": {"t": "Prepares Bg2.", "sq": ["g2"]},
+  "Nh3 d5 g3 e5": {"t": "Takes the full center.", "sq": ["e5"]},
+  "Nh3 d5 g3 e5 f4": {"t": "Strikes at e5.", "sq": ["e5"], "ar": ["f4e5"]},
+  "Nh3 d5 g3 e5 f4 Bxh3": {"t": "Black takes the knight.", "sq": ["h3"]},
+  "Nh3 d5 g3 e5 f4 Bxh3 Bxh3": {"t": "The bishop recaptures.", "sq": ["h3"]},
+  "Nh3 d5 g3 e5 f4 Bxh3 Bxh3 exf4": {"t": "Black takes.", "sq": ["f4"]},
+  "Nh3 d5 g3 e5 f4 Bxh3 Bxh3 exf4 O-O": {"t": "White castles, using the f-file.", "sq": ["f4"]},
+  "Nh3 d5 g3 e5 f4 Bxh3 Bxh3 exf4 O-O fxg3": {"t": "Black takes another pawn.", "sq": ["g3"]},
+  "Nh3 d5 g3 e5 f4 Bxh3 Bxh3 exf4 O-O fxg3 hxg3": {"t": "White recaptures; f7 is a target.", "sq": ["f7"]}
+}

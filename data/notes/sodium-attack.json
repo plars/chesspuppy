@@ -1,0 +1,17 @@
+{
+  "Na3": {"t": "The Sodium Attack: the knight goes to the rim, heading for c4.", "sq": ["c4"]},
+  "Na3 e5": {"t": "Takes the center.", "sq": ["e5"]},
+  "Na3 e5 Nc4": {"t": "The knight attacks e5.", "sq": ["e5"], "ar": ["c4e5"]},
+  "Na3 e5 Nc4 Nc6": {"t": "Defends e5.", "sq": ["e5"]},
+  "Na3 e5 Nc4 Nc6 e4": {"t": "Takes the center.", "sq": ["e4"]},
+  "Na3 e5 Nc4 Nc6 e4 f5": {"t": "Strikes at e4.", "sq": ["e4"], "ar": ["f5e4"]},
+  "Na3 e5 d3": {"t": "Opens the c1-bishop.", "sq": ["d3"]},
+  "Na3 e5 d3 Bxa3": {"t": "Black takes the knight, doubling White's pawns.", "sq": ["a3"]},
+  "Na3 e5 d3 Bxa3 bxa3": {"t": "White recaptures and gets the b-file.", "sq": ["a3"]},
+  "Na3 e5 d3 Bxa3 bxa3 d5": {"t": "Takes the center.", "sq": ["d5"]},
+  "Na3 e5 d3 Bxa3 bxa3 d5 e3": {"t": "Opens the f1-bishop.", "sq": ["e3"]},
+  "Na3 e5 d3 Bxa3 bxa3 d5 e3 c5": {"t": "Takes more space.", "sq": ["c5"]},
+  "Na3 e5 d3 Bxa3 bxa3 d5 e3 c5 Rb1": {"t": "The rook goes to the open b-file, hitting b7.", "sq": ["b7"]},
+  "Na3 g6": {"t": "Prepares ...Bg7.", "sq": ["g7"]},
+  "Na3 g6 g4": {"t": "Grabs kingside space.", "sq": ["g4"]}
+}
