@@ -1,0 +1,16 @@
+{
+  "d4 Nf6 Nc3": {"t": "Develops and prepares e4.", "sq": ["e4"]},
+  "d4 Nf6 Nc3 d5": {"t": "Stops e4.", "sq": ["e4"]},
+  "d4 Nf6 Nc3 d5 Bg5": {"t": "The Veresov: attacks the knight that guards e4.", "sq": ["f6"], "ar": ["g5f6"]},
+  "d4 Nf6 Nc3 d5 Bg5 Bf5": {"t": "Develops outside the pawn chain.", "sq": ["f5"]},
+  "d4 Nf6 Nc3 d5 Bg5 Bf5 f3": {"t": "Prepares e4.", "sq": ["e4"]},
+  "d4 Nf6 Nc3 d5 Bg5 Nbd7": {"t": "Backs up the f6-knight.", "sq": ["f6"]},
+  "d4 Nf6 Nc3 d5 Bg5 Nbd7 Nf3": {"t": "Develops.", "sq": ["e5"]},
+  "d4 Nf6 Nc3 d5 Bg5 Nbd7 Nf3 g6": {"t": "Prepares ...Bg7.", "sq": ["g7"]},
+  "d4 Nf6 Nc3 d5 Bg5 c5": {"t": "Strikes at d4.", "sq": ["d4"], "ar": ["c5d4"]},
+  "d4 Nf6 Nc3 d5 Bg5 c5 Bxf6": {"t": "Takes the knight.", "sq": ["f6"]},
+  "d4 Nf6 Nc3 d5 Bg5 c5 Bxf6 gxf6": {"t": "Black recaptures, opening the g-file.", "sq": ["f6"]},
+  "d4 Nf6 Nc3 d5 Bg5 c5 Bxf6 gxf6 e4": {"t": "Strikes at d5.", "sq": ["d5"], "ar": ["e4d5"]},
+  "d4 Nf6 Nc3 d5 Bg5 c5 Bxf6 gxf6 e4 dxe4": {"t": "Black takes.", "sq": ["e4"]},
+  "d4 Nf6 Nc3 d5 Bg5 c5 Bxf6 gxf6 e4 dxe4 d5": {"t": "Gains space.", "sq": ["d5"]}
+}

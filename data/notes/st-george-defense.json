@@ -1,0 +1,14 @@
+{
+  "e4 a6": {"t": "The St. George: prepares ...b5 and ...Bb7.", "sq": ["b5"]},
+  "e4 a6 d4": {"t": "Takes the full center.", "sq": ["d4"]},
+  "e4 a6 d4 b5": {"t": "Grabs queenside space.", "sq": ["b5"]},
+  "e4 a6 d4 b5 Nf3": {"t": "Develops.", "sq": ["e5"]},
+  "e4 a6 d4 b5 Nf3 Bb7": {"t": "The bishop attacks e4.", "sq": ["e4"], "ar": ["b7e4"]},
+  "e4 a6 d4 b5 Nf3 Bb7 Bd3": {"t": "Defends e4.", "sq": ["e4"]},
+  "e4 a6 d4 b5 Nf3 Bb7 Bd3 d6": {"t": "Prepares ...e5 or ...Nd7.", "sq": ["e5"]},
+  "e4 a6 d4 b5 Nf3 Bb7 Bd3 d6 O-O": {"t": "White castles."},
+  "e4 a6 d4 b5 Nf3 Bb7 Bd3 d6 O-O g6": {"t": "Prepares ...Bg7.", "sq": ["g7"]},
+  "e4 a6 d4 b5 Nf3 Bb7 Bd3 d6 O-O g6 c3": {"t": "Supports d4 and blunts the long diagonal.", "sq": ["d4"]},
+  "e4 a6 d4 b5 Nf3 Bb7 Bd3 d6 O-O g6 c3 Bg7": {"t": "Both bishops aim at White's center.", "sq": ["d4"]},
+  "e4 a6 d4 b5 Nf3 Bb7 Bd3 e6": {"t": "Opens the f8-bishop.", "sq": ["e6"]}
+}

@@ -1,0 +1,18 @@
+{
+  "e4 e5 Nf3 f5": {"t": "The Latvian Gambit: a sharp countergambit that weakens Black's king.", "sq": ["e4"], "ar": ["f5e4"]},
+  "e4 e5 Nf3 f5 Bc4": {"t": "Develops, aiming at g8 and f7.", "sq": ["g8"], "ar": ["c4g8"]},
+  "e4 e5 Nf3 f5 Bc4 Nf6": {"t": "Develops and covers the diagonal toward g8.", "sq": ["f6"]},
+  "e4 e5 Nf3 f5 Nxe5": {"t": "Takes e5 with a central knight.", "sq": ["e5"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6": {"t": "Attacks the knight.", "sq": ["e5"], "ar": ["f6e5"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6 Nc4": {"t": "The knight retreats, eyeing e5 and d6.", "sq": ["c4"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6 Nc4 fxe4": {"t": "Black takes.", "sq": ["e4"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6 Nc4 fxe4 Nc3": {"t": "Develops and attacks e4.", "sq": ["e4"], "ar": ["c3e4"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6 d4": {"t": "Defends the knight with a pawn.", "sq": ["e5"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6": {"t": "Attacks the knight.", "sq": ["e5"], "ar": ["d6e5"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4": {"t": "The knight retreats.", "sq": ["c4"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4 fxe4": {"t": "Black takes.", "sq": ["e4"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4 fxe4 Qh5+": {"t": "Checks on the weakened diagonal.", "sq": ["e8"], "ar": ["h5e8"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4 fxe4 Qh5+ g6": {"t": "Blocks.", "sq": ["g6"]},
+  "e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4 fxe4 Qh5+ g6 Qe2": {"t": "The queen drops back and attacks e4.", "sq": ["e4"], "ar": ["e2e4"]},
+  "e4 e5 Nf3 f5 exf5": {"t": "White takes.", "sq": ["f5"]}
+}
