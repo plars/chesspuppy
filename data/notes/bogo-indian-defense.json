@@ -1,0 +1,23 @@
+{
+  "d4 Nf6 c4 e6 Nf3 Bb4+": {"t": "The Bogo-Indian: a check that asks White how to block.", "sq": ["e1"], "ar": ["b4e1"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2": {"t": "Blocks with the bishop.", "sq": ["d2"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 Bxd2+": {"t": "Black trades bishops.", "sq": ["d2"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 a5": {"t": "Supports the bishop so it can stay on b4.", "sq": ["b4"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 a5 g3": {"t": "Prepares Bg2.", "sq": ["g2"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 a5 g3 b6": {"t": "Prepares ...Bb7.", "sq": ["b7"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 a5 g3 b6 Bg2": {"t": "The bishop takes the long diagonal.", "sq": ["g2"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 a5 g3 b6 Bg2 Bb7": {"t": "The bishops face each other.", "sq": ["b7"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2": {"t": "Blocks with the knight, keeping the bishop pair.", "sq": ["d2"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 b6": {"t": "Prepares ...Bb7.", "sq": ["b7"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 b6 a3": {"t": "Asks the bishop to decide.", "sq": ["b4"], "ar": ["a3b4"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 b6 a3 Bxd2+": {"t": "Black trades on d2.", "sq": ["d2"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 b6 a3 Bxd2+ Qxd2": {"t": "The queen recaptures: White has the bishop pair.", "sq": ["d2"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 b6 a3 Bxd2+ Qxd2 Bb7": {"t": "The bishop eyes e4.", "sq": ["e4"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 b6 a3 Bxd2+ Qxd2 Bb7 e3": {"t": "Opens the f1-bishop.", "sq": ["e3"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 b6 e3": {"t": "Opens the f1-bishop.", "sq": ["e3"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nbd2 b6 e3 Bb7": {"t": "The bishop eyes e4.", "sq": ["e4"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nc3": {"t": "Blocks with the knight: a Nimzo-Indian.", "sq": ["c3"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nc3 c5": {"t": "Strikes at d4.", "sq": ["d4"], "ar": ["c5d4"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nc3 c5 d5": {"t": "Gains space.", "sq": ["d5"]},
+  "d4 Nf6 c4 e6 Nf3 Bb4+ Nc3 c5 d5 b5": {"t": "A Blumenfeld-style pawn offer.", "sq": ["c4"], "ar": ["b5c4"]}
+}

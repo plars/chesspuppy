@@ -1,0 +1,5 @@
+{
+  "e4 e5 Nc3 Nc6 f4 Bc5": {"t": "Develops instead of taking, aiming at g1.", "sq": ["g1"], "ar": ["c5g1"]},
+  "e4 e5 Nc3 Nc6 f4 Bc5 fxe5": {"t": "White takes.", "sq": ["e5"]},
+  "e4 e5 Nc3 Nc6 f4 Bc5 fxe5 d6": {"t": "Offers a pawn for development.", "sq": ["e5"], "ar": ["d6e5"]}
+}

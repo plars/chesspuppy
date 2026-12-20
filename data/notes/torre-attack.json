@@ -1,0 +1,12 @@
+{
+  "d4 Nf6 Nf3 e6 Bg5": {"t": "The Torre: pins the f6-knight.", "sq": ["f6"], "ar": ["g5f6"]},
+  "d4 Nf6 Nf3 e6 Bg5 c5": {"t": "Strikes at d4.", "sq": ["d4"], "ar": ["c5d4"]},
+  "d4 Nf6 Nf3 e6 Bg5 c5 e3": {"t": "Supports d4.", "sq": ["d4"]},
+  "d4 Nf6 Nf3 e6 Bg5 c5 e3 b6": {"t": "Prepares ...Bb7.", "sq": ["b7"]},
+  "d4 Nf6 Nf3 e6 Bg5 c5 e3 b6 d5": {"t": "Gains space.", "sq": ["d5"]},
+  "d4 Nf6 Nf3 e6 Bg5 d5": {"t": "Takes the center.", "sq": ["d5"]},
+  "d4 Nf6 Nf3 e6 Bg5 d5 e3": {"t": "Supports d4.", "sq": ["d4"]},
+  "d4 Nf6 Nf3 e6 Bg5 d5 e3 c5": {"t": "Strikes at d4.", "sq": ["d4"], "ar": ["c5d4"]},
+  "d4 Nf6 Nf3 e6 Bg5 d5 e3 c5 c3": {"t": "Supports d4.", "sq": ["d4"]},
+  "d4 Nf6 Nf3 e6 Bg5 d5 e3 c5 c3 Qb6": {"t": "Hits b2, which the g5-bishop left behind.", "sq": ["b2"], "ar": ["b6b2"]}
+}

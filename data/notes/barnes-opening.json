@@ -1,0 +1,17 @@
+{
+  "f3": {"t": "The Barnes: covers e4 and g4, but weakens White's king and takes f3 from the knight.", "sq": ["e4"]},
+  "f3 d5": {"t": "Takes the center.", "sq": ["d5"]},
+  "f3 d5 e4": {"t": "Strikes at d5.", "sq": ["d5"], "ar": ["e4d5"]},
+  "f3 d5 e4 g6": {"t": "A gambit: Black ignores e4.", "sq": ["g7"]},
+  "f3 d5 e4 g6 d4": {"t": "Takes the full center.", "sq": ["d4"]},
+  "f3 d5 e4 g6 d4 dxe4": {"t": "Black takes.", "sq": ["e4"]},
+  "f3 d5 e4 g6 d4 dxe4 c3": {"t": "Offers another pawn.", "sq": ["d4"]},
+  "f3 e5": {"t": "Takes the center.", "sq": ["e5"]},
+  "f3 e5 e4": {"t": "Takes the center.", "sq": ["e4"]},
+  "f3 e5 e4 Nf6": {"t": "Develops.", "sq": ["e4"]},
+  "f3 e5 e4 Nf6 Bc4": {"t": "Develops, aiming at f7.", "sq": ["f7"], "ar": ["c4f7"]},
+  "f3 f5": {"t": "Takes e4.", "sq": ["e4"]},
+  "f3 f5 e4": {"t": "A gambit to open lines.", "sq": ["e4"], "ar": ["e4f5"]},
+  "f3 f5 e4 fxe4": {"t": "Black takes.", "sq": ["e4"]},
+  "f3 f5 e4 fxe4 Nc3": {"t": "Develops and attacks e4.", "sq": ["e4"], "ar": ["c3e4"]}
+}
