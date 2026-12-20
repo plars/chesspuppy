@@ -1,0 +1,15 @@
+{
+  "d4 e5": {"t": "The Englund Gambit: Black offers the e-pawn for quick play.", "sq": ["d4"], "ar": ["e5d4"]},
+  "d4 e5 Nf3": {"t": "Declines by developing; the pawn on e5 can be taken later.", "sq": ["e5"]},
+  "d4 e5 Nf3 e4": {"t": "The pawn advances with an attack on the knight.", "sq": ["f3"], "ar": ["e4f3"]},
+  "d4 e5 Nf3 e4 Ne5": {"t": "The knight takes a central post.", "sq": ["e5"]},
+  "d4 e5 d5": {"t": "Gains space and keeps the position closed.", "sq": ["d5"]},
+  "d4 e5 d5 Bc5": {"t": "Develops actively, aiming at f2.", "sq": ["f2"], "ar": ["c5f2"]},
+  "d4 e5 d5 Bc5 e4": {"t": "Takes the full center.", "sq": ["e4"]},
+  "d4 e5 d5 Bc5 e4 Qh4": {"t": "The queen hits e4 and f2.", "sq": ["e4", "f2"], "ar": ["h4f2"]},
+  "d4 e5 dxe5": {"t": "White takes the pawn.", "sq": ["e5"]},
+  "d4 e5 dxe5 Nc6": {"t": "Develops and attacks e5.", "sq": ["e5"], "ar": ["c6e5"]},
+  "d4 e5 dxe5 Nc6 Nf3": {"t": "Defends e5.", "sq": ["e5"]},
+  "d4 e5 dxe5 Nc6 Nf3 Qe7": {"t": "The main line: the queen adds a third attacker on e5 and sets traps on the e-file.", "sq": ["e5"]},
+  "d4 e5 dxe5 Nc6 Nf3 Qe7 Qd5": {"t": "The queen defends e5 from the center, but it can be chased.", "sq": ["e5"]}
+}

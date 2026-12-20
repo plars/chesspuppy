@@ -1,0 +1,10 @@
+{
+  "e3 e5 Bc4": {"t": "Develops and aims at f7.", "sq": ["f7"], "ar": ["c4f7"]},
+  "e3 e5 Bc4 b5": {"t": "Attacks the bishop with a pawn offer.", "sq": ["c4"], "ar": ["b5c4"]},
+  "e3 e5 Bc4 b5 Bb3": {"t": "The bishop drops back, still aiming at f7.", "sq": ["f7"], "ar": ["b3f7"]},
+  "e3 e5 Nc3": {"t": "Develops and controls d5.", "sq": ["d5"]},
+  "e3 e5 Nc3 d5": {"t": "Takes the full center.", "sq": ["d5"]},
+  "e3 e5 Nc3 d5 f4": {"t": "A gambit: White hits e5 with the f-pawn.", "sq": ["e5"], "ar": ["f4e5"]},
+  "e3 e5 Nc3 d5 f4 exf4": {"t": "Black takes.", "sq": ["f4"]},
+  "e3 e5 Nc3 d5 f4 exf4 Nf3": {"t": "Develops; the e3-pawn can win f4 back.", "sq": ["f4"]}
+}

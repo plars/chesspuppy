@@ -1,0 +1,23 @@
+{
+  "e4 e5 Nf3 d6": {"t": "The Philidor: solid support for e5, but it shuts in the f8-bishop.", "sq": ["e5"]},
+  "e4 e5 Nf3 d6 Bc4": {"t": "Develops and aims at f7.", "sq": ["f7"], "ar": ["c4f7"]},
+  "e4 e5 Nf3 d6 Bc4 Be7": {"t": "Develops and covers g5 against Ng5 ideas.", "sq": ["g5"]},
+  "e4 e5 Nf3 d6 Bc4 Be7 c3": {"t": "Prepares d4 with pawn support.", "sq": ["d4"]},
+  "e4 e5 Nf3 d6 d4": {"t": "Strikes at e5 at once.", "sq": ["e5"], "ar": ["d4e5"]},
+  "e4 e5 Nf3 d6 d4 exd4": {"t": "Black gives up the center.", "sq": ["d4"]},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4": {"t": "The knight recaptures in the center.", "sq": ["d4"]},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6": {"t": "Develops and attacks e4.", "sq": ["e4"], "ar": ["f6e4"]},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3": {"t": "Develops and defends e4.", "sq": ["e4"]},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7": {"t": "Develops and prepares to castle."},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2": {"t": "Develops and prepares to castle."},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O": {"t": "Black castles."},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O": {"t": "White castles."},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O c5": {"t": "Attacks the knight on d4 and gains space.", "sq": ["d4"], "ar": ["c5d4"]},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O c5 Nf3": {"t": "The knight retreats.", "sq": ["f3"]},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O c5 Nf3 Nc6": {"t": "Develops and controls d4.", "sq": ["d4"]},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O c5 Nf3 Nc6 Bg5": {"t": "Develops, putting pressure on the knight on f6.", "sq": ["f6"], "ar": ["g5f6"]},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O c5 Nf3 Nc6 Bg5 Be6": {"t": "Develops and controls d5.", "sq": ["d5"]},
+  "e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7 Be2 O-O O-O c5 Nf3 Nc6 Bg5 Be6 Re1": {"t": "The rook backs up e4.", "sq": ["e4"]},
+  "e4 e5 Nf3 d6 d4 exd4 Qxd4": {"t": "The queen recaptures in the center.", "sq": ["d4"]},
+  "e4 e5 Nf3 d6 d4 exd4 Qxd4 Bd7": {"t": "Develops and prepares ...Nc6 to attack the queen.", "sq": ["c6"]}
+}

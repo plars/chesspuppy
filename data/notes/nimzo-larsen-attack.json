@@ -1,0 +1,19 @@
+{
+  "b3": {"t": "The Nimzo-Larsen: prepares Bb2 to watch e5 and the long diagonal.", "sq": ["b2"]},
+  "b3 Nf6": {"t": "Develops and blocks the long diagonal at f6.", "sq": ["e4"]},
+  "b3 Nf6 Bb2": {"t": "The bishop takes the long diagonal, aiming at f6.", "sq": ["f6"], "ar": ["b2f6"]},
+  "b3 Nf6 Bb2 g6": {"t": "Prepares ...Bg7 to oppose the bishop on b2.", "sq": ["g7"]},
+  "b3 Nf6 Bb2 g6 g4": {"t": "A Spike: the pawn attacks f5 and h5 and aims to chase the knight with g5.", "sq": ["g5"]},
+  "b3 d5": {"t": "Takes the center.", "sq": ["d5"]},
+  "b3 d5 Ba3": {"t": "The bishop goes to a3 to trade off Black's dark-squared bishop.", "sq": ["f8"]},
+  "b3 e5": {"t": "Takes the center, blocking the long diagonal at e5.", "sq": ["e5"]},
+  "b3 e5 Bb2": {"t": "The bishop attacks e5.", "sq": ["e5"], "ar": ["b2e5"]},
+  "b3 e5 Bb2 Nc6": {"t": "Defends e5.", "sq": ["e5"]},
+  "b3 e5 Bb2 Nc6 c4": {"t": "Takes space and controls d5.", "sq": ["d5"]},
+  "b3 e5 Bb2 Nc6 c4 Nf6": {"t": "Develops and attacks e4.", "sq": ["e4"]},
+  "b3 e5 Bb2 Nc6 e3": {"t": "Prepares Bb5 and d4.", "sq": ["b5"]},
+  "b3 f5": {"t": "A Dutch setup.", "sq": ["e4"]},
+  "b3 f5 Bb2": {"t": "The bishop takes the long diagonal.", "sq": ["g7"]},
+  "b3 f5 Bb2 e6": {"t": "Opens the f8-bishop.", "sq": ["e7"]},
+  "b3 f5 Bb2 e6 e4": {"t": "The Ringelbach Gambit: White offers a pawn to open lines.", "sq": ["e4"], "ar": ["e4f5"]}
+}
