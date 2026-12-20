@@ -59,13 +59,19 @@ the opponent does not always follow the main line, and you must know the book re
 1. **Pick**: search/browse openings by name or ECO. Side defaults to **Recommended** (from the
    opening's name, e.g. "Defense" → Black, "Opening"/"Game"/"Attack"/"System" → White; otherwise
    whoever plays the variation's last move); White or Black overrides it. A star marks an opening as a
-   favorite; favorites are listed first.
-2. **Drill**: each run heads for one named **variation**, shown as "Drilling: …": half-learned
+   favorite; favorites are listed first. Above the list (not while searching), a start card: "Continue" reopens
+   the opening of the last variation played (from the history), or for someone new, three first openings
+   (Italian Game as White, Caro-Kann and Slav as Black). A search lists openings whose own name matches first.
+2. **Drill**: each run heads for one named **variation**, shown as "Goal: …" (named relative to the picked opening, which stays the page title; the
+   subtitle names the position reached, "Now: Giuoco Piano (C50)"): half-learned
    ones first, then due reviews, then new ones, in the panel's order, without repeating one
    in a session until all have come up. The app plays the opponent's moves. If the variation ends
    on the opponent's move and the book has a reply, you answer it too. On your turn any book move
    is correct; another one switches to a variation it leads to. A wrong move (anything but the move being
-   practiced, even one that's book in another line) counts as a miss: "Not quite! Try Nf3 instead.", and you retry. "Next variation" moves on; "Start over" replays the run.
+   practiced, even one that's book in another line) counts as a miss: "✗ d4 isn't the move here. Try Nf3.", the board shakes once (not with reduced
+   motion), and you retry. The status sets apart your move's result (with "N in a row" from 3 right moves without
+   help), the opponent's move and its note, and a "Your move." prompt. **Sounds** (setting, on by default):
+   short Web Audio tones for moves, captures, right and wrong answers. "Next variation" moves on; "Start over" replays the run.
    **Opponent deviations** (setting `deviations`, stored as `surprises` before the rename; off by default): at each opponent move with other book replies, a 35%
    chance it plays one of those instead, picked by how often club players play each. A callout names both moves and the variation it now heads
    for, and asks what the move changed.

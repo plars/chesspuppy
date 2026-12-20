@@ -382,13 +382,56 @@ function favoritesEl(rows, searching) {
   return sec;
 }
 
+/** First openings to suggest to someone new: one for White, one for Black against each main first move. */
+const STARTERS = [
+  { name: 'Italian Game', color: 'white', line: 'White · Bishop to c4, eyes on f7. The classic first opening.' },
+  { name: 'Caro-Kann Defense', color: 'black', line: 'Black vs 1.e4 · Solid pawns, few early traps.' },
+  { name: 'Slav Defense', color: 'black', line: 'Black vs 1.d4 · Pawns on c6 and d5 hold the center.' },
+];
+/**
+ * Top of the list, when not searching: one tap to carry on with the opening played last, or, for someone new,
+ * three good first openings.
+ */
+function startEl() {
+  const sec = document.createElement('section');
+  sec.className = 'start';
+  const last = history[0] && openingByKey.get(history[0].root);
+  const card = (title, sub, onclick, cls = '') => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `start-btn ${cls}`;
+    b.innerHTML = '<strong></strong><span></span>';
+    b.firstChild.textContent = title;
+    b.lastChild.textContent = sub;
+    b.onclick = onclick;
+    return b;
+  };
+  if (last) {
+    const h = history[0];
+    const what = h.name === last.name ? '' : `${d.shortName(h.name, last.name)} · `;
+    sec.innerHTML = '<h2>Pick up where you left off</h2>';
+    sec.append(card(`Continue: ${last.name}`, `${what}${h.fill ? `${Math.round(h.fill * 100)}% mastered` : 'walked through once'} · as ${Cap(h.side)}`,
+      () => startDrill(last, h.side), 'go'));
+  } else {
+    sec.innerHTML = '<h2>New here? Start with one of these</h2>';
+    sec.append(...STARTERS.map((x) => {
+      const g = groups.find((y) => y.name === x.name);
+      return g && card(x.name, x.line, () => startDrill(g.root, x.color));
+    }).filter(Boolean));
+    sec.append(Object.assign(document.createElement('p'), { className: 'muted small',
+      textContent: 'Or pick any opening below. Tap the i beside a name to read about it first.' }));
+  }
+  return sec;
+}
+
 /** Families in ECO sections; a search shows matching families, or the matching variations under their family. */
 function renderList() {
   const q = $('search').value.trim().toLowerCase();
   const hit = (o) => o.name.toLowerCase().includes(q) || o.eco.toLowerCase().startsWith(q);
   const sections = new Map();
   let families = 0, variations = 0;
-  for (const g of groups) {
+  const named = (g) => !q || g.name.toLowerCase().includes(q);
+  for (const g of [...groups].sort((a, b) => named(b) - named(a))) {
     const familyHit = !q || g.name.toLowerCase().includes(q) || hit(g.root);
     const vars = familyHit ? [] : g.variations.filter(hit);
     if (!familyHit && !vars.length) continue;
@@ -421,6 +464,7 @@ function renderList() {
   $('hint').textContent = $('hint').textContent.trim();
   $('hint').hidden = !$('hint').textContent; // no empty gap under the search box
   $('openings').replaceChildren(
+    ...(q ? [] : [startEl()]),
     ...(favRows.length ? [favoritesEl(favRows, !!q)] : []),
     ...[...sections].map(([letter, rows]) => sectionEl(letter, rows, !!q)),
     ...(trickRows.length ? [sectionEl('T', trickRows, !!q)] : []),
@@ -522,7 +566,7 @@ $('move-form').onsubmit = (e) => {
   if (view !== null) showPly(path.length); // reviewing: back to the current position to play
   if (cg.state.movable.color !== side) {
     if ($('status').className !== 'end') return setStatus("It isn't your move right now.", 'bad');
-    const done = $('status').textContent; // variation over: keep its summary, and have it read again
+    const done = statusText(); // variation over: keep its summary, and have it read again
     setStatus('', 'end');
     return setTimeout(() => setStatus(done, 'end'), 50);
   }
@@ -535,6 +579,31 @@ $('move-form').onsubmit = (e) => {
   input.value = '';
   onUserMove(m.from, m.to);
 };
+
+/** Short tones for moves and answers, made with Web Audio (no files); off with the "Sounds" setting. */
+let audio;
+function sound(kind) {
+  if (!$('sounds').checked) return;
+  try {
+    audio ??= new AudioContext();
+    const notes = { move: [[220, 0.05]], capture: [[180, 0.05], [140, 0.06]], good: [[660, 0.07], [880, 0.1]], bad: [[200, 0.12], [150, 0.16]] }[kind];
+    let t = audio.currentTime;
+    for (const [hz, len] of notes) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = kind === 'bad' ? 'sawtooth' : kind === 'good' ? 'sine' : 'triangle';
+      o.frequency.value = hz;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(kind === 'bad' ? 0.06 : 0.15, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g).connect(audio.destination);
+      o.start(t);
+      o.stop(t + len + 0.02);
+      t += len * 0.8;
+    }
+  } catch { /* no audio here: play on silently */ }
+}
+$('sounds').checked = store.get('sounds') !== 'off';
+$('sounds').onchange = () => { store.set('sounds', $('sounds').checked ? 'on' : 'off'); touchSettings(); if ($('sounds').checked) sound('good'); };
 
 /** Why `san` is played from `at`: a trick opening's own note for that move, or the general explanation. */
 const whyMove = (at, san, pos = chess) => notes.noteText(d.nodeAt(tree, [...at, san])?.x) || explainMove(pos, san);
@@ -569,6 +638,7 @@ function startDrill(o, color, pick = null) {
   show('drill');
   makeBoard();
   $('subtitle').textContent = subtitleText(o.eco);
+  $('title').textContent = o.name;
   const about = ABOUT[d.groupOf(o.name)];
   $('about').hidden = !about;
   $('about').open = false;
@@ -582,11 +652,13 @@ function startDrill(o, color, pick = null) {
   });
 }
 
-function subtitleText(eco) {
+/** Under the title: where the moves stand now (when that has its own name), and which side you play. */
+function subtitleText(eco, name = '') {
   if (root.role) return `Trick opening · you ${root.role === 'attack' ? 'set the trap' : 'defend'} as ${Cap(side)}`;
+  const now = name && name !== root.name ? `Now: ${d.shortName(name, root.name)} (${eco}) · ` : `${eco} · `;
   return facing(root.name, side)
-    ? `${eco} · you play ${Cap(side)} against the ${d.familyOf(root.name)}`
-    : `${eco} · playing ${side}`;
+    ? `${now}you play ${Cap(side)} against the ${d.familyOf(root.name)}`
+    : `${now}you play ${Cap(side)}`;
 }
 
 /**
@@ -761,10 +833,30 @@ function renderLines() {
   $('lines').scrollTop = cur ? cur.getBoundingClientRect().top - $('lines').getBoundingClientRect().top - 40 : 0;
 }
 
+/**
+ * The status under the board. `text` is plain lines (kept whole in data-text, read back by statusText);
+ * each line becomes its own element so the result, the opponent's move and "Your move." stand apart.
+ */
 function setStatus(text, cls = '') {
-  $('status').textContent = text;
-  $('status').className = cls;
+  const el = $('status');
+  el.dataset.text = text;
+  el.className = cls;
+  let opp = false; // the line after "Black played ..." is that move's note
+  let head = !cls || cls === 'review'; // the first line of your own (result, deviation, end) is the headline
+  el.replaceChildren(...text.split('\n').filter((l, i, all) => l || i < all.length - 1).map((line) => {
+    const div = document.createElement('div');
+    div.textContent = line;
+    const kind = /^(White|Black) played /.test(line) ? 'opp-move'
+      : line === 'Your move.' ? 'prompt'
+      : opp ? 'opp-note'
+      : !head ? 'head' : '';
+    if (kind === 'head') head = true;
+    opp = kind === 'opp-move';
+    if (kind) div.className = kind;
+    return div;
+  }));
 }
+const statusText = () => $('status').dataset.text ?? '';
 
 function render(userTurn) {
   const dests = new Map();
@@ -784,11 +876,11 @@ function render(userTurn) {
     + `${path.length ? `Moves: ${d.formatLine(path)}.` : 'Starting position.'} ${Cap(d.sideToMove(path))} to move.`);
   renderLines();
   const { name, eco } = d.nameAt(tree, path);
-  $('title').textContent = name || opening.name;
+  $('title').textContent = root.name;
   renderDrillStar();
   updateNav();
-  if (eco) $('subtitle').textContent = subtitleText(eco);
-  $('target').textContent = `Drilling: ${target.name}`;
+  $('subtitle').textContent = subtitleText(eco || root.eco, name);
+  $('target').textContent = `Goal: ${target.name === root.name ? target.name : d.shortName(target.name, root.name)}`;
   $('due').textContent = varSummary(d.variationsIn(tree, opening.path, side, mine()), side).replace(/^ · /, `${opening.name}: `);
 }
 
@@ -816,7 +908,7 @@ function step() {
     $('moves').textContent = '';
     $('hint-text').textContent = '';
     $('next').classList.add('go');
-    const deviation = $('status').className === 'deviation' ? `${$('status').textContent.split('\n')[0]}\n`
+    const deviation = $('status').className === 'deviation' ? `${statusText().split('\n')[0]}\n`
       : announce ? `${announce.trimEnd()}\n`
       : d.sideToMove(path) !== side && node.x ? `${path.at(-1)} ✓ ${notes.noteText(node.x)}\n` : ''; // your last move's note
     announce = '';
@@ -849,8 +941,8 @@ function step() {
     const fresh = !$('hints').checked && !d.variationState(tree, target.path, side, P(), Date.now()).learned;
     // Keep a deviation callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'deviation') {
-      const ok = $('status').className === 'good' ? `${$('status').textContent}\n` : '';
-      setStatus(`${ok}${announce ? `${announce}${announce.endsWith('\n') ? '' : ' '}` : ''}Your move.`, ok ? 'good' : '');
+      const ok = $('status').className === 'good' ? `${statusText()}\n` : '';
+      setStatus(`${ok}${announce ? `${announce}${announce.endsWith('\n') ? '' : '\n'}` : ''}Your move.`, ok ? 'good' : '');
     }
     announce = '';
     return showHint(fresh);
@@ -868,6 +960,7 @@ function step() {
 /** Opponent's move. If it leaves the planned variation, head for one in the new branch and say so. */
 function play(san, planned = san) {
   const m = chess.move(san);
+  sound(m.captured ? 'capture' : 'move');
   lastMove = [m.from, m.to];
   path.push(san);
   if (san !== planned) {
@@ -910,7 +1003,10 @@ function onUserMove(orig, dest) {
     chess.undo(); // explain from the position the move was played in
     const why = !hinted || given ? whyMove(path, m.san) : ''; // a shown move was explained already
     chess.move(m.san);
-    setStatus(`${given ? `${m.san}` : missed ? `${m.san} — correct on retry.` : `${m.san} ✓`}${why ? `\n${why}` : ''}`, 'good');
+    if (!hinted && !missed) inRow++;
+    const row = !hinted && !missed && inRow >= 3 ? ` · ${inRow} in a row` : '';
+    sound(given ? 'move' : 'good');
+    setStatus(`${given ? `${m.san}` : missed ? `${m.san} — correct on retry.` : `✓ ${m.san}${row}`}${why ? `\n${why}` : ''}`, 'good');
     given = false;
     $('hint-text').textContent = '';
     lastMove = [m.from, m.to];
@@ -928,8 +1024,14 @@ function onUserMove(orig, dest) {
   countMove();
   if (!missed) P()[key] = d.grade(P()[key], false, Date.now()); // one miss per move, however many tries
   missed = true;
+  inRow = 0;
   save();
-  setStatus(`Not quite! Try ${allowed.join(' or ')} instead.`, 'bad');
+  sound('bad');
+  const wrap = document.querySelector('.board-wrap');
+  wrap.classList.remove('shake');
+  void wrap.offsetWidth; // restart the animation on a second miss
+  wrap.classList.add('shake');
+  setStatus(`✗ ${m.san} isn't the move here. Try ${allowed.join(' or ')}.`, 'bad');
   $('moves').textContent = '';
   render(true);
   cg.setAutoShapes(arrowsFor(allowed));
@@ -943,6 +1045,7 @@ let view = null; // moves shown while reviewing earlier positions; null: the cur
 let live = null; // what the panel showed at the current position, put back on returning to it
 let pendingPlay = null; // the queued opponent move, so ▶ can play it without waiting
 let given = false; // the move being made was played by ▶, not by the user
+let inRow = 0; // right moves in a row without help, this session
 
 function updateNav() {
   $('nav-back').disabled = !path?.length || view === 0;
@@ -953,7 +1056,7 @@ function updateNav() {
 function showPly(n) {
   if (n >= path.length) return leaveReview();
   if (view === null) { // keep the current position's panel to put back later
-    live = { status: $('status').textContent, cls: $('status').className, hint: $('hint-text').textContent,
+    live = { status: statusText(), cls: $('status').className, hint: $('hint-text').textContent,
       moves: $('moves').textContent, shapes: cg.state.drawable.autoShapes, pending: !!pendingPlay };
     clearTimeout(pendingMove);
   }
@@ -1288,7 +1391,7 @@ function touchSettings() {
   scheduleSync();
 }
 const localSettings = () => ({
-  side: sidePref, hints: $('hints').checked ? 'on' : 'off', deviations: $('deviations').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', coords: $('coords').checked ? 'on' : 'off', name: displayName, collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
+  side: sidePref, hints: $('hints').checked ? 'on' : 'off', deviations: $('deviations').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', coords: $('coords').checked ? 'on' : 'off', sounds: $('sounds').checked ? 'on' : 'off', name: displayName, collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
 });
 function applySettings(s) {
   if (['auto', 'white', 'black'].includes(s.side)) sidePref = s.side;
@@ -1297,6 +1400,7 @@ function applySettings(s) {
   if (dev === 'on' || dev === 'off') $('deviations').checked = dev === 'on';
   if (s.alternatives === 'on' || s.alternatives === 'off') $('alternatives').checked = s.alternatives === 'on';
   if (s.coords === 'on' || s.coords === 'off') { $('coords').checked = s.coords === 'on'; applyCoords(); }
+  if (s.sounds === 'on' || s.sounds === 'off') $('sounds').checked = s.sounds === 'on';
   if (Array.isArray(s.collapsed)) { collapsed.clear(); for (const l of s.collapsed) collapsed.add(l); }
   if (typeof s.name === 'string' && (s.name === '' || !nameProblem(s.name))) displayName = s.name;
   store.set('name', displayName);
@@ -1305,6 +1409,7 @@ function applySettings(s) {
   store.set('deviations', $('deviations').checked ? 'on' : 'off');
   store.set('alternatives', mine() ? 'on' : 'off');
   store.set('coords', $('coords').checked ? 'on' : 'off');
+  store.set('sounds', $('sounds').checked ? 'on' : 'off');
   store.set('collapsed', JSON.stringify([...collapsed]));
   store.set('settingsT', String(s.t));
   for (const r of document.querySelectorAll('input[name=side]')) r.checked = r.value === sidePref;
@@ -1663,7 +1768,7 @@ async function initAuth() {
       renderAccount(`Sign-in failed: ${params.get('error_description') ?? params.get('error')}`);
       openAccount();
     }
-    history.replaceState(null, '', location.pathname);
+    window.history.replaceState(null, '', location.pathname);
   }
 }
 

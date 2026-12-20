@@ -216,7 +216,18 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 #status { font-size: 1.15rem; font-weight: 600; margin-top: 0; }
 #status { white-space: pre-line; }
 #status.good { color: var(--fg); font-weight: 400; font-size: 1rem; }
-#status.good::first-line { color: var(--accent); font-size: 1.15rem; font-weight: 600; }
+#status .head { font-size: 1.15rem; font-weight: 700; }
+#status.good .head { color: var(--accent); }
+#status.end .head { color: var(--accent); }
+/* The opponent's move and its note, set apart from yours; then the prompt. */
+#status .opp-move { margin-top: .5rem; padding-left: .6rem; border-left: 3px solid var(--muted); font-weight: 600; }
+#status .opp-note { padding-left: .6rem; border-left: 3px solid var(--muted); color: var(--muted); }
+#status .prompt { display: inline-block; margin-top: .5rem; padding: .15rem .7rem; border-radius: 999px;
+  background: var(--accent); color: var(--bg); font-weight: 700; font-size: 1rem; }
+/* A wrong move: the board shakes once. */
+.board-wrap.shake { animation: shake .35s ease-in-out; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .board-wrap.shake { animation: none; } }
 .move-form { display: flex; align-items: center; gap: .4rem; margin: 0 0 .75rem; font-size: .9rem; }
 .move-form label { color: var(--muted); white-space: nowrap; }
 .move-form input { width: 7.5rem; min-width: 0; min-height: 32px; padding: 0 .5rem; border: 1px solid var(--line);
@@ -226,9 +237,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 @media (pointer: coarse) { .move-form input, .move-form button { min-height: 44px; } }
 #status.bad { color: var(--bad); }
 #status.end { white-space: pre-line; color: var(--fg); font-weight: 400; font-size: 1rem; padding: .6rem .8rem; border: 2px solid var(--accent); border-radius: 8px; }
-#status.end::first-line { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
 #status.deviation { white-space: pre-line; font-weight: 400; font-size: 1rem; padding: .6rem .8rem; border: 2px solid #f0b429; border-radius: 8px; }
-#status.deviation::first-line { font-size: 1.15rem; font-weight: 700; }
 .target-line { font-weight: 600; margin-bottom: .25rem; }
 .lines .row.target .nm::before { content: '▶ '; }
 .lines .row.target { background: color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 6px; }
@@ -428,3 +437,17 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
   .topbar .brand img { height: 38px; }
 }
 @media (max-width: 420px) { .topbar .wordmark .tld { display: none; } } /* room for the rank and account buttons */
+
+/* Top of the openings list: continue, or first openings for someone new. */
+.start { margin: .5rem 0 1.25rem; }
+.start h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
+#openings .start-btn { display: flex; border: 1px solid var(--line); flex-direction: column; align-items: flex-start; gap: .15rem; width: 100%;
+  margin-bottom: .5rem; padding: .7rem 1rem; text-align: left; border-radius: 10px; }
+.start-btn strong { font-size: 1.1rem; }
+.start-btn span { color: var(--muted); font-size: .95rem; }
+#openings .start-btn:hover { border-color: var(--accent); }
+#openings .start-btn.go { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.start-btn.go span { color: var(--bg); opacity: .85; }
+@media (min-width: 701px) { .start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 .6rem; }
+  .start h2, .start p { grid-column: 1 / -1; } .start-btn.go { grid-column: 1 / 2; } }
+#back { white-space: nowrap; }
