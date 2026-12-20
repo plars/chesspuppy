@@ -1,0 +1,5 @@
+{
+  "e4 h6": {"t": "The Carr Defense: a waiting move.", "sq": ["h6"]},
+  "e4 h6 d4": {"t": "Takes the full center.", "sq": ["d4"]},
+  "e4 h6 d4 e5": {"t": "Strikes at d4.", "sq": ["d4"], "ar": ["e5d4"]}
+}

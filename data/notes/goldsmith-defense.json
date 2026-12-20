@@ -1,0 +1,5 @@
+{
+  "e4 h5": {"t": "The Goldsmith Defense: a slow flank move.", "sq": ["h5"]},
+  "e4 h5 d4": {"t": "Takes the full center.", "sq": ["d4"]},
+  "e4 h5 d4 Nf6": {"t": "Develops and attacks e4.", "sq": ["e4"], "ar": ["f6e4"]}
+}

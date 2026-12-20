@@ -1,0 +1,10 @@
+{
+  "h3": {"t": "The Clemenz Opening: a waiting move that keeps Black guessing.", "sq": ["g4"]},
+  "h3 d5": {"t": "Takes the center.", "sq": ["d5"]},
+  "h3 d5 a3": {"t": "Another waiting move.", "sq": ["b4"]},
+  "h3 d5 a3 e5": {"t": "Black builds a full center.", "sq": ["e5", "d5"]},
+  "h3 e5": {"t": "Takes the center.", "sq": ["e5"]},
+  "h3 e5 a3": {"t": "Another quiet move; White's setup stays flexible.", "sq": ["b4"]},
+  "h3 h5": {"t": "Black copies White's move.", "sq": ["h5"]},
+  "h3 h5 g4": {"t": "A pawn offer to open the h-file.", "sq": ["h5"], "ar": ["g4h5"]}
+}

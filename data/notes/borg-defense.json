@@ -1,0 +1,8 @@
+{
+  "e4 g5": {"t": "The Borg (Grob reversed): a flank pawn push that weakens Black's kingside.", "sq": ["g5"]},
+  "e4 g5 d4": {"t": "Takes the full center and opens the c1-bishop toward g5.", "sq": ["g5"], "ar": ["c1g5"]},
+  "e4 g5 d4 Bg7": {"t": "The bishop takes the long diagonal and hits d4.", "sq": ["d4"], "ar": ["g7d4"]},
+  "e4 g5 d4 h6": {"t": "Backs up the g5-pawn.", "sq": ["g5"]},
+  "e4 g5 d4 h6 h4": {"t": "Strikes at Black's kingside pawns at once.", "sq": ["g5"], "ar": ["h4g5"]},
+  "e4 g5 d4 h6 h4 g4": {"t": "The pawn pushes past to avoid a trade, taking space.", "sq": ["g4"]}
+}

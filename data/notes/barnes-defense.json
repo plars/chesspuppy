@@ -1,0 +1,8 @@
+{
+  "e4 f6": {"t": "The Barnes Defense: guards e5 but weakens the king and takes f6 from the knight.", "sq": ["e5"]},
+  "e4 f6 d4": {"t": "Takes the full center.", "sq": ["d4"]},
+  "e4 f6 d4 Kf7": {"t": "The Fried Fox: the king steps up, a joke move.", "sq": ["f7"]},
+  "e4 f6 d4 b6": {"t": "Prepares ...Bb7.", "sq": ["b7"]},
+  "e4 f6 d4 b6 c4": {"t": "Takes even more space.", "sq": ["d5"]},
+  "e4 f6 d4 b6 c4 Bb7": {"t": "The bishop aims at e4, backed by the f6-pawn's control of e5.", "sq": ["e4"], "ar": ["b7e4"]}
+}

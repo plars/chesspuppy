@@ -1,0 +1,5 @@
+{
+  "e4 a5": {"t": "The Ware Defense: a slow rook-pawn move.", "sq": ["a5"]},
+  "e4 a5 d4": {"t": "Takes the full center.", "sq": ["d4"]},
+  "e4 a5 d4 Nc6": {"t": "Develops and presses on d4.", "sq": ["d4"], "ar": ["c6d4"]}
+}

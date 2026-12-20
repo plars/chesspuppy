@@ -1,0 +1,5 @@
+{
+  "d4 Nf6 f3": {"t": "The Paleface Attack: prepares e4 with pawn support.", "sq": ["e4"]},
+  "d4 Nf6 f3 d5": {"t": "Stops e4 for now.", "sq": ["e4"]},
+  "d4 Nf6 f3 d5 e4": {"t": "Pushes anyway: a Blackmar-Diemer style gambit.", "sq": ["e4"], "ar": ["e4d5"]}
+}

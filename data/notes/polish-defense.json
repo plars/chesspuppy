@@ -1,0 +1,6 @@
+{
+  "d4 b5": {"t": "The Polish Defense: Black grabs queenside space and prepares ...Bb7.", "sq": ["b7"]},
+  "d4 b5 e4": {"t": "Takes the full center; the e4-pawn also opens the f1-bishop toward b5.", "sq": ["b5"], "ar": ["f1b5"]},
+  "d4 b5 e4 Bb7": {"t": "Develops and attacks e4, leaving the b5-pawn as bait.", "sq": ["e4"], "ar": ["b7e4"]},
+  "d4 b5 e4 Bb7 Bxb5": {"t": "White takes the pawn, giving up e4 in return.", "sq": ["b5"]}
+}
