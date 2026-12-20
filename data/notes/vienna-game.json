@@ -1,6 +1,6 @@
 {
   "e4 e5 Nc3": {"t": "The Vienna: develops, guards e4 and keeps the f-pawn free for f4.", "sq": ["f4"]},
-  "e4 e5 Nc3 Bb4": {"t": "Develops and pins nothing yet, but eyes c3.", "sq": ["c3"], "ar": ["b4c3"]},
+  "e4 e5 Nc3 Bb4": {"t": "Develops and eyes the c3-knight, a guard of e4.", "sq": ["c3"], "ar": ["b4c3"]},
   "e4 e5 Nc3 Bb4 Qg4": {"t": "The queen attacks g7.", "sq": ["g7"], "ar": ["g4g7"]},
   "e4 e5 Nc3 Bb4 Qg4 Nf6": {"t": "Black lets g7 go and attacks the queen.", "sq": ["g4"], "ar": ["f6g4"]},
   "e4 e5 Nc3 Bc5": {"t": "Develops, aiming at f2.", "sq": ["f2"], "ar": ["c5f2"]},

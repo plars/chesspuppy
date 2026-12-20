@@ -89,7 +89,7 @@
   "d4 d5 c4 c6 Nf3 Nf6 e3": {"t": "Solid: supports d4.", "sq": ["d4"]},
   "d4 d5 c4 c6 Nf3 Nf6 e3 Bg4": {"t": "Develops the c8-bishop before ...e6 shuts it in.", "sq": ["g4"]},
   "d4 d5 c4 c6 Nf3 Nf6 g3": {"t": "Prepares Bg2, a Catalan-style setup.", "sq": ["g2"]},
-  "d4 d5 c4 c6 Nf3 Nf6 g3 Bg4": {"t": "Develops the bishop and pins nothing yet, eyeing f3.", "sq": ["f3"], "ar": ["g4f3"]},
+  "d4 d5 c4 c6 Nf3 Nf6 g3 Bg4": {"t": "Develops the bishop outside the pawn chain, eyeing the f3-knight.", "sq": ["f3"], "ar": ["g4f3"]},
   "d4 d5 c4 c6 Nf3 Nf6 g3 Bg4 Bg2": {"t": "The bishop takes the long diagonal.", "sq": ["d5"]},
   "d4 d5 c4 c6 Nf3 Nf6 g3 Bg4 Bg2 e6": {"t": "Opens the f8-bishop.", "sq": ["d5"]},
   "d4 d5 c4 c6 Nf3 Nf6 g3 Bg4 Bg2 e6 O-O": {"t": "White castles."},
