@@ -39,7 +39,7 @@
   "d4 d5 c4 c6 Nc3 Nf6 Nf3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 a6": {"t": "Supports b5 and prepares ...c5 to free Black's game.", "sq": ["c5"]},
   "d4 d5 c4 c6 Nc3 Nf6 Nf3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 a6 e4": {"t": "Takes the full center before Black can play ...c5 comfortably.", "sq": ["e5"]},
   "d4 d5 c4 c6 Nc3 Nf6 Nf3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 a6 e4 c5": {"t": "Strikes back at d4 at once.", "sq": ["d4"], "ar": ["c5d4"]},
-  "d4 d5 c4 c6 Nc3 Nf6 Nf3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 a6 e4 c5 e5": {"t": "Kicks the knight on f6 and opens the game.", "sq": ["f6"], "ar": ["e5f6"]},
+  "d4 d5 c4 c6 Nc3 Nf6 Nf3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 a6 e4 c5 e5": {"t": "Attacks the knight on f6 and opens the game.", "sq": ["f6"], "ar": ["e5f6"]},
   "d4 d5 c4 c6 Nc3 Nf6 Nf3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 a6 e4 c5 e5 cxd4": {"t": "Counterattacks: the pawn hits the knight on c3 instead of saving the f6-knight.", "sq": ["c3"], "ar": ["d4c3"]},
   "d4 d5 c4 c6 Nc3 Nf6 Nf3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 a6 e4 c5 e5 cxd4 Nxb5": {"t": "The knight escapes with a capture on b5.", "sq": ["b5"]},
   "d4 d5 c4 c6 Nc3 Nf6 Nf3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 a6 e4 c5 e5 cxd4 Nxb5 Nxe5": {"t": "Black wins the e5-pawn, clearing the attack on f6.", "sq": ["e5"]},

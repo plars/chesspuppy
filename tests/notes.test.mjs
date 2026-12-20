@@ -6,6 +6,7 @@ import * as d from '../lib/drill.js';
 import { noteProblem, noteShapes, noteText, slugOf } from '../lib/notes.js';
 
 const book = JSON.parse(fs.readFileSync('data/tree.json'));
+d.addStats(book, JSON.parse(fs.readFileSync('data/stats.json'))); // main moves follow game counts, as in the app
 const index = JSON.parse(fs.readFileSync('data/notes/index.json'));
 const files = fs.readdirSync('data/notes').filter((f) => f !== 'index.json').map((f) => f.replace(/\.json$/, ''));
 
@@ -62,4 +63,20 @@ test('notes: text and board marks', () => {
   assert.match(noteProblem({ t: 'x', sq: ['i9'] }), /square/);
   assert.match(noteProblem({ t: 'x', ar: ['c4c4'] }), /arrow/);
   assert.match(noteProblem({ t: 'x', extra: 1 }), /unknown/);
+});
+
+test('notes: a family with a notes file has a note for every move its drill uses', () => {
+  const common = JSON.parse(fs.readFileSync('data/notes/common.json'));
+  const groups = d.groupOpenings(d.listOpenings(book));
+  for (const f of files.filter((x) => x !== 'common')) {
+    const notes = { ...common, ...JSON.parse(fs.readFileSync(`data/notes/${f}.json`)) };
+    const root = groups.find((g) => slugOf(g.name) === f).root;
+    const missing = new Set();
+    for (const side of ['white', 'black']) {
+      for (const v of d.variationsIn(book, root.path, side, false)) {
+        for (let i = 1; i <= v.path.length; i++) if (!notes[d.keyOf(v.path.slice(0, i))]) missing.add(d.keyOf(v.path.slice(0, i)));
+      }
+    }
+    assert.deepEqual([...missing], [], `${f}: moves without a note`);
+  }
 });
