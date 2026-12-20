@@ -1,0 +1,6 @@
+{
+  "g3": {"t": "Prepares Bg2 to aim along the long diagonal.", "sq": ["g2"]},
+  "g3 h5": {"t": "Black pushes the h-pawn at once to attack the g3-pawn.", "sq": ["h5"]},
+  "g3 h5 Nf3": {"t": "Develops and ignores the threat.", "sq": ["e5"]},
+  "g3 h5 Nf3 h4": {"t": "The h-pawn attacks g3 to open the h-file.", "sq": ["g3"], "ar": ["h4g3"]}
+}

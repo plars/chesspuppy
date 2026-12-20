@@ -1,0 +1,7 @@
+{
+  "e4 e5 Bb5": {"t": "The Portuguese Opening: the bishop develops early, with no knight to attack yet.", "sq": ["d7"]},
+  "e4 e5 Bb5 Bc5": {"t": "Develops actively, aiming at f2.", "sq": ["f2"], "ar": ["c5f2"]},
+  "e4 e5 Bb5 Bc5 b4": {"t": "A gambit: the pawn attacks the bishop.", "sq": ["c5"], "ar": ["b4c5"]},
+  "e4 e5 Bb5 Nf6": {"t": "Develops and attacks e4.", "sq": ["e4"], "ar": ["f6e4"]},
+  "e4 e5 Bb5 Nf6 d4": {"t": "Opens the center while Black's e5 is unguarded.", "sq": ["e5"], "ar": ["d4e5"]}
+}

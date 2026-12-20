@@ -1,0 +1,12 @@
+{
+  "d4 Nf6 Bg5": {"t": "The Trompowsky: the bishop attacks the knight, threatening to take it and double Black's pawns.", "sq": ["f6"], "ar": ["g5f6"]},
+  "d4 Nf6 Bg5 Ne4": {"t": "The knight jumps forward and attacks the bishop.", "sq": ["g5"], "ar": ["e4g5"]},
+  "d4 Nf6 Bg5 Ne4 Bf4": {"t": "The bishop retreats to a good diagonal.", "sq": ["f4"]},
+  "d4 Nf6 Bg5 Ne4 Bf4 g5": {"t": "Attacks the bishop again and grabs kingside space, at some risk.", "sq": ["f4"], "ar": ["g5f4"]},
+  "d4 Nf6 Bg5 c5": {"t": "Strikes at d4 and eyes b2 with ...Qb6 ideas.", "sq": ["d4"], "ar": ["c5d4"]},
+  "d4 Nf6 Bg5 c5 d5": {"t": "Gains space and keeps the center closed.", "sq": ["c6", "e6"]},
+  "d4 Nf6 Bg5 c5 d5 Qb6": {"t": "The queen hits b2, which the c1-bishop left unguarded.", "sq": ["b2"], "ar": ["b6b2"]},
+  "d4 Nf6 Bg5 c5 d5 Qb6 Nc3": {"t": "Develops and offers the b2-pawn for quick development.", "sq": ["b2"]},
+  "d4 Nf6 Bg5 e6": {"t": "Opens the f8-bishop and avoids doubled pawns: ...Qxf6 can now recapture.", "sq": ["f6"]},
+  "d4 Nf6 Bg5 e6 e4": {"t": "Grabs the center; the knight on f6 is pinned to the queen.", "sq": ["f6"], "ar": ["g5d8"]}
+}

@@ -1,0 +1,6 @@
+{
+  "d4 Nf6 c4 Nc6": {"t": "The Mexican Defense: Black develops and presses on d4.", "sq": ["d4"], "ar": ["c6d4"]},
+  "d4 Nf6 c4 Nc6 d5": {"t": "Gains space and attacks the knight.", "sq": ["c6"], "ar": ["d5c6"]},
+  "d4 Nf6 c4 Nc6 d5 Ne5": {"t": "The knight takes a central post.", "sq": ["e5"]},
+  "d4 Nf6 c4 Nc6 d5 Ne5 f4": {"t": "Attacks the knight again and grabs space.", "sq": ["e5"], "ar": ["f4e5"]}
+}

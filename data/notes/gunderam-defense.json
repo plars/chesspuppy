@@ -1,0 +1,5 @@
+{
+  "e4 e5 Nf3 Qe7": {"t": "The Gunderam: the queen defends e5 but blocks the f8-bishop.", "sq": ["e5"]},
+  "e4 e5 Nf3 Qe7 Bc4": {"t": "Develops and aims at f7.", "sq": ["f7"], "ar": ["c4f7"]},
+  "e4 e5 Nf3 Qe7 Bc4 f5": {"t": "A gambit: Black hits e4 and opens the f-file.", "sq": ["e4"], "ar": ["f5e4"]}
+}
