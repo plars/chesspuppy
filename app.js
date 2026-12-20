@@ -8,6 +8,7 @@ import { ABOUT } from './lib/about.js?v=dev';
 import * as st from './lib/stats.js?v=dev';
 import * as streak from './lib/streak.js?v=dev';
 import * as hist from './lib/history.js?v=dev';
+import * as notes from './lib/notes.js?v=dev';
 import { nameProblem, tidyName, MAX as NAME_MAX } from './lib/names.js?v=dev';
 import { explainMove } from './lib/explain.js?v=dev';
 
@@ -17,6 +18,24 @@ let tree = book; // the tree being drilled: the book, or a trick opening's own t
 // How often each move is played: optional, the drill falls back to the tree's shape without it.
 const stats = await fetch('data/stats.json?v=dev').then((r) => (r.ok ? r.json() : null)).catch(() => null);
 if (stats) d.addStats(book, stats);
+
+// Hand-written move notes, one file per family, fetched the first time that family is drilled (lib/notes.js).
+const notesIndex = fetch('data/notes/index.json?v=dev').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+const notesLoaded = new Map(); // family slug -> promise, settled once its notes are on the book's nodes
+function loadNotes(family) {
+  const slug = notes.slugOf(family);
+  if (!notesLoaded.has(slug)) {
+    notesLoaded.set(slug, notesIndex.then((have) => have.includes(slug) && fetch(`data/notes/${slug}.json?v=dev`)
+      .then((r) => r.json())
+      .then((all) => {
+        for (const [moves, x] of Object.entries(all)) {
+          const node = d.nodeAt(book, moves.split(' '));
+          if (node) node.x = x;
+        }
+      })).catch((err) => console.warn('move notes not loaded', err)));
+  }
+  return notesLoaded.get(slug);
+}
 const openings = d.listOpenings(book);
 // Trick openings: each has its own small tree (kept out of the book) and two rows, attack and defense.
 const trickData = await fetch('data/tricks.json?v=dev').then((r) => (r.ok ? r.json() : [])).catch(() => []);
@@ -485,13 +504,17 @@ $('move-form').onsubmit = (e) => {
 };
 
 /** Why `san` is played from `at`: a trick opening's own note for that move, or the general explanation. */
-const whyMove = (at, san) => d.nodeAt(tree, [...at, san])?.x ?? explainMove(chess, san);
+const whyMove = (at, san) => notes.noteText(d.nodeAt(tree, [...at, san])?.x) || explainMove(chess, san);
+/** Board marks of the last move's note: green if it was your move, red if the opponent's. */
+const lastNoteShapes = () => (path.length
+  ? notes.noteShapes(d.nodeAt(tree, path).x, d.sideToMove(path.slice(0, -1)) === side) : []);
 
 function showHint(force = false) {
   const on = (force || $('hints').checked) && !!d.nodeAt(tree, path).c;
   if (on) hinted = true;
   const moves = on ? (path.length < target.path.length ? [target.path[path.length]] : allowedMoves()) : [];
-  cg.setAutoShapes(on ? arrowsFor(moves) : []);
+  const hintMarks = moves.length === 1 ? notes.noteShapes(d.nodeAt(tree, [...path, moves[0]]).x, true) : [];
+  cg.setAutoShapes([...lastNoteShapes(), ...(on ? [...hintMarks, ...arrowsFor(moves)] : [])]);
   const why = moves.length === 1 ? whyMove(path, moves[0]) : '';
   $('hint-text').textContent = !on ? ''
     : `Hint: ${labelMoves(moves)}${why ? `. ${why}` : ''}`;
@@ -518,7 +541,10 @@ function startDrill(o, color, pick = null) {
   $('about').open = false;
   $('about-name').textContent = d.groupOf(o.name);
   $('about-text').textContent = about ?? '';
-  newLine(false, pick);
+  // book drills wait for the family's notes (usually cached or a few KB); tricks carry theirs
+  Promise.resolve(tree !== book ? null : loadNotes(d.groupOf(o.name))).then(() => {
+    if (root === o && side === color) newLine(false, pick);
+  });
 }
 
 function subtitleText(eco) {
@@ -753,8 +779,9 @@ function step() {
     $('next').classList.add('go');
     const deviation = $('status').className === 'deviation' ? `${$('status').textContent.split('\n')[0]}\n`
       : announce ? `${announce.trimEnd()}\n`
-      : d.sideToMove(path) !== side && node.x ? `${path.at(-1)} ✓ ${node.x}\n` : ''; // your last move's note (trick openings)
+      : d.sideToMove(path) !== side && node.x ? `${path.at(-1)} ✓ ${notes.noteText(node.x)}\n` : ''; // your last move's note
     announce = '';
+    cg.setAutoShapes(lastNoteShapes());
     const m = ownMastery(target.path, Date.now());
     m.weak = d.mastery(tree, target.path, side, P(), Date.now()).weak; // any move missed this run, shared or not
     const change = runStart?.key === d.keyOf(target.path) ? Math.round((m.fill - runStart.fill) * 100) : 0;
@@ -810,7 +837,7 @@ function play(san, planned = san) {
       + `That leaves ${was} and heads for ${target.name}.\n`
       + 'Before you reply, ask what it changed: a threat, a loose piece, a free move?', 'deviation');
   } else {
-    const note = d.nodeAt(tree, path).x; // trick openings explain the opponent's moves too
+    const note = notes.noteText(d.nodeAt(tree, path).x); // written notes explain the opponent's moves too
     announce = `${Cap(d.sideToMove(path.slice(0, -1)))} played ${d.formatLine(path, path.length - 1)}.${note ? `\n${note}\n` : ''}`;
   }
   step();
@@ -843,10 +870,10 @@ function onUserMove(orig, dest) {
     const why = !hinted ? whyMove(path, m.san) : ''; // a shown move was explained already
     chess.move(m.san);
     setStatus(`${missed ? `${m.san} — correct on retry.` : `${m.san} ✓`}${why ? `\n${why}` : ''}`, 'good');
-    cg.setAutoShapes([]);
     $('hint-text').textContent = '';
     lastMove = [m.from, m.to];
     path.push(m.san);
+    cg.setAutoShapes(lastNoteShapes());
     if (path.length <= target.path.length && m.san !== target.path[path.length - 1]) {
       target = chooseTarget(path);
       $('moves').textContent += `${$('moves').textContent ? ' · ' : ''}Now heading for ${target.name}.`;
