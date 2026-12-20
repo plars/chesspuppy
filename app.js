@@ -475,7 +475,14 @@ for (const r of document.querySelectorAll('input[name=side]')) {
   r.checked = r.value === sidePref;
   r.onchange = () => { sidePref = r.value; store.set('side', sidePref); touchSettings(); renderList(); };
 }
-$('search').oninput = renderList;
+$('search').oninput = () => { renderList(); window.scrollTo(0, 0); }; // results start at the top of the list
+// Heights of the bars that stay put over the openings list, for its sticky offsets (see style.css).
+const barSizes = new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--topbar-h', `${document.querySelector('.topbar').offsetHeight}px`);
+  document.documentElement.style.setProperty('--head-h', `${document.querySelector('.picker-head').offsetHeight}px`);
+});
+barSizes.observe(document.querySelector('.picker-head'));
+barSizes.observe(document.querySelector('.topbar'));
 
 $('export').onclick = () => {
   const a = document.createElement('a');

@@ -459,3 +459,9 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
   padding: .45rem .9rem; margin: 0; white-space: nowrap; overflow: hidden; }
 #openings .start.resume .start-btn strong { font-size: 1rem; flex: none; }
 #openings .start.resume .start-btn span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Openings list: the top bar, "Play as" and the search box stay put; only the list under them scrolls. */
+:root:has(#picker:not([hidden])) .topbar { position: sticky; top: 0; z-index: 20; }
+.picker-head { position: sticky; top: var(--topbar-h, 0px); z-index: 10; background: var(--bg); padding: .5rem 0 .25rem;
+  margin-top: -.5rem; }
+.picker-head #hint { margin: 0 0 .25rem; }
+:root:has(#picker:not([hidden])) { scroll-padding-top: calc(var(--topbar-h, 0px) + var(--head-h, 0px) + .5rem); }
