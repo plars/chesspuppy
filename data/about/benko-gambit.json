@@ -1,0 +1,23 @@
+{
+  "Benko Gambit: Fianchetto Variation": "White plays Nc3, Nf3 and g3 against the fully accepted Benko, castling by fianchetto. Black gets long-term pressure on the a- and b-files.",
+  "Benko Gambit: Nd2 Variation": "White plays Nd2, heading for c4 to hold the queenside and blunt Black's pressure on b2 and a2.",
+  "Benko Gambit: Zaitsev System": "After ...a6, White plays Nc3, letting Black take on b5 and then pushing e4 for central play.",
+  "Benko Gambit: Zaitsev Variation, Nescafe Frappe Attack": "After Nc3 axb5 e4 b4, White plays Nb5, putting the knight on an active square near d6.",
+  "Benko Gambit: Nescafe Frappe Attack": "After Nb5 d6, White plays Bc4, a sharp line where White aims for e5 and active pieces.",
+  "Benko Gambit: Mutkin Countergambit": "White answers ...b5 with g4, a wild counter-gambit that hits the f6-knight.",
+  "Benko Gambit Accepted": "White takes on b5 and Black plays ...a6, offering the pawn for long-lasting pressure on the a- and b-files.",
+  "Benko Gambit Accepted: Pawn Return Variation": "White pushes b6, giving the pawn back to keep the a-file closed and take the sting out of Black's queenside play.",
+  "Benko Gambit Accepted: Fully Accepted Variation": "White takes on a6, and Black recaptures with the bishop. The main line, where Black gets open files and long-term queenside pressure.",
+  "Benko Gambit Accepted: Yugoslav": "After ...Bxa6 Nc3 d6, White plays e4, letting the king lose castling rights after Bxf1 to build a big center.",
+  "Benko Gambit Accepted: Central Storming Variation": "After ...g6 Nc3 Bxa6, White plays f4, aiming to push e4 and e5 to attack in the center.",
+  "Benko Gambit Accepted: Fianchetto Variation": "White plays g3, Bg2 and Nf3, castling normally and holding the center while Black presses on the queenside.",
+  "Benko Gambit Accepted: King Walk Variation": "After e4 Bxf1 Kxf1, White plays g3 and Kg2, tucking the king away by hand instead of castling.",
+  "Benko Gambit Accepted: Modern Variation": "White plays e3 instead of taking on a6, preparing Nc3 and keeping the extra b5-pawn. A quieter setup.",
+  "Benko Gambit Accepted: Dlugy Variation": "White plays f3, preparing e4 to build a big center and keep the extra pawn on b5.",
+  "Benko Gambit Declined: Sosonko Variation": "White plays a4, keeping the b-file closed and stopping Black's queenside play.",
+  "Benko Gambit Declined: Bishop Attack": "White plays Bg5, threatening Bxf6 to remove the knight that guards d5 and e4.",
+  "Benko Gambit Declined: Hjørring Countergambit": "White plays e4, a sharp reply that lets Black take on c4 or e4 in return for quick central play.",
+  "Benko Gambit Declined: Pseudo-Sämisch": "White plays f3, preparing e4 and keeping a solid center instead of taking the pawn.",
+  "Benko Gambit Declined: Quiet Line": "White plays Nd2, ready to recapture on c4 with the knight if Black takes there.",
+  "Benko Gambit Declined: Main Line": "White plays Nf3, developing and keeping options for a4, Qc2 or taking on b5 later."
+}
