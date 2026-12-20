@@ -158,6 +158,10 @@
     <div class="layout">
       <div class="board-wrap coords">
         <div id="board" class="board" role="img" aria-label="Chessboard"></div>
+        <div class="move-nav">
+          <button id="nav-back" type="button" aria-label="Previous move" title="Previous move (←)" disabled>◀</button>
+          <button id="nav-fwd" type="button" aria-label="Next move" title="Next move (→); plays it if it's yours" disabled>▶</button>
+        </div>
         <div id="celebrate" class="celebrate" hidden>
           <div class="confetti" aria-hidden="true"></div>
           <div class="card" role="group" aria-labelledby="celebrate-title">

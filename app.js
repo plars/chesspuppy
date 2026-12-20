@@ -507,7 +507,8 @@ $('hints').onchange = () => {
   store.set('hints', $('hints').checked ? 'on' : 'off');
   touchSettings();
   $('hint-btn').hidden = $('hints').checked;
-  if (chess && d.sideToMove(path) === side && !missed) showHint();
+  if (view !== null) showPly(view);
+  else if (chess && d.sideToMove(path) === side && !missed) showHint();
 };
 $('hint-btn').onclick = () => showHint(true);
 
@@ -518,6 +519,7 @@ $('move-form').onsubmit = (e) => {
   const input = $('move-input');
   const text = input.value.trim();
   if (!text) return;
+  if (view !== null) showPly(path.length); // reviewing: back to the current position to play
   if (cg.state.movable.color !== side) {
     if ($('status').className !== 'end') return setStatus("It isn't your move right now.", 'bad');
     const done = $('status').textContent; // variation over: keep its summary, and have it read again
@@ -535,7 +537,7 @@ $('move-form').onsubmit = (e) => {
 };
 
 /** Why `san` is played from `at`: a trick opening's own note for that move, or the general explanation. */
-const whyMove = (at, san) => notes.noteText(d.nodeAt(tree, [...at, san])?.x) || explainMove(chess, san);
+const whyMove = (at, san, pos = chess) => notes.noteText(d.nodeAt(tree, [...at, san])?.x) || explainMove(pos, san);
 /** Board marks of the last move's note: green if it was your move, red if the opponent's. */
 const lastNoteShapes = () => (path.length
   ? notes.noteShapes(d.nodeAt(tree, path).x, d.sideToMove(path.slice(0, -1)) === side) : []);
@@ -620,6 +622,9 @@ function newLine(again = false, pick = null) {
   if (!again) target = pick ? { name: pick.name, eco: pick.eco, path: pick.path } : chooseTarget(opening.path);
   runStart = { key: d.keyOf(target.path), fill: ownMastery(target.path, Date.now()).fill };
   clearTimeout(pendingMove); // a reply queued for the previous run must not land on this one
+  pendingPlay = null;
+  view = null;
+  live = null;
   chess = new Chess();
   path = [];
   lastMove = undefined;
@@ -781,6 +786,7 @@ function render(userTurn) {
   const { name, eco } = d.nameAt(tree, path);
   $('title').textContent = name || opening.name;
   renderDrillStar();
+  updateNav();
   if (eco) $('subtitle').textContent = subtitleText(eco);
   $('target').textContent = `Drilling: ${target.name}`;
   $('due').textContent = varSummary(d.variationsIn(tree, opening.path, side, mine()), side).replace(/^ · /, `${opening.name}: `);
@@ -854,7 +860,9 @@ function step() {
     || (!inTrunk() && $('deviations').checked
       && d.deviationMove(node, path, planned, side, P(), Date.now(), DEVIATION_CHANCE))
     || planned;
-  pendingMove = setTimeout(() => play(san, planned), 450);
+  pendingPlay = () => { pendingPlay = null; play(san, planned); };
+  pendingMove = setTimeout(pendingPlay, 450);
+  updateNav();
 }
 
 /** Opponent's move. If it leaves the planned variation, head for one in the new branch and say so. */
@@ -876,8 +884,8 @@ function play(san, planned = san) {
   step();
 }
 
-function arrowsFor(sans) {
-  const legal = chess.moves({ verbose: true });
+function arrowsFor(sans, pos = chess) {
+  const legal = pos.moves({ verbose: true });
   return sans.map((san) => {
     const m = legal.find((x) => x.san === san);
     return { orig: m.from, dest: m.to, brush: 'green' };
@@ -900,9 +908,10 @@ function onUserMove(orig, dest) {
     const others = inTrunk() ? [] : allowed.filter((s) => s !== m.san);
     $('moves').textContent = others.length ? `Also book here: ${labelMoves(others)}` : '';
     chess.undo(); // explain from the position the move was played in
-    const why = !hinted ? whyMove(path, m.san) : ''; // a shown move was explained already
+    const why = !hinted || given ? whyMove(path, m.san) : ''; // a shown move was explained already
     chess.move(m.san);
-    setStatus(`${missed ? `${m.san} — correct on retry.` : `${m.san} ✓`}${why ? `\n${why}` : ''}`, 'good');
+    setStatus(`${given ? `${m.san} (played for you)` : missed ? `${m.san} — correct on retry.` : `${m.san} ✓`}${why ? `\n${why}` : ''}`, 'good');
+    given = false;
     $('hint-text').textContent = '';
     lastMove = [m.from, m.to];
     path.push(m.san);
@@ -925,6 +934,87 @@ function onUserMove(orig, dest) {
   render(true);
   cg.setAutoShapes(arrowsFor(allowed));
 }
+
+/*
+ * Move review: ◀ steps back through the moves played this run, ▶ forward again. ▶ at the current position
+ * plays the next move: the opponent's at once, or yours for you (counted like a hinted move, not as recall).
+ */
+let view = null; // moves shown while reviewing earlier positions; null: the current position
+let live = null; // what the panel showed at the current position, put back on returning to it
+let pendingPlay = null; // the queued opponent move, so ▶ can play it without waiting
+let given = false; // the move being made was played by ▶, not by the user
+
+function updateNav() {
+  $('nav-back').disabled = !path?.length || view === 0;
+  $('nav-fwd').disabled = !chess || (view === null && !pendingPlay && cg.state.movable.color !== side);
+}
+
+/** Show the position after the first `n` moves of the run; `n === path.length` returns to playing. */
+function showPly(n) {
+  if (n >= path.length) return leaveReview();
+  if (view === null) { // keep the current position's panel to put back later
+    live = { status: $('status').textContent, cls: $('status').className, hint: $('hint-text').textContent,
+      moves: $('moves').textContent, shapes: cg.state.drawable.autoShapes, pending: !!pendingPlay };
+    clearTimeout(pendingMove);
+  }
+  view = n;
+  const at = path.slice(0, n);
+  const pos = new Chess();
+  let last;
+  for (const san of at.slice(0, -1)) pos.move(san);
+  const why = n ? whyMove(at.slice(0, -1), at.at(-1), pos) : '';
+  if (n) last = pos.move(at.at(-1));
+  cg.set({ fen: pos.fen(), turnColor: d.sideToMove(at), lastMove: last ? [last.from, last.to] : undefined,
+    check: pos.inCheck(), movable: { color: undefined, dests: new Map() } });
+  // As during play: the last move explained, and with hints on, your next move shown.
+  const next = $('hints').checked && d.sideToMove(at) === side ? path[n] : null;
+  const nextWhy = next ? whyMove(at, next, pos) : '';
+  cg.setAutoShapes([...(n ? notes.noteShapes(d.nodeAt(tree, at).x, d.sideToMove(at.slice(0, -1)) === side) : []),
+    ...(next ? arrowsFor([next], pos) : [])]);
+  setStatus(`Reviewing move ${n} of ${path.length}${n ? `: ${d.formatLine(at, n - 1)}` : ' (start position)'}.`
+    + `${why ? `\n${why}` : ''}\n▶ goes forward; play on from the current position.`, 'review');
+  $('hint-text').textContent = next ? `Hint: ${next}${nextWhy ? `. ${nextWhy}` : ''}` : '';
+  $('moves').textContent = '';
+  $('hint-btn').disabled = true;
+  updateNav();
+}
+
+function leaveReview() {
+  if (view === null) return;
+  const s = live;
+  view = live = null;
+  const userTurn = !s.pending && s.cls !== 'end' && d.sideToMove(path) === side;
+  render(userTurn);
+  setStatus(s.status, s.cls);
+  $('hint-text').textContent = s.hint;
+  $('moves').textContent = s.moves;
+  cg.setAutoShapes(s.shapes);
+  $('hint-btn').disabled = !userTurn;
+  if (s.pending) pendingMove = setTimeout(pendingPlay, 450);
+  updateNav();
+}
+
+function navBack() {
+  const at = view ?? path.length;
+  if (at) showPly(at - 1);
+}
+function navForward() {
+  if (view !== null) return showPly(view + 1);
+  if (pendingPlay) { clearTimeout(pendingMove); return pendingPlay(); }
+  if (cg.state.movable.color !== side) return; // variation over
+  const san = path.length < target.path.length ? target.path[path.length] : allowedMoves()[0];
+  const m = new Chess(chess.fen()).move(san);
+  hinted = given = true;
+  onUserMove(m.from, m.to);
+}
+$('nav-back').onclick = navBack;
+$('nav-fwd').onclick = navForward;
+document.addEventListener('keydown', (e) => {
+  if ($('drill').hidden || !$('celebrate').hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest?.('input, textarea, select')) return;
+  if (e.key === 'ArrowLeft' && !$('nav-back').disabled) { e.preventDefault(); navBack(); }
+  if (e.key === 'ArrowRight' && !$('nav-fwd').disabled) { e.preventDefault(); navForward(); }
+});
 
 $('back').onclick = () => { show('picker'); renderList(); };
 $('progress-back').onclick = $('back').onclick;

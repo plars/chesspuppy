@@ -77,6 +77,11 @@ the opponent does not always follow the main line, and you must know the book re
    castling, captures, checks, threats, pins, defence, gambits, lines opened); at most three reasons per move.
    Hints: a "Show hints" setting draws the planned move before you move; with it off, a "Hint"
    button shows it once. Hinted answers don't count toward review, so the position stays due.
+   **Move review**: ◀ and ▶ under the board (or the ← and → keys) step through the moves played so far in
+   this run, showing each position with its move's explanation and note marks, and, with hints on, your next
+   move. ▶ at the current position plays the next move: the opponent's at once, or yours for you, explained
+   like a hinted move and graded like one (seen, still due). Typing a move while reviewing returns to the
+   current position first.
    **Variations panel**: every variation of the opening in a fixed order: the ones you'll meet most first,
    by games reaching the variation's last position divided by 1.5 for each move it asks of you (so short common lines
    come before long ones and rare gambits last; a group goes where its first variation would; without play

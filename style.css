@@ -173,6 +173,10 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 .layout { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
 .board-wrap { position: relative; width: min(100%, 75vh, 600px); flex: none; }
 .board { width: 100%; aspect-ratio: 1; }
+/* ◀ ▶ under the board: step through the moves played, or play the next one */
+.move-nav { display: flex; justify-content: center; gap: .75rem; margin-top: .25rem; }
+.move-nav button { min-width: 64px; min-height: 44px; font-size: 1.1rem; }
+#status.review { color: var(--muted); }
 /* Board labels (setting): files under the board, ranks to its left, outside the squares. Off: none at all. */
 .board-wrap.coords .board { width: calc(100% - 1.25rem); margin: 0 0 1.25rem 1.25rem; }
 .board-wrap:not(.coords) .board coords { display: none; }
