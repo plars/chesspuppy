@@ -4,13 +4,13 @@
   "French Defense: Banzai-Leong Gambit": "2.b4 offers a pawn to deflect Black's bishop and grab space with e5. Rare and dubious.",
   "French Defense: Banzai-Leong Gambit, Pinova Gambit": "After ...Bxb4, White pushes e5, gaining space and planning to hit the bishop with c3.",
   "French Defense: Bird Invitation": "2.Bb5 develops the bishop to an odd square, inviting ...c6 to gain time. Rare.",
-  "French Defense: Steiner Variation": "2.c4 grabs space and stops ...d5 from being comfortable, a setup close to the English.",
+  "French Defense: Steiner Variation": "2.c4 grabs space so that ...d5 can be met by a trade that leaves White more central control, a setup close to the English.",
   "French Defense: Orthoschnapp Gambit": "After 2.c4 d5 cxd5 exd5, White plays Qb3, attacking b7 and d5 at once.",
   "French Defense: King's Indian Attack": "2.d3 sets up the King's Indian Attack with Nd2, Ngf3, g3 and Bg2. It avoids French theory and aims for a slow kingside attack with e5 and h4.",
   "French Defense: Reversed Philidor Formation": "White sets up d3, Nd2, Ngf3 and Be2, a Philidor Defense with an extra tempo.",
   "French Defense: King's Indian Attack, Franco-Hiva Gambit": "Black plays ...f5 against d3, hitting e4 at once. Sharp: it opens the f-file but weakens e6 and Black's king.",
   "French Defense: Normal Variation": "2.d4 builds the classic center. Black almost always plays ...d5, and White chooses between Nc3, Nd2, e5 and exd5.",
-  "French Defense: St. George Defense": "2...a6 prepares ...b5 and ...Bb7, an offbeat setup made famous by Basman's win over Karpov in 1980.",
+  "French Defense: St. George Defense": "2...a6 prepares ...b5 and ...Bb7, an offbeat setup made famous by Tony Miles' win over Karpov in 1980.",
   "French Defense: St. George Defense, Three Pawn Attack": "White plays c4, stopping ...b5 and grabbing space with pawns on c4, d4 and e4.",
   "French Defense: St. George Defense, Sanky-George Gambit": "Black plays ...b5 anyway, offering a pawn to deflect White's c-pawn.",
   "French Defense: St. George Defense, St. George Gambit": "After cxb5 axb5, Black has given up a pawn for the open a-file and pressure on e4.",
@@ -168,5 +168,5 @@
   "French Defense: Wing Gambit": "White plays b4 against ...c5, offering a pawn to deflect Black's c-pawn and keep e5 supported.",
   "French Defense: Two Knights Variation": "White plays Nf3 and Nc3, a quick development that keeps the d-pawn flexible.",
   "French Defense: Knight Variation, Franco-Hiva Gambit": "Black plays ...f5 against Nf3, a sharp try to open the f-file.",
-  "French Defense: Chigorin Variation": "2.Qe2 stops ...d5 for a moment (e4 is defended) and prepares a King's Indian setup. Rare but playable."
+  "French Defense: Chigorin Variation": "2.Qe2 discourages ...d5, since exd5 exd5 would open the e-file with check, and prepares a King's Indian Attack setup. Rare but playable."
 }
