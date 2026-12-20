@@ -1,5 +1,4 @@
 {
-  "e4 e5 Nf3 Nc6": {"t": "Defends e5 while developing, and keeps an eye on d4.", "sq": ["e5", "d4"]},
   "e4 e5 Nf3 Nc6 Bc4": {"t": "The Italian Game. The bishop aims at f7, the one square near Black's king that only the king defends, and clears the way to castle.", "sq": ["f7"], "ar": ["c4f7"]},
   "e4 e5 Nf3 Nc6 Bc4 Bc5": {"t": "The Giuoco Piano. Black copies White: the bishop eyes f2, White's own weak square, and Black can castle soon.", "sq": ["f2"], "ar": ["c5f2"]},
   "e4 e5 Nf3 Nc6 Bc4 Bc5 Nc3": {"t": "Develops and defends e4, but the knight takes c3 from the c-pawn, so the c3 and d4 plan is off.", "sq": ["e4"]},
