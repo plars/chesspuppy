@@ -199,7 +199,7 @@
       "e4 c5 d4 cxd4 c3": "The Smith-Morra Gambit: White gives a pawn for quick development.",
       "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7": "The queen on c7 looks along the diagonal toward h2.",
       "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4": "The knight joins in: now both queen and knight aim at h2. Only the knight on f3 guards it.",
-      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3": "Natural, but a blunder: it threatens the knight, but does nothing to stop the attack on h2.",
+      "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3": "Natural, but a blunder: it threatens the knight and leaves the attack on h2 unanswered.",
       "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4": "The point: it attacks White's queen and the knight on f3, the only guard of h2.",
       "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 Nxd4": "Takes the knight, but now nothing guards h2.",
       "e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3 Nd4 Nxd4 Qh2#": "Checkmate: the knight on g4 protects the queen, and White's rook blocks f1.",
