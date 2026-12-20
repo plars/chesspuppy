@@ -20,6 +20,12 @@ h2 { font-size: 1.2rem; }
 .account p { margin: .25rem 0; }
 .account button { min-height: 36px; padding: .3rem .7rem; }
 .account-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.name-form { display: grid; gap: .3rem; margin: .75rem 0; }
+.name-form label { font-weight: 600; }
+.name-row { display: flex; gap: .5rem; }
+.name-row input { flex: 1; min-width: 0; max-width: 16rem; min-height: 36px; padding: 0 .6rem; font: inherit;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.name-row input[aria-invalid="true"] { border-color: var(--bad); }
 .pill {
   display: inline-block; margin-left: .4rem; padding: 0 .45rem; border: 1px solid currentColor; border-radius: 999px;
   font-size: .75rem; color: var(--muted); vertical-align: middle; white-space: nowrap;

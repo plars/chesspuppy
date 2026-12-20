@@ -101,7 +101,9 @@ the opponent does not always follow the main line, and you must know the book re
 4. **Progress**: per opening in the picker, mastery and variations to review. The rank piece in the top bar opens the Progress page: a rank (Pawn to King, by positions practiced), stat tiles, positions by level (Needs work, Learned, Practiced, Reviewed, Solid, Strong, Mastered), the last 10 variations played to the end (`lib/history.js`; synced in settings as `history`, newest run per variation and side kept; tapping one drills it again), a mastery bar per started opening with a nudge toward the closest to mastered, and the weakest positions. Daily streaks: moves played per local day are logged (synced in settings as `days`, merged per day by the larger count); the top bar shows the current streak, and the Progress page shows current and best streak and an 18-week calendar.
 
 5. **Accounts** (optional; guests use everything without one): sign in with an emailed code, GitHub or
-   Google via Supabase (no passwords stored). Progress, settings, favorites and streak days sync to one
+   Google via Supabase (no passwords stored). A signed-in player can pick a display name on the Account page (`lib/names.js`: 2–24 letters, numbers,
+   spaces and . _ - ', no profanity; checked in the browser only for now, synced in settings as `name`).
+   Progress, settings, favorites and streak days sync to one
    `user_data` row per user per site (`main`/`test`, so the test site can't touch real progress), merged per
    position by latest answer. Supabase is loaded only for people who sign in. Database setup:
    `supabase/schema.sql` (row-level security, row size cap, self-service account deletion);

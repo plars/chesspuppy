@@ -8,6 +8,7 @@ import { ABOUT } from './lib/about.js?v=dev';
 import * as st from './lib/stats.js?v=dev';
 import * as streak from './lib/streak.js?v=dev';
 import * as hist from './lib/history.js?v=dev';
+import { nameProblem, tidyName, MAX as NAME_MAX } from './lib/names.js?v=dev';
 import { explainMove } from './lib/explain.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
@@ -1137,7 +1138,7 @@ function touchSettings() {
   scheduleSync();
 }
 const localSettings = () => ({
-  side: sidePref, hints: $('hints').checked ? 'on' : 'off', deviations: $('deviations').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', coords: $('coords').checked ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
+  side: sidePref, hints: $('hints').checked ? 'on' : 'off', deviations: $('deviations').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', coords: $('coords').checked ? 'on' : 'off', name: displayName, collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
 });
 function applySettings(s) {
   if (['auto', 'white', 'black'].includes(s.side)) sidePref = s.side;
@@ -1147,6 +1148,8 @@ function applySettings(s) {
   if (s.alternatives === 'on' || s.alternatives === 'off') $('alternatives').checked = s.alternatives === 'on';
   if (s.coords === 'on' || s.coords === 'off') { $('coords').checked = s.coords === 'on'; applyCoords(); }
   if (Array.isArray(s.collapsed)) { collapsed.clear(); for (const l of s.collapsed) collapsed.add(l); }
+  if (typeof s.name === 'string' && (s.name === '' || !nameProblem(s.name))) displayName = s.name;
+  store.set('name', displayName);
   store.set('side', sidePref);
   store.set('hints', $('hints').checked ? 'on' : 'off');
   store.set('deviations', $('deviations').checked ? 'on' : 'off');
@@ -1240,10 +1243,14 @@ function setSyncState(text) {
   if (el) el.textContent = text;
 }
 
-const userName = (u) => {
+/** The name the login provider gave the account. */
+const accountName = (u) => {
   const m = u.user_metadata ?? {};
   return m.user_name ?? m.preferred_username ?? m.full_name ?? m.name ?? u.email ?? 'ChessPuppy user';
 };
+// The name the player picked on the account page ('' = none: the account's name is used). Synced in settings.
+let displayName = store.get('name') ?? '';
+const userName = (u) => displayName || accountName(u);
 
 // Login providers the app knows how to label, in button order. One shows up once it's enabled in Supabase.
 const PROVIDERS = { github: 'GitHub', google: 'Google' };
@@ -1430,6 +1437,12 @@ function renderAccount(message = '') {
     $('account-title').textContent = 'Account';
     const provider = session.user.app_metadata?.provider;
     box.innerHTML = `<p>Signed in with <span class="via"></span> as <strong class="who"></strong>.</p>
+      <form class="name-form" novalidate>
+        <label for="display-name">Display name</label>
+        <span class="name-row"><input id="display-name" autocomplete="nickname" maxlength="${NAME_MAX}"
+          aria-describedby="name-msg"><button type="submit">Save</button></span>
+        <small id="name-msg" class="muted" role="status"></small>
+      </form>
       <p class="sync-state muted" role="status"></p>
       <p>Your progress and settings sync across every device where you sign in.</p>
       <p class="account-actions"><button type="button" class="sign-out">Sign out</button></p>
@@ -1440,7 +1453,25 @@ function renderAccount(message = '') {
       <p class="muted">Removes your account and the progress saved to it. Progress in this browser is kept.</p>
       <p class="account-actions"><button type="button" class="delete danger">Delete account</button></p>`;
     box.querySelector('.via').textContent = PROVIDERS[provider] ?? (provider === 'email' ? 'email' : 'your account');
-    box.querySelector('.who').textContent = userName(session.user);
+    box.querySelector('.who').textContent = accountName(session.user);
+    const nameInput = box.querySelector('#display-name');
+    nameInput.value = displayName;
+    nameInput.placeholder = accountName(session.user).slice(0, NAME_MAX);
+    const nameMsg = box.querySelector('#name-msg');
+    nameMsg.textContent = 'What ChessPuppy calls you. Leave it empty to use your account name.';
+    box.querySelector('.name-form').onsubmit = (e) => {
+      e.preventDefault();
+      const name = tidyName(nameInput.value);
+      const problem = name && nameProblem(name);
+      nameInput.setAttribute('aria-invalid', problem ? 'true' : 'false');
+      if (problem) { nameMsg.textContent = problem; return nameInput.focus(); }
+      displayName = name;
+      store.set('name', displayName);
+      touchSettings();
+      renderNav();
+      nameInput.value = name;
+      nameMsg.textContent = name ? `Saved. ChessPuppy calls you ${name}.` : 'Saved. Using your account name.';
+    };
     box.querySelector('.sign-out').onclick = async () => {
       await sb.auth.signOut();
       renderAccount('Signed out. Your progress stays in this browser.');
