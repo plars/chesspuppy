@@ -1,0 +1,17 @@
+{
+  "Center Game Accepted": "Black takes on d4. White recaptures with the queen or offers a gambit with Nf3, c3 or Bc4.",
+  "Center Game: Normal Variation": "After Qxd4, Black plays ...Nc6, gaining time on the exposed queen at once.",
+  "Center Game: Paulsen Attack Variation": "After ...Nc6, White retreats Qe3, the main square, preparing Nc3, Bd2 and castling long.",
+  "Center Game: Berger Variation": "After Qe3, Black plays ...Nf6, developing and hitting e4. A solid main line.",
+  "Center Game: Kupreichik Variation": "A deep line where White castles long and plays Nh3, heading for f4 or g5 to attack.",
+  "Center Game: Charousek Variation": "After Qe3, Black checks with ...Bb4+ and retreats ...Be7 after c3, having taken c3 from White's knight.",
+  "Center Game: l'Hermet Variation": "After Qe3, Black plays ...f5, a sharp counter that hits e4 before White can castle long.",
+  "Center Game: Hall Variation": "White retreats Qc4 instead of Qe3, keeping the queen active on the queenside.",
+  "Center Game: Halasz-McDonnell Gambit": "After ...exd4, White plays f4, offering the d-pawn to build a big center with e4 and f4.",
+  "Center Game: Halasz-McDonnell Gambit, Crocodile Variation": "After f4 Bc5 Nf3 Nc6, White plays c3, offering another pawn for open lines.",
+  "Center Game: Kieseritzky Variation": "After ...exd4, White plays Nf3, a gambit that often turns into a Scotch.",
+  "Center Game: Lanc-Arnold Gambit": "After Nf3 Bc5, White plays c3, offering a pawn Danish-style for open lines and fast development.",
+  "Center Game: Lanc-Arnold Gambit, Schippler Gambit": "After c3 dxc3, White plays Bc4, offering more material for a big attack.",
+  "Center Game: Ross Gambit": "After ...exd4, White plays Bd3, an odd move that keeps e4 defended and lets Black keep the pawn.",
+  "Center Game: von der Lasa Gambit": "After ...exd4, White plays Bc4, aiming at f7 and offering the pawn for quick development."
+}

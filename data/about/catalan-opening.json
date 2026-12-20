@@ -1,0 +1,16 @@
+{
+  "Catalan Opening: Closed": "Black plays ...Be7 and castles, keeping d5 firm. A solid, slow game where White presses on the queenside.",
+  "Catalan Opening: Open Defense": "Black takes on c4, giving White's g2-bishop a long diagonal but grabbing a pawn.",
+  "Catalan Opening: Open Defense, Classical Line": "After ...dxc4 Nf3, Black plays ...Be7, a solid setup that gives the pawn back later.",
+  "Catalan Opening: Closed, Main Line": "After Qc2 c6 Nbd2, White prepares e4 to open the center. A slow, strategic main line.",
+  "Catalan Opening: Closed Variation, Traditional Variation": "After Nbd2, Black plays ...b6, preparing ...Bb7 to fight on the long diagonal.",
+  "Catalan Opening: Tarrasch Defense": "Black plays ...c5 and ...Nc6, a Tarrasch setup against the fianchetto.",
+  "Catalan Opening: Open Defense, Alekhine Variation": "After Qa4+ Nbd7 Qxc4 a6, White retreats Qc2, a solid setup that stops ...b5 from gaining time.",
+  "Catalan Opening: Open Defense, Modern Sharp Variation": "After ...dxc4 Nf3 Nc6 Qa4, Black checks with ...Bb4+, a sharp line where Black holds the extra pawn for a while.",
+  "Catalan Opening: Closed, Botvinnik Variation": "White plays Nc3 and Qd3, preparing e4 to open the center while Black is still cramped.",
+  "Catalan Opening: Closed, Sokolsky Variation": "A deep Closed line where Black plays ...a5 and ...Ba6 to trade off White's strong light-squared pieces.",
+  "Catalan Opening: Hungarian Gambit": "Black answers g3 with ...e5, offering a pawn to open lines before White can play Bg2.",
+  "Catalan Opening: Closed, Spassky Gambit": "A deep Closed line where Black plays ...b5, offering a pawn to free the queenside pieces.",
+  "Catalan Opening: Closed, Zagoryansky Variation": "A deep Closed line where White plays a4, gaining queenside space and stopping ...b5.",
+  "Catalan Opening: Closed Variation, Rabinovich Variation": "A Slav move order into the Closed Catalan where Black plays ...b5 to gain queenside space."
+}

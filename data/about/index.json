@@ -40,5 +40,9 @@
   "benko-gambit",
   "grob-opening",
   "hungarian-opening",
-  "reti-opening"
+  "reti-opening",
+  "englund-gambit",
+  "center-game",
+  "vienna-gambit",
+  "catalan-opening"
 ]

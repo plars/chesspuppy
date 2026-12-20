@@ -1,0 +1,17 @@
+{
+  "Englund Gambit Declined": "White pushes d5 instead of taking on e5, grabbing space and avoiding the Englund's traps.",
+  "Englund Gambit Declined: Diemer Counterattack": "After d5 Bc5 e4, Black plays ...Qh4, hitting e4 and f2 at once. Aggressive but risky.",
+  "Englund Gambit Declined: Reversed Alekhine": "White plays Nf3, inviting ...e4 to chase the knight, an Alekhine Defense with colors reversed.",
+  "Englund Gambit Declined: Reversed Krebs": "Black pushes ...e4, chasing the f3-knight and grabbing space in the center.",
+  "Englund Gambit Declined: Reversed Brooklyn": "After ...e4, White retreats Ng1, a reversed Brooklyn that aims to undermine the e4-pawn later.",
+  "Englund Gambit Declined: Reversed Mokele Mbembe": "After ...e4, White plays Ne5, putting the knight in the center where Black can chase it with ...d6.",
+  "Englund Gambit Declined: Reversed French": "White plays e3, a solid move that turns the game into a French Defense with colors reversed.",
+  "Englund Gambit: Felbecker Gambit": "After dxe5 Nc6 Nf3, Black plays ...Bc5, offering the pawn for quick development and play against f2.",
+  "Englund Gambit: Main Line": "After dxe5 Nc6 Nf3, Black plays ...Qe7, attacking e5. The famous trap: Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4, which can end in mate on c1.",
+  "Englund Gambit: Stockholm Variation": "After ...Qe7, White plays Qd5, defending e5 and keeping the extra pawn.",
+  "Englund Gambit: Soller Gambit Deferred": "After Nf3, Black plays ...f6, offering a second pawn to open the f-file.",
+  "Englund Gambit: Zilbermints Gambit": "After Nf3, Black plays ...Nge7, heading for g6 to win the e5-pawn back.",
+  "Englund Gambit: Hartlaub-Charlick Gambit": "After dxe5, Black plays ...d6, offering a pawn to open lines for the bishops.",
+  "Englund Gambit: Mosquito Gambit": "After dxe5, Black plays ...Qh4, an early queen sortie that aims at f2 and e4.",
+  "Englund Gambit: Soller Gambit": "After dxe5, Black plays ...f6, offering a second pawn to open the f-file."
+}
