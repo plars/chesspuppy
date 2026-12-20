@@ -39,9 +39,11 @@ button, .button {
 }
 button:hover, .button:hover { border-color: var(--fg); }
 
-.side { border: 0; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: center; }
-.side legend { float: left; margin-right: .5rem; }
-.side label { padding: .4rem 0; }
+/* "Play as" and its choices on one line (wrapping on narrow phones), close to the search box. */
+.side { border: 0; padding: 0; margin: 0 0 .25rem; }
+.side legend { float: left; padding: .4rem .6rem .4rem 0; }
+.side label { display: inline-block; padding: .4rem .6rem .4rem 0; }
+.side input { margin-left: 0; }
 .search { display: block; margin-bottom: .5rem; }
 .search input {
   display: block; width: 100%; margin-top: .25rem; padding: .7rem; font: inherit;
