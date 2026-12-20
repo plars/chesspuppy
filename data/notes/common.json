@@ -38,5 +38,6 @@
   "d4 Nf6 c4 c5 d5": {"t": "Gains space instead of trading.", "sq": ["d5"]},
   "g3": {"t": "Prepares Bg2 to aim along the long diagonal.", "sq": ["g2"]},
   "d4 e6": {"t": "Keeps options for the French, Dutch or Queen's Gambit Declined.", "sq": ["d5"]},
-  "d4 e6 c4": {"t": "Takes space and controls d5.", "sq": ["d5"]}
+  "d4 e6 c4": {"t": "Takes space and controls d5.", "sq": ["d5"]},
+  "d4 Nf6 c4 e6": {"t": "Opens the f8-bishop toward b4.", "sq": ["b4"]}
 }
