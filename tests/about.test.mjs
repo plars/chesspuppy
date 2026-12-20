@@ -25,7 +25,7 @@ test('variation about: the index matches the files, and a family with a file cov
     const g = groups.find((x) => slugOf(x.name) === slug);
     assert.ok(g, `${slug}: no such family`);
     const all = JSON.parse(readFileSync(new URL(`${slug}.json`, dir)));
-    const names = g.variations.map((v) => v.name);
+    const names = g.variations.map((v) => v.name).filter((n) => n !== g.name); // the family's own name shows only the family text
     assert.deepEqual(names.filter((n) => !all[n]), [], `${slug}: variations without text`);
     assert.deepEqual(Object.keys(all).filter((n) => !names.includes(n)), [], `${slug}: text for unknown variations`);
     for (const [n, t] of Object.entries(all)) {
