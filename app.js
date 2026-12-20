@@ -409,8 +409,8 @@ function startEl() {
   if (last) {
     const h = history[0];
     const what = h.name === last.name ? '' : `${d.shortName(h.name, last.name)} · `;
-    sec.innerHTML = '<h2>Pick up where you left off</h2>';
-    sec.append(card(`Continue: ${last.name}`, `${what}${h.fill ? `${Math.round(h.fill * 100)}% mastered` : 'walked through once'} · as ${Cap(h.side)}`,
+    sec.classList.add('resume');
+    sec.append(card(`▶ Continue: ${last.name}`, `${what}${h.fill ? `${Math.round(h.fill * 100)}% mastered` : 'walked through once'} · as ${Cap(h.side)}`,
       () => startDrill(last, h.side), 'go'));
   } else {
     sec.innerHTML = '<h2>New here? Start with one of these</h2>';

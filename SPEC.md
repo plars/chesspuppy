@@ -59,7 +59,7 @@ the opponent does not always follow the main line, and you must know the book re
 1. **Pick**: search/browse openings by name or ECO. Side defaults to **Recommended** (from the
    opening's name, e.g. "Defense" → Black, "Opening"/"Game"/"Attack"/"System" → White; otherwise
    whoever plays the variation's last move); White or Black overrides it. A star marks an opening as a
-   favorite; favorites are listed first. Above the list (not while searching), a start card: "Continue" reopens
+   favorite; favorites are listed first. Above the list (not while searching), a start card: a one-line "Continue" button reopens
    the opening of the last variation played (from the history), or for someone new, three first openings
    (Italian Game as White, Caro-Kann and Slav as Black). A search lists openings whose own name matches first.
 2. **Drill**: each run heads for one named **variation**, shown as "Goal: …" (named relative to the picked opening, which stays the page title; the

@@ -451,3 +451,9 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
 @media (min-width: 701px) { .start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 .6rem; }
   .start h2, .start p { grid-column: 1 / -1; } .start-btn.go { grid-column: 1 / 2; } }
 #back { white-space: nowrap; }
+/* Returning player: one slim line, the detail cut short if it doesn't fit. */
+.start.resume { display: block; margin: .25rem 0 1rem; }
+#openings .start.resume .start-btn { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: .6rem; min-height: 44px;
+  padding: .45rem .9rem; margin: 0; white-space: nowrap; overflow: hidden; }
+#openings .start.resume .start-btn strong { font-size: 1rem; flex: none; }
+#openings .start.resume .start-btn span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
