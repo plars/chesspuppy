@@ -79,7 +79,7 @@ the opponent does not always follow the main line, and you must know the book re
    button shows it once. Hinted answers don't count toward review, so the position stays due.
    **Move review**: ◀ and ▶ under the board (or the ← and → keys) step through the moves played so far in
    this run, showing each position with its move's explanation and note marks, and, with hints on, your next
-   move. ▶ at the current position plays the next move: the opponent's at once, or yours for you, explained
+   move. ▶ at the current position plays the next move: the opponent's at once, or yours for you (shown by name, without a ✓), explained
    like a hinted move and graded like one (seen, still due). Typing a move while reviewing returns to the
    current position first.
    **Variations panel**: every variation of the opening in a fixed order: the ones you'll meet most first,

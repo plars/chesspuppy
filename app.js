@@ -910,7 +910,7 @@ function onUserMove(orig, dest) {
     chess.undo(); // explain from the position the move was played in
     const why = !hinted || given ? whyMove(path, m.san) : ''; // a shown move was explained already
     chess.move(m.san);
-    setStatus(`${given ? `${m.san} (played for you)` : missed ? `${m.san} — correct on retry.` : `${m.san} ✓`}${why ? `\n${why}` : ''}`, 'good');
+    setStatus(`${given ? `${m.san}` : missed ? `${m.san} — correct on retry.` : `${m.san} ✓`}${why ? `\n${why}` : ''}`, 'good');
     given = false;
     $('hint-text').textContent = '';
     lastMove = [m.from, m.to];
