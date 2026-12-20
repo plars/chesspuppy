@@ -24,6 +24,7 @@ const notesIndex = fetch('data/notes/index.json?v=dev').then((r) => (r.ok ? r.js
 const notesLoaded = new Map(); // family slug -> promise, settled once its notes are on the book's nodes
 function loadNotes(family) {
   const slug = notes.slugOf(family);
+  if (slug !== 'common') loadNotes('common'); // first moves shared by many families
   if (!notesLoaded.has(slug)) {
     notesLoaded.set(slug, notesIndex.then((have) => have.includes(slug) && fetch(`data/notes/${slug}.json?v=dev`)
       .then((r) => r.json())
@@ -542,7 +543,7 @@ function startDrill(o, color, pick = null) {
   $('about-name').textContent = d.groupOf(o.name);
   $('about-text').textContent = about ?? '';
   // book drills wait for the family's notes (usually cached or a few KB); tricks carry theirs
-  Promise.resolve(tree !== book ? null : loadNotes(d.groupOf(o.name))).then(() => {
+  Promise.resolve(tree !== book ? null : Promise.all([loadNotes('common'), loadNotes(d.groupOf(o.name))])).then(() => {
     if (root === o && side === color) newLine(false, pick);
   });
 }

@@ -30,7 +30,8 @@ the opponent does not always follow the main line, and you must know the book re
   (`{ "<moves>": { "<san>": [games, white score %] } }`), from blitz/rapid/classical games of players rated
   1600–2200. Needs a lichess token (`LICHESS_TOKEN`, no scopes); resumable; ~2.5 h for all ~6,300 positions.
   Fetched once and committed. Without it the app falls back to counting named variations.
-- `data/notes/<family>.json` (listed in `data/notes/index.json`): hand-written move notes for one opening family,
+- `data/notes/<family>.json` (listed in `data/notes/index.json`; `common.json` holds first moves shared by many
+  families and is loaded with any of them): hand-written move notes for one opening family,
   keyed by the moves that reach the move explained: `{ "e4 e5 Nf3 Nc6 Bc4": { "t": text, "sq": ["f7"],
   "ar": ["c4f7"] } }` (a plain string is a note with no marks; see `lib/notes.js`). A family's file is fetched
   the first time it's drilled and its notes are put on the book's nodes (`x`). A note replaces the generated move

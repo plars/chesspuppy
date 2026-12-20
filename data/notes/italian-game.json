@@ -1,7 +1,4 @@
 {
-  "e4": {"t": "Takes a share of the center and opens lines for the queen and the light-squared bishop.", "sq": ["d5", "f5"]},
-  "e4 e5": {"t": "Black claims the center too, covering d4 and f4.", "sq": ["d4", "f4"]},
-  "e4 e5 Nf3": {"t": "Develops with a threat: the knight attacks the pawn on e5.", "sq": ["e5"], "ar": ["f3e5"]},
   "e4 e5 Nf3 Nc6": {"t": "Defends e5 while developing, and keeps an eye on d4.", "sq": ["e5", "d4"]},
   "e4 e5 Nf3 Nc6 Bc4": {"t": "The Italian Game. The bishop aims at f7, the one square near Black's king that only the king defends, and clears the way to castle.", "sq": ["f7"], "ar": ["c4f7"]},
   "e4 e5 Nf3 Nc6 Bc4 Bc5": {"t": "The Giuoco Piano. Black copies White: the bishop eyes f2, White's own weak square, and Black can castle soon.", "sq": ["f2"], "ar": ["c5f2"]},

@@ -14,7 +14,7 @@ test('notes: the index lists exactly the note files, named after real families',
   const families = new Set();
   const walk = (n) => { if (n.n) families.add(slugOf(d.groupOf(n.n))); Object.values(n.c ?? {}).forEach(walk); };
   walk(book);
-  for (const f of files) assert.ok(families.has(f), `${f} is not a family`);
+  for (const f of files) assert.ok(f === 'common' || families.has(f), `${f} is not a family`);
 });
 
 test('notes: every note is on a book move, well formed, with marks the position makes sense of', () => {
