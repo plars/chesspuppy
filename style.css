@@ -75,7 +75,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 .help::backdrop { background: rgb(0 0 0 / .3); }
 .help h4 { margin: 0 0 .25rem; font-size: 1.1rem; }
 .help .moves { margin: 0 0 .75rem; font-weight: 600; color: var(--accent); }
-.help .text { margin: 0 0 .75rem; }
+.help .text, .help .var { margin: 0 0 .75rem; }
 /* Opening rows: star | name | ⓘ | details. The name button's ::after covers the whole row, so a click
    anywhere picks the opening; the star and ⓘ sit above that layer. */
 #openings li.opening-row {

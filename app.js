@@ -37,6 +37,35 @@ function loadNotes(family) {
   }
   return notesLoaded.get(slug);
 }
+// Hand-written background per variation, one file per family (data/about/<slug>.json, { full name: text }),
+// fetched the first time a family's variation is opened; the family blurb in lib/about.js is the fallback.
+const aboutIndex = fetch('data/about/index.json?v=dev').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+const aboutLoaded = new Map(); // family slug -> promise of { name: text }
+function loadVarAbout(family) {
+  const slug = notes.slugOf(family);
+  if (!aboutLoaded.has(slug)) {
+    aboutLoaded.set(slug, aboutIndex.then((have) => (have.includes(slug)
+      ? fetch(`data/about/${slug}.json?v=dev`).then((r) => r.json()) : {}))
+      .catch((err) => { console.warn('variation about not loaded', err); return {}; }));
+  }
+  return aboutLoaded.get(slug);
+}
+/** Fill a variation's own background into `el` (hidden when it has none yet). */
+function showVarAbout(o, el) {
+  const family = d.groupOf(o.name);
+  el.hidden = true;
+  el.dataset.for = o.name;
+  if (o.name === family || o.tree) return;
+  loadVarAbout(family).then((all) => {
+    const text = all[o.name];
+    if (!text || el.dataset.for !== o.name) return; // a later drill or popover took this spot
+
+    const b = document.createElement('strong');
+    b.textContent = `${o.name.slice(o.name.indexOf(':') + 1).trim() || o.name}: `;
+    el.replaceChildren(b, text);
+    el.hidden = false;
+  });
+}
 const openings = d.listOpenings(book);
 // Trick openings: each has its own small tree (kept out of the book) and two rows, attack and defense.
 const trickData = await fetch('data/tricks.json?v=dev').then((r) => (r.ok ? r.json() : [])).catch(() => []);
@@ -195,7 +224,7 @@ function openingRow(o, label, cls = '') {
   btn.setAttribute('aria-describedby', meta.id);
   btn.onclick = () => startDrill(o, color);
   const star = starButton(o, keepPlace);
-  li.append(star, btn, ...(cls === 'variation' ? [] : aboutButton(o)), meta);
+  li.append(star, btn, ...aboutButton(o), meta);
   return li;
 }
 let metaIds = 0;
@@ -211,14 +240,15 @@ function aboutButton(o) {
   b.className = 'info';
   b.textContent = 'i';
   b.setAttribute('popovertarget', id);
-  b.setAttribute('aria-label', `About the ${family}`);
+  b.setAttribute('aria-label', `About the ${o.name}`);
+  b.addEventListener('click', () => showVarAbout(o, pop.querySelector('.var')));
   const pop = document.createElement('div');
   pop.popover = 'auto';
   pop.id = id;
   pop.className = 'help';
-  pop.innerHTML = `<h4></h4><p class="moves"></p><p class="text"></p>
+  pop.innerHTML = `<h4></h4><p class="moves"></p><p class="var" hidden></p><p class="text"></p>
     <button type="button" popovertarget="${id}" popovertargetaction="hide">Close</button>`;
-  pop.querySelector('h4').textContent = family;
+  pop.querySelector('h4').textContent = o.name;
   pop.querySelector('.moves').textContent = o.moves ?? d.formatLine(o.path);
   pop.querySelector('.text').textContent = ABOUT[family];
   return [b, pop];
@@ -542,6 +572,7 @@ function startDrill(o, color, pick = null) {
   $('about').open = false;
   $('about-name').textContent = d.groupOf(o.name);
   $('about-text').textContent = about ?? '';
+  showVarAbout(o, $('about-var'));
   // book drills wait for the notes of every opening their lines pass through (usually cached or a few KB); tricks carry theirs
   const families = tree !== book ? [] : [d.groupOf(o.name), ...d.groupsAlong(book, d.variationsIn(book, o.path, color, mine()).map((v) => v.path))];
   Promise.resolve(tree !== book ? null : Promise.all(['common', ...new Set(families)].map((f) => loadNotes(f)))).then(() => {
