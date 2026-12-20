@@ -34,8 +34,8 @@ the opponent does not always follow the main line, and you must know the book re
   keyed by the moves that reach the move explained: `{ "e4 e5 Nf3 Nc6 Bc4": { "t": text, "sq": ["f7"],
   "ar": ["c4f7"] } }` (a plain string is a note with no marks; see `lib/notes.js`). A family's file is fetched
   the first time it's drilled and its notes are put on the book's nodes (`x`). A note replaces the generated move
-  explanation, for your moves (hint, confirmation) and the opponent's (status); `sq` squares are circled and
-  `ar` arrows drawn, green for your move's note and red for the opponent's. Families without a file keep the
+  explanation, for your moves (hint, confirmation) and the opponent's (status); `sq` squares are marked (a green circle
+  for your move's note, red corner brackets for the opponent's) and `ar` arrows drawn (pale green / pale red). Families without a file keep the
   generated text. `tests/notes.test.mjs` checks every key is a book line, the form, and that arrows start on a
   piece and cross at most one enemy piece (a pin). Notes are paraphrased (Wikibooks, Wikipedia; credited).
 - `data/tricks.json`: hand-written trick openings (traps that end in mate), each with the side that sets it, an

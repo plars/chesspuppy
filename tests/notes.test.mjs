@@ -53,8 +53,11 @@ test('notes: text and board marks', () => {
   assert.equal(slugOf('Réti Opening'), 'reti-opening');
   assert.equal(noteText('plain'), 'plain');
   assert.equal(noteText({ t: 'x' }), 'x');
-  assert.deepEqual(noteShapes({ t: 'x', sq: ['f7'], ar: ['c4f7'] }, false),
-    [{ orig: 'f7', brush: 'red' }, { orig: 'c4', dest: 'f7', brush: 'paleRed' }]);
+  const theirs = noteShapes({ t: 'x', sq: ['f7'], ar: ['c4f7'] }, false);
+  assert.equal(theirs[0].orig, 'f7');
+  assert.match(theirs[0].customSvg.html, /<path/);
+  assert.deepEqual(theirs[1], { orig: 'c4', dest: 'f7', brush: 'paleRed' });
+  assert.deepEqual(noteShapes({ t: 'x', sq: ['f7'] }, true), [{ orig: 'f7', brush: 'green' }]);
   assert.deepEqual(noteShapes('plain', true), []);
   assert.match(noteProblem({ t: 'x', sq: ['i9'] }), /square/);
   assert.match(noteProblem({ t: 'x', ar: ['c4c4'] }), /arrow/);
