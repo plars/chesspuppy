@@ -542,8 +542,9 @@ function startDrill(o, color, pick = null) {
   $('about').open = false;
   $('about-name').textContent = d.groupOf(o.name);
   $('about-text').textContent = about ?? '';
-  // book drills wait for the family's notes (usually cached or a few KB); tricks carry theirs
-  Promise.resolve(tree !== book ? null : Promise.all([loadNotes('common'), loadNotes(d.groupOf(o.name))])).then(() => {
+  // book drills wait for the notes of every opening their lines pass through (usually cached or a few KB); tricks carry theirs
+  const families = tree !== book ? [] : [d.groupOf(o.name), ...d.groupsAlong(book, d.variationsIn(book, o.path, color, mine()).map((v) => v.path))];
+  Promise.resolve(tree !== book ? null : Promise.all(['common', ...new Set(families)].map((f) => loadNotes(f)))).then(() => {
     if (root === o && side === color) newLine(false, pick);
   });
 }

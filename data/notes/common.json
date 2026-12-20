@@ -33,5 +33,10 @@
   "e4 e5": {"t": "Black claims the center too, covering d4 and f4.", "sq": ["d4", "f4"]},
   "e4 e5 Nf3": {"t": "Develops with a threat: the knight attacks the pawn on e5.", "sq": ["e5"], "ar": ["f3e5"]},
   "e4 e5 Nf3 Nc6": {"t": "Defends e5 while developing, and keeps an eye on d4.", "sq": ["e5", "d4"]},
-  "e4 e5 d4": {"t": "Opens the center at once.", "sq": ["e5"], "ar": ["d4e5"]}
+  "e4 e5 d4": {"t": "Opens the center at once.", "sq": ["e5"], "ar": ["d4e5"]},
+  "d4 Nf6 c4 c5": {"t": "Hits d4 at once, Benoni style.", "sq": ["d4"], "ar": ["c5d4"]},
+  "d4 Nf6 c4 c5 d5": {"t": "Gains space instead of trading.", "sq": ["d5"]},
+  "g3": {"t": "Prepares Bg2 to aim along the long diagonal.", "sq": ["g2"]},
+  "d4 e6": {"t": "Keeps options for the French, Dutch or Queen's Gambit Declined.", "sq": ["d5"]},
+  "d4 e6 c4": {"t": "Takes space and controls d5.", "sq": ["d5"]}
 }

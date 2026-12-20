@@ -33,8 +33,9 @@ the opponent does not always follow the main line, and you must know the book re
 - `data/notes/<family>.json` (listed in `data/notes/index.json`; `common.json` holds first moves shared by many
   families and is loaded with any of them): hand-written move notes for one opening family,
   keyed by the moves that reach the move explained: `{ "e4 e5 Nf3 Nc6 Bc4": { "t": text, "sq": ["f7"],
-  "ar": ["c4f7"] } }` (a plain string is a note with no marks; see `lib/notes.js`). A family's file is fetched
-  the first time it's drilled and its notes are put on the book's nodes (`x`). A note replaces the generated move
+  "ar": ["c4f7"] } }` (a plain string is a note with no marks; see `lib/notes.js`). A drill fetches `common.json`,
+  its family's file and the files of every opening named along its lines (`d.groupsAlong`), each once, and puts
+  their notes on the book's nodes (`x`); a test checks every drill can reach all its notes this way. A note replaces the generated move
   explanation, for your moves (hint, confirmation) and the opponent's (status); `sq` squares are marked (a green circle
   for your move's note, red corner brackets for the opponent's) and `ar` arrows drawn (pale green / pale red). Families without a file keep the
   generated text. `tests/notes.test.mjs` checks every key is a book line, the form, and that arrows start on a

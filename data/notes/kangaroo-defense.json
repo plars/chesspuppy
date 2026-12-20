@@ -1,6 +1,4 @@
 {
-  "d4 e6": {"t": "Keeps options for the French, Dutch or Queen's Gambit Declined.", "sq": ["d5"]},
-  "d4 e6 c4": {"t": "Takes space and controls d5.", "sq": ["d5"]},
   "d4 e6 c4 Bb4+": {"t": "The Kangaroo: the bishop checks at once.", "sq": ["e1"], "ar": ["b4e1"]},
   "d4 e6 c4 Bb4+ Nc3": {"t": "Blocks the check and develops.", "sq": ["c3"]}
 }

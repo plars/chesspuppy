@@ -65,18 +65,27 @@ test('notes: text and board marks', () => {
   assert.match(noteProblem({ t: 'x', extra: 1 }), /unknown/);
 });
 
-test('notes: a family with a notes file has a note for every move its drill uses', () => {
-  const common = JSON.parse(fs.readFileSync('data/notes/common.json'));
-  const groups = d.groupOpenings(d.listOpenings(book));
-  for (const f of files.filter((x) => x !== 'common')) {
-    const notes = { ...common, ...JSON.parse(fs.readFileSync(`data/notes/${f}.json`)) };
-    const root = groups.find((g) => slugOf(g.name) === f).root;
-    const missing = new Set();
+test('notes: every drill can load its notes, and a family with a file has them all', () => {
+  // A drill loads common.json, its own family's file and the files of the openings named along its lines
+  // (as app.js startDrill does); a note kept anywhere else is never shown.
+  const all = Object.fromEntries(files.map((f) => [f, JSON.parse(fs.readFileSync(`data/notes/${f}.json`))]));
+  for (const g of d.groupOpenings(d.listOpenings(book))) {
+    const f = slugOf(g.name);
+    const missing = new Set(), elsewhere = new Set();
     for (const side of ['white', 'black']) {
-      for (const v of d.variationsIn(book, root.path, side, false)) {
-        for (let i = 1; i <= v.path.length; i++) if (!notes[d.keyOf(v.path.slice(0, i))]) missing.add(d.keyOf(v.path.slice(0, i)));
+      const vars = d.variationsIn(book, g.root.path, side, false);
+      const loaded = ['common', f, ...[...d.groupsAlong(book, vars.map((v) => v.path))].map(slugOf)];
+      const own = Object.assign({}, ...loaded.map((x) => all[x] ?? {}));
+      for (const v of vars) {
+        for (let i = 1; i <= v.path.length; i++) {
+          const k = d.keyOf(v.path.slice(0, i));
+          if (own[k]) continue;
+          if (files.some((o) => all[o][k])) elsewhere.add(k);
+          else missing.add(k);
+        }
       }
     }
-    assert.deepEqual([...missing], [], `${f}: moves without a note`);
+    assert.deepEqual([...elsewhere], [], `${g.name}: notes in a file its drill doesn't load, move them to common.json`);
+    if (all[f]) assert.deepEqual([...missing], [], `${f}: moves without a note`);
   }
 });
