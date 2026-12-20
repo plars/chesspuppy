@@ -94,7 +94,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 #openings .help button { width: auto; border: 1px solid var(--line); border-radius: 6px; }
 #openings .variation button { padding-left: 2rem; font-size: .95rem; }
 #openings .more { padding: .4rem 0 .4rem 2rem; font-size: .9rem; }
-#openings button, #weak button, #my-openings button {
+#openings button, #weak button, #my-openings button, #history button {
   width: 100%; justify-content: space-between; gap: 1rem; text-align: left;
   border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
 }
@@ -114,8 +114,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 
 .bar { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 .bar h2 { margin: 0; }
-#weak .line, #my-openings .line { display: block; color: var(--muted); font-size: .9rem; }
-#my-openings { list-style: none; padding: 0; margin: 0; }
+#weak .line, #my-openings .line, #history .line { display: block; color: var(--muted); font-size: .9rem; }
+#my-openings, #history { list-style: none; padding: 0; margin: 0; }
 #my-openings button > span:first-child { flex: 1; }
 #my-openings .meter { max-width: 20rem; margin-top: .35rem; }
 /* Progress page: rank card, stat tiles, mastery ladder */

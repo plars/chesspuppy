@@ -7,6 +7,7 @@ import * as fav from './lib/favorites.js?v=dev';
 import { ABOUT } from './lib/about.js?v=dev';
 import * as st from './lib/stats.js?v=dev';
 import * as streak from './lib/streak.js?v=dev';
+import * as hist from './lib/history.js?v=dev';
 import { explainMove } from './lib/explain.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
@@ -88,6 +89,8 @@ const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSy
 
 // Moves played per local day, for streaks; seeded from saved progress for players from before streaks existed.
 let days = JSON.parse(store.get('days') ?? 'null') ?? streak.seedFromProgress(progress);
+// The last variations played to the end, for the Progress page (see lib/history.js). Synced in settings.
+let history = hist.mergeHistory(JSON.parse(store.get('history') ?? '[]'), []);
 /** Count one move played now (right, wrong or hinted) toward today's streak. */
 function countMove() {
   days = streak.bump(days, Date.now());
@@ -501,7 +504,7 @@ function show(view) {
   h.focus({ preventScroll: true });
 }
 
-function startDrill(o, color) {
+function startDrill(o, color, pick = null) {
   root = opening = o;
   tree = o.tree ?? book;
   played = new Set();
@@ -514,7 +517,7 @@ function startDrill(o, color) {
   $('about').open = false;
   $('about-name').textContent = d.groupOf(o.name);
   $('about-text').textContent = about ?? '';
-  newLine();
+  newLine(false, pick);
 }
 
 function subtitleText(eco) {
@@ -759,6 +762,11 @@ function step() {
       + `${m.weak ? ` Watch ${weakMove(target.path, m.weak)}: you missed it.` : ''}`;
     if (!celebrated) {
       celebrated = true;
+      const key = tree.k ? `${tree.k} ${d.keyOf(target.path)}` : d.keyOf(target.path);
+      history = hist.addRun(history, { id: `${side} ${key}`, t: Date.now(), name: target.name, side, key,
+        root: root.key ?? d.keyOf(root.path), fill: Math.round(m.fill * 100) / 100, weak: !!m.weak });
+      store.set('history', JSON.stringify(history));
+      scheduleSync();
       celebrate(m.fill ? 'Variation complete! 🎉' : 'Walkthrough complete! 🎉', `${target.name}\n${how.replace(/^Walkthrough done\. /, '')}`);
     }
     return setStatus(`${deviation}End of variation: ${target.name}\n${how}\n${singleLine()
@@ -1020,6 +1028,8 @@ function renderProgress() {
     }));
   }
 
+  renderHistory();
+
   const weak = d.weakPositions(progress).map((w) => ({ ...w, ...lookup(d.keyOf(w.path)) }));
   if (!weak.length) {
     const li = document.createElement('li');
@@ -1045,6 +1055,44 @@ function renderProgress() {
     return li;
   }));
 }
+/** "5 min ago", "3 h ago", "yesterday", or a date: when a run in the history was played. */
+function ago(t, now = Date.now()) {
+  const min = Math.round((now - t) / 60000);
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  if (min < 24 * 60) return `${Math.round(min / 60)} h ago`;
+  const days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+  return days === 1 ? 'yesterday' : new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
+/** Progress page: the last variations played to the end; each one drills that variation again. */
+function renderHistory() {
+  if (!history.length) {
+    const li = document.createElement('li');
+    li.className = 'muted';
+    li.textContent = 'Play a variation to the end and it shows up here.';
+    return $('history').replaceChildren(li);
+  }
+  $('history').replaceChildren(...history.map((h) => {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = '<span><span class="name"></span><span class="line"></span></span><span class="eco"></span>';
+    btn.querySelector('.name').textContent = h.name;
+    btn.querySelector('.line').textContent = `as ${h.side} · ${ago(h.t)}`;
+    btn.querySelector('.eco').textContent = `${pct(h.fill)} mastered${h.weak ? ' · missed a move' : ''}`;
+    btn.title = `Practice ${h.name} again`;
+    btn.onclick = () => {
+      const at = lookup(h.key); // its tree and moves (trick keys carry their prefix)
+      const o = openingByKey.get(h.root);
+      if (o && d.keyOf(at.path).startsWith(d.keyOf(o.path))) return startDrill(o, h.side, { name: h.name, eco: at.eco, path: at.path });
+      startDrill({ name: at.name || h.name, eco: at.eco, path: at.path, tree: at.tree, key: at.tree === book ? undefined : '' }, h.side);
+    };
+    li.append(btn);
+    return li;
+  }));
+}
+
 $('next').onclick = () => newLine();
 $('restart').onclick = () => newLine(true);
 
@@ -1133,6 +1181,11 @@ async function sync() {
     // Favorites ride along in the settings column but merge per opening, so stars from two devices combine.
     const favs = fav.mergeFavorites(favorites, data?.settings?.favorites);
     const mergedDays = streak.mergeDays(days, data?.settings?.days); // per day, like favorites
+    const mergedHistory = hist.mergeHistory(history, data?.settings?.history);
+    if (!hist.sameHistory(mergedHistory, history)) {
+      history = mergedHistory;
+      store.set('history', JSON.stringify(history));
+    }
     let changedHere = false;
     if (!streak.sameDays(mergedDays, days)) {
       days = mergedDays;
@@ -1154,9 +1207,10 @@ async function sync() {
     if (settings !== local) { applySettings(settings); changedHere = true; }
     if (changedHere && !$('picker').hidden) renderList();
     if (!data || countChanged(merged, data.progress) || (data.settings?.t ?? 0) !== settings.t
-      || !fav.sameFavorites(favs, data.settings?.favorites) || !streak.sameDays(mergedDays, data.settings?.days)) {
+      || !fav.sameFavorites(favs, data.settings?.favorites) || !streak.sameDays(mergedDays, data.settings?.days)
+      || !hist.sameHistory(mergedHistory, data.settings?.history)) {
       const { error: upErr } = await sb.from('user_data').upsert({
-        user_id: session.user.id, site: SITE, progress: merged, settings: { ...settings, favorites: favs, days: mergedDays },
+        user_id: session.user.id, site: SITE, progress: merged, settings: { ...settings, favorites: favs, days: mergedDays, history: mergedHistory },
         updated_at: new Date().toISOString(),
       });
       if (upErr) throw upErr;
