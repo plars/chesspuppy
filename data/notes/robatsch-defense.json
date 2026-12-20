@@ -1,0 +1,7 @@
+{
+  "d4 d6 Nf3 g6": {"t": "Prepares ...Bg7.", "sq": ["g7"]},
+  "d4 d6 Nf3 g6 c4": {"t": "Takes more space.", "sq": ["d5"]},
+  "d4 d6 Nf3 g6 c4 Bg7": {"t": "The bishop aims at d4 along the long diagonal.", "sq": ["d4"]},
+  "d4 d6 Nf3 g6 c4 Bg7 e4": {"t": "Builds a big pawn center.", "sq": ["e4", "d4"]},
+  "d4 d6 Nf3 g6 c4 Bg7 e4 Bg4": {"t": "Pins the knight that defends d4.", "sq": ["f3"], "ar": ["g4f3"]}
+}

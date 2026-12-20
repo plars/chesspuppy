@@ -1,0 +1,5 @@
+{
+  "d4 Nf6 c4 c5": {"t": "Hits d4 at once, Benoni style.", "sq": ["d4"], "ar": ["c5d4"]},
+  "d4 Nf6 c4 c5 d5": {"t": "Gains space instead of trading.", "sq": ["d5"]},
+  "d4 Nf6 c4 c5 d5 Ne4": {"t": "The Vulture: the knight jumps into e4 and eyes c3, d2 and f2.", "sq": ["e4"]}
+}

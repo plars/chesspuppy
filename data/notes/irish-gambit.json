@@ -1,0 +1,5 @@
+{
+  "e4 e5 Nf3 Nc6 Nxe5": {"t": "The Irish Gambit: White gives a knight for a pawn, hoping for a big center.", "sq": ["e5"]},
+  "e4 e5 Nf3 Nc6 Nxe5 Nxe5": {"t": "Black takes: White is a piece down for a pawn.", "sq": ["e5"]},
+  "e4 e5 Nf3 Nc6 Nxe5 Nxe5 d4": {"t": "Attacks the knight and builds the center.", "sq": ["e5"], "ar": ["d4e5"]}
+}

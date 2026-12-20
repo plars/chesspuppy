@@ -1,0 +1,8 @@
+{
+  "e4 g6": {"t": "The Modern Defense: Black prepares ...Bg7 and lets White build a center.", "sq": ["g7"]},
+  "e4 g6 d4": {"t": "Takes the full center.", "sq": ["d4", "e4"]},
+  "e4 g6 d4 Bg7": {"t": "The bishop takes the long diagonal, aiming at d4.", "sq": ["d4"], "ar": ["g7d4"]},
+  "e4 g6 d4 Bg7 Nc3": {"t": "Develops and defends e4.", "sq": ["e4"]},
+  "e4 g6 d4 Bg7 Nc3 c5": {"t": "The Pterodactyl idea: Black hits d4 at once, backed by the bishop.", "sq": ["d4"], "ar": ["c5d4"]},
+  "e4 g6 d4 Bg7 Nc3 c5 Be3": {"t": "Defends d4 with the bishop.", "sq": ["d4"]}
+}

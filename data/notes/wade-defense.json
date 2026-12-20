@@ -1,5 +1,4 @@
 {
-  "d4 d6 Nf3": {"t": "Develops and covers e5.", "sq": ["e5"]},
   "d4 d6 Nf3 Bg4": {"t": "The Wade Defense: the bishop develops before ...e6 or ...e5.", "sq": ["f3"], "ar": ["g4f3"]},
   "d4 d6 Nf3 Bg4 c4": {"t": "Takes space; the b7-pawn has lost its bishop guard.", "sq": ["b7"]},
   "d4 d6 Nf3 Bg4 c4 Nd7": {"t": "Develops and supports ...e5.", "sq": ["e5"]},

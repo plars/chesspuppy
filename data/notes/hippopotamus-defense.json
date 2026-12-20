@@ -1,0 +1,7 @@
+{
+  "e4 Nh6": {"t": "The knight goes to the rim, heading for f7 after ...f6.", "sq": ["h6"]},
+  "e4 Nh6 d4": {"t": "Takes the full center.", "sq": ["d4"]},
+  "e4 Nh6 d4 g6": {"t": "Prepares ...Bg7.", "sq": ["g7"]},
+  "e4 Nh6 d4 g6 c4": {"t": "Takes even more space.", "sq": ["d5"]},
+  "e4 Nh6 d4 g6 c4 f6": {"t": "The Hippopotamus setup: Black keeps every pawn on the first three ranks and waits.", "sq": ["f7"]}
+}

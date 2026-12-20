@@ -1,0 +1,9 @@
+{
+  "d4 Nc6": {"t": "Develops and presses on d4.", "sq": ["d4"], "ar": ["c6d4"]},
+  "d4 Nc6 d5": {"t": "Gains space and attacks the knight.", "sq": ["c6"], "ar": ["d5c6"]},
+  "d4 Nc6 d5 Nb8": {"t": "The knight goes home.", "sq": ["b8"]},
+  "d4 Nc6 d5 Nb8 e4": {"t": "Takes the full center, two moves ahead in development.", "sq": ["e4"]},
+  "d4 Nc6 d5 Nb8 e4 Nf6": {"t": "Develops and attacks e4.", "sq": ["e4"], "ar": ["f6e4"]},
+  "d4 Nc6 d5 Nb8 e4 Nf6 e5": {"t": "Attacks the knight and gains even more space.", "sq": ["f6"], "ar": ["e5f6"]},
+  "d4 Nc6 d5 Nb8 e4 Nf6 e5 Ng8": {"t": "Both knights are back home: the Zaire setup.", "sq": ["g8"]}
+}
