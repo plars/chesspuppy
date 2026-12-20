@@ -1,0 +1,8 @@
+{
+  "d3 c5": {"t": "Takes space and controls d4.", "sq": ["d4"]},
+  "d3 c5 Nc3": {"t": "Develops and controls d5 and e4.", "sq": ["d5"]},
+  "d3 c5 Nc3 Nc6": {"t": "Develops and controls d4.", "sq": ["d4"]},
+  "d3 c5 Nc3 Nc6 g3": {"t": "Prepares Bg2 for pressure on the long diagonal.", "sq": ["g2"]},
+  "d3 g6": {"t": "Prepares ...Bg7.", "sq": ["g7"]},
+  "d3 g6 g4": {"t": "An early flank push that takes space and keeps Black's knight off f5 and h5.", "sq": ["g4"]}
+}

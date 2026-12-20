@@ -1,0 +1,9 @@
+{
+  "e4 e5 d4 exd4": {"t": "Black takes.", "sq": ["d4"]},
+  "e4 e5 d4 exd4 c3": {"t": "The Danish Gambit: White offers a second pawn for fast development.", "sq": ["d4"]},
+  "e4 e5 d4 exd4 c3 dxc3": {"t": "Black takes again.", "sq": ["c3"]},
+  "e4 e5 d4 exd4 c3 dxc3 Bc4": {"t": "White offers a third pawn: the bishop aims at f7.", "sq": ["f7"], "ar": ["c4f7"]},
+  "e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2": {"t": "Black takes a third pawn with an attack on the c1-bishop.", "sq": ["c1"], "ar": ["b2c1"]},
+  "e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2": {"t": "White recaptures: two bishops now rake Black's kingside.", "sq": ["g7", "f7"], "ar": ["b2g7"]},
+  "e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 Bb4+": {"t": "Develops with check and prepares to give material back for safety.", "sq": ["e1"], "ar": ["b4e1"]}
+}

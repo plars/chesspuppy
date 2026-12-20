@@ -1,8 +1,23 @@
 {
+  "d3": {"t": "The Mieses Opening: a modest pawn move that opens the c1-bishop and keeps e4 for later.", "sq": ["e4"]},
+  "d3 e5": {"t": "Black takes the center White left open.", "sq": ["e5"]},
+  "d3 e5 Nd2": {"t": "The Valencia setup: the knight backs up e4 and keeps the c-pawn free.", "sq": ["e4"]},
+  "d4": {"t": "Takes the center with the queen's pawn, opening the c1-bishop. The pawn is already defended by the queen.", "sq": ["e5", "c5"]},
+  "d4 Nf6": {"t": "Develops and stops e4 for now.", "sq": ["e4"]},
+  "d4 Nf6 c4": {"t": "Takes space and controls d5, the main line against Indian defenses.", "sq": ["d5"]},
+  "d4 b6": {"t": "The English Defense: Black prepares ...Bb7 to attack the center from the side.", "sq": ["b7"]},
+  "d4 b6 c4": {"t": "Takes more central space.", "sq": ["d5"]},
+  "d4 d5": {"t": "Black claims an equal share of the center and keeps White's e-pawn from reaching e4 easily.", "sq": ["e4", "c4"]},
+  "d4 d5 Nc3": {"t": "Develops and prepares e4, blocking the c-pawn.", "sq": ["e4"]},
+  "d4 d6": {"t": "Supports ...e5 and keeps Black's setup flexible.", "sq": ["e5"]},
+  "d4 d6 c4": {"t": "Takes space and controls d5.", "sq": ["d5"]},
   "e4": {"t": "Takes a share of the center and opens lines for the queen and the light-squared bishop.", "sq": ["d5", "f5"]},
+  "e4 d6": {"t": "The Pirc: Black lets White build a center and plans to attack it later with pieces and pawns.", "sq": ["e5"]},
+  "e4 d6 d4": {"t": "Takes the full center.", "sq": ["d4", "e4"]},
+  "e4 d6 d4 Nf6": {"t": "Develops and attacks e4.", "sq": ["e4"], "ar": ["f6e4"]},
+  "e4 d6 d4 Nf6 Nc3": {"t": "Defends e4 with the knight.", "sq": ["e4"]},
   "e4 e5": {"t": "Black claims the center too, covering d4 and f4.", "sq": ["d4", "f4"]},
   "e4 e5 Nf3": {"t": "Develops with a threat: the knight attacks the pawn on e5.", "sq": ["e5"], "ar": ["f3e5"]},
-  "d4": {"t": "Takes the center with the queen's pawn, opening the c1-bishop. The pawn is already defended by the queen.", "sq": ["e5", "c5"]},
-  "d4 d5": {"t": "Black claims an equal share of the center and keeps White's e-pawn from reaching e4 easily.", "sq": ["e4", "c4"]},
-  "e4 e5 Nf3 Nc6": {"t": "Defends e5 while developing, and keeps an eye on d4.", "sq": ["e5", "d4"]}
+  "e4 e5 Nf3 Nc6": {"t": "Defends e5 while developing, and keeps an eye on d4.", "sq": ["e5", "d4"]},
+  "e4 e5 d4": {"t": "Opens the center at once.", "sq": ["e5"], "ar": ["d4e5"]}
 }

@@ -1,0 +1,9 @@
+{
+  "e4 e5 Nf3 d5": {"t": "The Elephant Gambit: Black hits e4 and offers the e5-pawn.", "sq": ["e4"], "ar": ["d5e4"]},
+  "e4 e5 Nf3 d5 Nxe5": {"t": "White takes e5.", "sq": ["e5"]},
+  "e4 e5 Nf3 d5 Nxe5 dxe4": {"t": "Black takes e4.", "sq": ["e4"]},
+  "e4 e5 Nf3 d5 Nxe5 dxe4 Bc4": {"t": "The bishop aims at f7 together with the knight.", "sq": ["f7"], "ar": ["c4f7"]},
+  "e4 e5 Nf3 d5 Nxe5 dxe4 Bc4 Qg5": {"t": "The queen attacks the knight on e5 and the g2-pawn.", "sq": ["e5", "g2"], "ar": ["g5g2"]},
+  "e4 e5 Nf3 d5 exd5": {"t": "White takes.", "sq": ["d5"]},
+  "e4 e5 Nf3 d5 exd5 e4": {"t": "Advances with tempo, attacking the knight.", "sq": ["f3"], "ar": ["e4f3"]}
+}

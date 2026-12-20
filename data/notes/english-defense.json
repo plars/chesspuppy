@@ -1,0 +1,5 @@
+{
+  "d4 b6 c4 Bb7": {"t": "The bishop takes the long diagonal, aiming at e4 and g2.", "sq": ["e4"], "ar": ["b7e4"]},
+  "d4 b6 c4 Bb7 Nc3": {"t": "Develops and backs up e4.", "sq": ["e4"]},
+  "d4 b6 c4 Bb7 Nc3 e5": {"t": "A pawn offer: Black hits d4 and opens the long diagonal further.", "sq": ["d4"], "ar": ["e5d4"]}
+}

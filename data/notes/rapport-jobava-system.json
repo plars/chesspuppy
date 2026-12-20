@@ -1,0 +1,4 @@
+{
+  "d4 d5 Nc3 e6": {"t": "Backs up d5 and opens the f8-bishop.", "sq": ["d5"]},
+  "d4 d5 Nc3 e6 Bf4": {"t": "The Jobava setup: the bishop goes to f4, with Nb5 ideas against c7.", "sq": ["c7"], "ar": ["f4c7"]}
+}
