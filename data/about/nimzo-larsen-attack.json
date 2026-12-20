@@ -1,0 +1,14 @@
+{
+  "Nimzo-Larsen Attack: Classical Variation": "1...d5 takes the center. White aims the b2-bishop at e5 and plays e3, c4 or f4 later.",
+  "Nimzo-Larsen Attack: Graz Attack": "White plays Ba3 instead of Bb2, offering to trade the dark-squared bishops.",
+  "Nimzo-Larsen Attack: Dutch Variation": "1...f5 is a Dutch setup against the b3-fianchetto, aiming to control e4.",
+  "Nimzo-Larsen Attack: Ringelbach Gambit": "After ...f5 Bb2 e6, White plays e4, offering a pawn to open lines for the b2-bishop.",
+  "Nimzo-Larsen Attack: English Variation": "1...c5 leads to English-like positions where White's b2-bishop fights for d4 and e5.",
+  "Nimzo-Larsen Attack: Indian Variation": "1...Nf6 develops and keeps options for ...d5, ...g6 or ...e6, waiting for White's plan.",
+  "Nimzo-Larsen Attack: Spike Variation": "After ...Nf6 Bb2 g6, White pushes g4, a sharp move that chases the knight.",
+  "Nimzo-Larsen Attack: Modern Variation": "1...e5 takes the center and challenges the b2-bishop at once. The most popular reply.",
+  "Nimzo-Larsen Attack: Pachman Gambit": "After ...e5 Bb2 Nc6, White plays f4, offering a pawn to open lines for the bishop.",
+  "Nimzo-Larsen Attack: Polish Variation": "1...b5 copies White's queenside idea and prepares ...Bb7 to fight on the long diagonal.",
+  "Nimzo-Larsen Attack: Symmetrical Variation": "1...b6 copies White, a mirror fianchetto where both bishops fight for the long diagonal.",
+  "Nimzo-Larsen Attack: Norfolk Gambit": "After Nf3 d5 b3 c5, White plays e4, offering a pawn to open lines for the bishops."
+}
