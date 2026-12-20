@@ -432,6 +432,11 @@ const DEVIATION_CHANCE = 0.35; // per opponent move that has other book replies
 // Saved as 'surprises' before the setting was renamed: read that if there's no new value yet.
 $('deviations').checked = (store.get('deviations') ?? store.get('surprises')) === 'on';
 $('alternatives').checked = store.get('alternatives') === 'on';
+// Board labels: on unless turned off; drawn by chessground, placed outside the board by style.css.
+const applyCoords = () => document.querySelector('.board-wrap').classList.toggle('coords', $('coords').checked);
+$('coords').checked = store.get('coords') !== 'off';
+applyCoords();
+$('coords').onchange = () => { store.set('coords', $('coords').checked ? 'on' : 'off'); applyCoords(); touchSettings(); };
 /** Whether variations named after the user's own alternative book moves are drilled (see d.bookMoves). */
 const mine = () => $('alternatives').checked;
 $('alternatives').onchange = () => {
@@ -1084,7 +1089,7 @@ function touchSettings() {
   scheduleSync();
 }
 const localSettings = () => ({
-  side: sidePref, hints: $('hints').checked ? 'on' : 'off', deviations: $('deviations').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
+  side: sidePref, hints: $('hints').checked ? 'on' : 'off', deviations: $('deviations').checked ? 'on' : 'off', alternatives: mine() ? 'on' : 'off', coords: $('coords').checked ? 'on' : 'off', collapsed: [...collapsed], t: Number(store.get('settingsT') ?? 0),
 });
 function applySettings(s) {
   if (['auto', 'white', 'black'].includes(s.side)) sidePref = s.side;
@@ -1092,11 +1097,13 @@ function applySettings(s) {
   const dev = s.deviations ?? s.surprises; // 'surprises' in settings synced before the rename
   if (dev === 'on' || dev === 'off') $('deviations').checked = dev === 'on';
   if (s.alternatives === 'on' || s.alternatives === 'off') $('alternatives').checked = s.alternatives === 'on';
+  if (s.coords === 'on' || s.coords === 'off') { $('coords').checked = s.coords === 'on'; applyCoords(); }
   if (Array.isArray(s.collapsed)) { collapsed.clear(); for (const l of s.collapsed) collapsed.add(l); }
   store.set('side', sidePref);
   store.set('hints', $('hints').checked ? 'on' : 'off');
   store.set('deviations', $('deviations').checked ? 'on' : 'off');
   store.set('alternatives', mine() ? 'on' : 'off');
+  store.set('coords', $('coords').checked ? 'on' : 'off');
   store.set('collapsed', JSON.stringify([...collapsed]));
   store.set('settingsT', String(s.t));
   for (const r of document.querySelectorAll('input[name=side]')) r.checked = r.value === sidePref;
