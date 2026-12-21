@@ -411,18 +411,24 @@ function startEl() {
     b.onclick = onclick;
     return b;
   };
+  const due = d.dueReview(book, groups, progress, Date.now(), mine());
+  const reviewCard = () => due.items.length && card('↻ Review due',
+    `${plural(due.due, 'move')} across ${plural(due.items.length, 'variation')} · ${plural(due.openings, 'opening')}`,
+    () => startReview('picker'), 'review');
   if (last) {
     const h = history[0];
     const what = h.name === last.name ? '' : `${d.shortName(h.name, last.name)} · `;
     sec.classList.add('resume');
     sec.append(card(`▶ Continue: ${last.name}`, `${what}${h.fill ? `${Math.round(h.fill * 100)}% mastered` : 'walked through once'} · as ${Cap(h.side)}`,
       () => startDrill(last, h.side), 'go'));
+    if (due.items.length) sec.append(reviewCard());
   } else {
     sec.innerHTML = '<h2>New here? Start with one of these</h2>';
     sec.append(...STARTERS.map((x) => {
       const g = groups.find((y) => y.name === x.name);
       return g && card(x.name, x.line, () => startDrill(g.root, x.color));
     }).filter(Boolean));
+    if (due.items.length) sec.append(reviewCard());
     sec.append(Object.assign(document.createElement('p'), { className: 'muted small',
       textContent: 'Or pick any opening below. Tap the i beside a name to read about it first.' }));
   }
@@ -541,6 +547,7 @@ let pendingMove; // timer for the opponent's delayed reply
 let replay = []; // opponent moves to repeat after "Start over"
 let announce = ''; // the opponent's last move in words, e.g. "Black played 2... Nc6.", for the status (read by screen readers)
 let played = new Set(); // variations started this drill session, by key
+let review = null; // due review session: { items, i, from } (see startReview)
 let target; // the variation this run heads for, { name, eco, path }; its path always extends `path`
 const DEVIATION_CHANCE = 0.35; // per opponent move that has other book replies
 
@@ -557,7 +564,7 @@ const mine = () => $('alternatives').checked;
 $('alternatives').onchange = () => {
   store.set('alternatives', mine() ? 'on' : 'off');
   touchSettings();
-  if (chess && !$('drill').hidden) newLine(); // a drill on screen starts over with the new variation list
+  if (chess && !$('drill').hidden) newLine(false, review && review.items[review.i].pick); // a drill on screen starts over with the new variation list
   if (!$('picker').hidden) renderList(); // variation counts change
 };
 $('deviations').onchange = () => { store.set('deviations', $('deviations').checked ? 'on' : 'off'); touchSettings(); };
@@ -648,7 +655,8 @@ function show(view) {
   if (stop !== null && stopAt(stop).view !== view) endTour(); // left the tour's screen, e.g. by picking an opening
 }
 
-function startDrill(o, color, pick = null) {
+function startDrill(o, color, pick = null, keepReview = false) {
+  if (!keepReview) review = null;
   root = opening = o;
   tree = o.tree ?? book;
   played = new Set();
@@ -705,6 +713,41 @@ function chooseTarget(from) {
 let celebrated = false; // this run's end was celebrated already (step can run again at the end)
 let runCounted = false; // this run's first move was counted already (see countEvent)
 let runStart = null; // { key, fill }: the target's mastery when the run began, for the change shown at the end
+/** Due review across openings: drill each variation the queue picked, then go back to where it started. */
+function startReview(from) {
+  const { items } = d.dueReview(book, groups, progress, Date.now(), mine());
+  if (!items.length) {
+    if (from === 'progress') { renderProgress(); show('progress'); } else renderList();
+    return;
+  }
+  review = { items, i: 0, from };
+  startReviewItem();
+}
+function startReviewItem() {
+  const item = review.items[review.i];
+  startDrill(item.opening.root, item.side, item.pick, true);
+}
+function finishReview() {
+  const from = review.from;
+  review = null;
+  if (from === 'progress') { renderProgress(); show('progress'); } else { show('picker'); renderList(); }
+  window.scrollTo(0, 0);
+}
+function nextVariation() {
+  if (!review) return newLine();
+  if (review.i + 1 < review.items.length) { review.i++; return startReviewItem(); }
+  finishReview();
+}
+/** Label for the "Next" button: walks the review's due variations, or the opening's variations. */
+function nextLabel() {
+  if (review) {
+    const left = review.items.length - review.i - 1;
+    return left ? `Next due (${left} left)` : 'Finish review';
+  }
+  return singleLine() ? 'Drill again' : 'Next variation';
+}
+/** Whether this run can be repeated with a button (single-variation openings use "Next" for that instead). */
+const canRepeat = () => !singleLine() || !!review;
 function newLine(again = false, pick = null) {
   hideCelebration();
   celebrated = false;
@@ -725,9 +768,9 @@ function newLine(again = false, pick = null) {
   announce = '';
   $('moves').textContent = '';
   $('hint-text').textContent = '';
-  $('next').textContent = singleLine() ? 'Drill again' : 'Next variation';
+  $('next').textContent = nextLabel();
   $('next').classList.remove('go');
-  $('restart').hidden = singleLine(); // "Drill again" already does this
+  $('restart').hidden = !canRepeat(); // "Drill again" already repeats a single-variation opening
   step();
 }
 
@@ -800,7 +843,7 @@ function renderLines() {
     if (said.length) btn.querySelector('.nm').after(Object.assign(document.createElement('span'),
       { className: 'sr-only', textContent: ` (${said.join(', ')})` }));
     // Drill this variation now; "Next variation" then carries on through the whole opening.
-    btn.onclick = () => { opening = root; newLine(false, item === root ? null : item); };
+    btn.onclick = () => { review = null; opening = root; newLine(false, item === root ? null : item); };
     return btn;
   };
   const build = (item, movesFrom) => {
@@ -900,7 +943,8 @@ function render(userTurn) {
   renderDrillStar();
   updateNav();
   $('subtitle').textContent = subtitleText(eco || root.eco, name);
-  $('target').textContent = `Goal: ${target.name === root.name ? target.name : d.shortName(target.name, root.name)}`;
+  const goal = `Goal: ${target.name === root.name ? target.name : d.shortName(target.name, root.name)}`;
+  $('target').textContent = review ? `Review ${review.i + 1} of ${review.items.length} · ${goal}` : goal;
   $('due').textContent = varSummary(d.variationsIn(tree, opening.path, side, mine()), side).replace(/^ · /, `${opening.name}: `);
 }
 
@@ -949,11 +993,18 @@ function step() {
         scheduleSync();
         countEvent('drill_finish');
       }
-      celebrate(m.fill ? 'Variation complete! 🎉' : 'Walkthrough complete! 🎉', `${target.name}\n${how.replace(/^Walkthrough done\. /, '')}`);
+      const title = review && review.i + 1 === review.items.length ? 'Review complete! 🎉'
+        : m.fill ? 'Variation complete! 🎉' : 'Walkthrough complete! 🎉';
+      celebrate(title, `${target.name}\n${how.replace(/^Walkthrough done\. /, '')}`);
     }
-    return setStatus(`${deviation}End of variation: ${target.name}\n${how}\n${singleLine()
-      ? 'It\'s the only variation here: "Drill again" repeats it.'
-      : '"Next variation" moves on; "Start over" repeats this one.'}`, 'end');
+    const tips = review
+      ? review.i + 1 < review.items.length
+        ? '"Next due" moves on; "Start over" repeats this one.'
+        : '"Finish review" ends the review; "Start over" repeats this one.'
+      : singleLine()
+        ? 'It\'s the only variation here: "Drill again" repeats it.'
+        : '"Next variation" moves on; "Start over" repeats this one.';
+    return setStatus(`${deviation}End of variation: ${target.name}\n${how}\n${tips}`, 'end');
   }
   render(userTurn);
   $('hint-btn').disabled = !userTurn;
@@ -962,7 +1013,9 @@ function step() {
     hinted = false;
     // First time through a variation (not every move of it played yet): hints on, with the moves explained.
     // The tour shows them too: it talks about them.
-    const fresh = stop !== null || !$('hints').checked && !d.variationState(tree, target.path, side, P(), Date.now()).learned;
+    // A review hints only the moves never played: a hinted move isn't graded, so a due one would stay due.
+    const fresh = stop !== null || !$('hints').checked && (review ? !P()[d.keyOf(path)]
+      : !d.variationState(tree, target.path, side, P(), Date.now()).learned);
     // Keep a deviation callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'deviation') {
       const ok = $('status').className === 'good' ? `${statusText()}\n` : '';
@@ -973,7 +1026,7 @@ function step() {
   }
   const planned = target.path[path.length];
   const san = d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]
-    || (!inTrunk() && $('deviations').checked
+    || (!review && !inTrunk() && $('deviations').checked // a deviation would leave the due moves behind
       && d.deviationMove(node, path, planned, side, P(), Date.now(), DEVIATION_CHANCE))
     || planned;
   pendingPlay = () => { pendingPlay = null; play(san, planned); };
@@ -1275,7 +1328,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' && !$('nav-fwd').disabled) { e.preventDefault(); navForward(); }
 });
 
-$('back').onclick = () => { show('picker'); renderList(); };
+$('back').onclick = () => { review = null; show('picker'); renderList(); };
 $('progress-back').onclick = $('back').onclick;
 $('rank-btn').onclick = () => { renderProgress(); show('progress'); window.scrollTo(0, 0); };
 
@@ -1391,6 +1444,13 @@ function renderProgress() {
     return tile;
   }));
 
+  const due = d.dueReview(book, groups, progress, Date.now(), mine());
+  $('review-due').hidden = !due.items.length;
+  if (due.items.length) {
+    $('review-due').textContent = `↻ Review ${plural(due.due, 'due move')} across ${plural(due.items.length, 'variation')}`;
+    $('review-due').onclick = () => startReview('progress');
+  }
+
   // Nudge toward the opening closest to being mastered (ops is sorted by mastery, highest first).
   const goal = ops.find((o) => o.fill < MASTERED);
   $('nudge').hidden = !goal;
@@ -1503,7 +1563,7 @@ function renderHistory() {
   }));
 }
 
-$('next').onclick = () => newLine();
+$('next').onclick = nextVariation;
 $('restart').onclick = () => newLine(true);
 
 // ---------- End-of-variation celebration over the board ----------
@@ -1513,7 +1573,7 @@ const CONFETTI = ['#f2c040', '#66bb6a', '#42a5f5', '#ef5350', '#ab47bc', '#ff8a5
 function celebrate(title, text) {
   cel.querySelector('.big').textContent = title;
   cel.querySelector('.sub').textContent = text;
-  cel.querySelector('.again').hidden = singleLine(); // Next already says "Drill again"
+  cel.querySelector('.again').hidden = !canRepeat(); // Next already says "Drill again"
   cel.querySelector('.next').textContent = $('next').textContent;
   cel.querySelector('.confetti').replaceChildren(...Array.from({ length: 48 }, (_, i) => {
     const bit = document.createElement('i');

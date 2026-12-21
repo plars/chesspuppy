@@ -247,3 +247,41 @@ C60\tShort\t1. e4 e5 2. Nf3 Nc6 3. Bb5`));
   assert.deepEqual(names(), ['Short', 'Long']);
   assert.deepEqual(d.drillOrder(t, [], 'white').map((v) => v.name), ['Short', 'Long']); // the panel's order matches
 });
+
+test('due review collects due positions across openings, without repeating shared moves', () => {
+  const t = buildTree(parseTsv(`eco\tname\tpgn
+C50\tItalian Game\t1. e4 e5 2. Nf3 Nc6 3. Bc4
+C50\tItalian Game: Giuoco Piano\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3
+C50\tItalian Game: Two Knights Defense\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6
+D10\tSlav Defense\t1. d4 d5 2. c4 c6`));
+  const groups = d.groupOpenings(d.listOpenings(t));
+  const ok = d.grade(undefined, true, 0);
+  const later = ok.due + 1000;
+  const progress = Object.fromEntries(['', 'e4 e5', 'e4 e5 Nf3 Nc6', 'e4 e5 Nf3 Nc6 Bc4 Bc5'].map((k) => [k, ok]));
+  const r = d.dueReview(t, groups, progress, later);
+  assert.equal(r.due, 4);
+  assert.equal(r.openings, 1);
+  assert.deepEqual(r.items.map((i) => [i.opening.name, i.side, i.pick.name, i.due]),
+    [['Italian Game', 'white', 'Italian Game: Giuoco Piano', 4]]);
+  // the line already played wins over one with new moves, and over one that leaves it with another move of yours
+  const played = { 'e4 e5 Nf3 Nc6': ok, 'e4 e5 Nf3 Nc6 Bc4 Nf6': d.seenWithHint(undefined, 0) };
+  const t2 = buildTree(parseTsv(`eco\tname\tpgn
+C50\tItalian Game\t1. e4 e5 2. Nf3 Nc6 3. Bc4
+C50\tItalian Game: Giuoco Piano\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3
+C50\tItalian Game: Two Knights Defense\t1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5
+C44\tPachman Gambit\t1. e4 e5 2. Nf3 Nc6 3. b4`));
+  assert.deepEqual(d.dueReview(t2, d.groupOpenings(d.listOpenings(t2)), played, later).items.map((i) => i.pick.name),
+    ['Italian Game: Two Knights Defense']);
+  // nothing due yet before the wait is up
+  assert.deepEqual(d.dueReview(t, groups, progress, ok.due - 1), { items: [], due: 0, openings: 0 });
+  // hinted, future and missed entries don't count as due reviews
+  const hinted = d.seenWithHint(undefined, 0);
+  const future = d.grade(undefined, true, later);
+  const missed = d.grade(d.grade(undefined, true, 0), false, later);
+  assert.equal(d.dueReview(t, groups, { 'e4 e5': hinted, e4: future, '': missed }, later).due, 0);
+  // the same opening practiced as Black is reviewed as Black
+  const black = d.dueReview(t, groups, { d4: ok, 'd4 d5 c4': ok }, later);
+  assert.equal(black.due, 2);
+  assert.deepEqual(black.items.map((i) => [i.opening.name, i.side, i.pick.name, i.due]),
+    [['Slav Defense', 'black', 'Slav Defense', 2]]);
+});

@@ -163,7 +163,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 .tile { display: flex; flex-direction: column; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: 10px; }
 .tile strong { font-size: 1.6rem; }
 .tile span { color: var(--muted); font-size: .9rem; }
-.nudge { width: 100%; margin-top: .75rem; justify-content: flex-start; text-align: left; border-color: var(--accent); }
+.nudge, .review-cta { width: 100%; margin-top: .75rem; justify-content: flex-start; text-align: left; border-color: var(--accent); }
+.review-cta { font-weight: 600; }
 .ladder { display: flex; height: 1rem; border-radius: 1rem; overflow: hidden; background: rgb(127 127 127 / .25); }
 .ladder-legend { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; padding: 0; margin: .6rem 0; }
 .ladder-legend li { display: flex; align-items: center; gap: .4rem; }
@@ -453,10 +454,13 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
 @media (min-width: 701px) { .start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 .6rem; }
   .start h2, .start p { grid-column: 1 / -1; } .start-btn.go { grid-column: 1 / 2; } }
 #back { white-space: nowrap; }
-/* Returning player: one slim line, the detail cut short if it doesn't fit. */
-.start.resume { display: block; margin: .25rem 0 1rem; }
+/* Returning player: slim lines, the detail cut short if it doesn't fit. */
+.start.resume { display: flex; flex-direction: column; gap: .5rem; margin: .25rem 0 1rem; }
 #openings .start.resume .start-btn { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: .6rem; min-height: 44px;
   padding: .45rem .9rem; margin: 0; white-space: nowrap; overflow: hidden; }
+#openings .start-btn.review { border-color: var(--accent); }
+.start-btn.review strong { color: var(--accent); }
+@media (min-width: 701px) { .start:not(.resume) .start-btn.review { grid-column: 1 / -1; } }
 #openings .start.resume .start-btn strong { font-size: 1rem; flex: none; }
 #openings .start.resume .start-btn span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 /* Openings list: the top bar, "Play as" and the search box stay put; only the list under them scrolls. */
