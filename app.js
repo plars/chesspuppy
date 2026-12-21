@@ -11,6 +11,7 @@ import * as hist from './lib/history.js?v=dev';
 import * as notes from './lib/notes.js?v=dev';
 import { nameProblem, tidyName, MAX as NAME_MAX } from './lib/names.js?v=dev';
 import { explainMove } from './lib/explain.js?v=dev';
+import * as search from './lib/search.js?v=dev';
 
 const $ = (id) => document.getElementById(id);
 const book = await (await fetch('data/tree.json?v=dev')).json();
@@ -435,9 +436,64 @@ function startEl() {
   return sec;
 }
 
+/** Set the hint under the search box, adding the "Play as" note when a side is forced. */
+function setListHint(text) {
+  let t = text;
+  if (sidePref !== 'auto') {
+    const other = sidePref === 'white' ? 'Black' : 'White';
+    t += `${t ? ' ' : ''}Playing ${Cap(sidePref)} in every opening: rows marked "you face it" are ${other}'s`
+      + ` openings, so the app plays them and you learn ${Cap(sidePref)}'s replies.`;
+  }
+  $('hint').textContent = t.trim();
+  $('hint').hidden = !$('hint').textContent; // no empty gap under the search box
+}
+
+/** Search by moves (e.g. "1.e4 c5 2.Nf3"): the opening reached here and the named lines below it. */
+const MAX_MOVE_VARIATIONS = 10;
+function renderMoveResults(found) {
+  if (!found) {
+    $('openings').replaceChildren();
+    return setListHint('No book line starts with these moves.');
+  }
+  const named = found.named && openingByKey.get(d.keyOf(found.named.path));
+  // A deeper node sometimes repeats the family's own name; the opening reached already stands for the family.
+  const below = found.below.filter((o) => !named || o.name !== d.familyOf(named.name))
+    .sort((a, b) => (d.nodeAt(book, b.path).g ?? 0) - (d.nodeAt(book, a.path).g ?? 0)); // most played first
+  const rows = [];
+  if (named) rows.push(openingRow(named, named.name, 'match'));
+  for (const o of below.slice(0, MAX_MOVE_VARIATIONS)) {
+    rows.push(openingRow(o, d.shortName(o.name, found.named?.name ?? o.name), 'variation'));
+  }
+  if (below.length > MAX_MOVE_VARIATIONS) {
+    const more = document.createElement('li');
+    more.className = 'variation muted more';
+    more.textContent = `${below.length - MAX_MOVE_VARIATIONS} more. Add a move to narrow it down.`;
+    rows.push(more);
+  }
+  let info = `Moves: ${d.formatLine(found.path)}`;
+  if (named) info += named.path.length === found.path.length ? ` · ${named.name}` : ` · after ${named.name}`;
+  else if (below.length) info += ` · ${plural(below.length, 'named opening')} below`;
+  setListHint(info);
+  if (rows.length) {
+    const sec = document.createElement('section');
+    sec.dataset.sec = 'moves';
+    sec.className = 'move-search';
+    const h = document.createElement('h3');
+    h.textContent = 'Openings after these moves';
+    const ul = document.createElement('ul');
+    ul.append(...rows);
+    sec.append(h, ul);
+    $('openings').replaceChildren(sec);
+  } else $('openings').replaceChildren();
+}
+
 /** Families in ECO sections; a search shows matching families, or the matching variations under their family. */
 function renderList() {
-  const q = $('search').value.trim().toLowerCase();
+  const rawQ = $('search').value.trim();
+  const tokens = rawQ && search.parseMoves(rawQ);
+  const found = tokens && search.searchByMoves(book, openings, tokens);
+  if (found || tokens?.length > 1) return renderMoveResults(found); // one unknown move may be half an ECO code: "C5"
+  const q = rawQ.toLowerCase();
   const hit = (o) => o.name.toLowerCase().includes(q) || o.eco.toLowerCase().startsWith(q);
   const sections = new Map();
   let families = 0, variations = 0;
@@ -464,16 +520,9 @@ function renderList() {
     .flatMap((t) => [openingRow(t.attack, t.attack.name), openingRow(t.defend, t.defend.name)]);
   const favRows = fav.favoriteKeys(favorites).map((k) => openingByKey.get(k)).filter((o) => o && (!q || hit(o)))
     .map((o) => openingRow(o, o.name));
-  $('hint').textContent = !q ? ''
+  setListHint(!q ? ''
     : families ? `${families} famil${families === 1 ? 'y' : 'ies'}${variations ? `, ${variations} variation${variations === 1 ? '' : 's'}` : ''}`
-      : trickRows.length ? `${trickRows.length / 2} trick opening${trickRows.length === 2 ? '' : 's'}` : 'No matches.';
-  if (sidePref !== 'auto') {
-    const other = sidePref === 'white' ? 'Black' : 'White';
-    $('hint').textContent += ` Playing ${Cap(sidePref)} in every opening: rows marked "you face it" are ${other}'s`
-      + ` openings, so the app plays them and you learn ${Cap(sidePref)}'s replies.`;
-  }
-  $('hint').textContent = $('hint').textContent.trim();
-  $('hint').hidden = !$('hint').textContent; // no empty gap under the search box
+      : trickRows.length ? `${trickRows.length / 2} trick opening${trickRows.length === 2 ? '' : 's'}` : 'No matches.');
   $('openings').replaceChildren(
     ...(q ? [] : [startEl()]),
     ...(favRows.length ? [favoritesEl(favRows, !!q)] : []),
