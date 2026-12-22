@@ -443,6 +443,7 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
 /* Top of the openings list: continue, or first openings for someone new. */
 .start { margin: .5rem 0 1.25rem; }
 .start h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
+.start h2 + p { margin: -.35rem 0 .6rem; }
 #openings .start-btn { display: flex; border: 1px solid var(--line); flex-direction: column; align-items: flex-start; gap: .15rem; width: 100%;
   margin-bottom: .5rem; padding: .7rem 1rem; text-align: left; border-radius: 10px; }
 .start-btn strong { font-size: 1.1rem; }
@@ -465,3 +466,21 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
   margin-top: -.5rem; }
 .picker-head #hint { margin: 0 0 .25rem; }
 :root:has(#picker:not([hidden])) { scroll-padding-top: calc(var(--topbar-h, 0px) + var(--head-h, 0px) + .5rem); }
+
+/* First-visit tour: the pup's speech bubble sits over the drill's title, right above the board, and covers no square. */
+.tip { position: absolute; bottom: calc(100% + 10px); left: 0; right: 0; z-index: 5; display: flex; gap: .7rem; align-items: flex-start;
+  padding: .6rem .8rem; border: 2px solid #f2c040; border-radius: 12px; background: var(--bg); box-shadow: 0 6px 20px rgb(0 0 0 / .3); }
+.tip::after { content: ''; position: absolute; bottom: -9px; left: 1.6rem; width: 14px; height: 14px; transform: rotate(45deg);
+  background: var(--bg); border: solid #f2c040; border-width: 0 2px 2px 0; }
+.tip img { flex: none; }
+.tip > div { flex: 1; min-width: 0; }
+.tip p { margin: 0; }
+.tip .head { display: flex; gap: .6rem; align-items: baseline; }
+.tip .head strong { flex: 1; }
+.tip .count { font-size: .85rem; white-space: nowrap; }
+.tip button { position: relative; min-height: 0; padding: .1rem .6rem; font-size: .85rem; white-space: nowrap; }
+.tip button::after { content: ''; position: absolute; inset: -.6rem; } /* finger-sized hit area */
+#drill[data-tip="2"] #status, #drill[data-tip="3"] .move-nav button, #drill[data-tip="4"] #target {
+  outline: 3px solid #f2c040; outline-offset: 4px; border-radius: 6px; }
+#drill[data-tip="3"] .move-nav button { outline-offset: 0; }
+@media (max-width: 420px) { .tip { gap: .5rem; padding: .5rem .6rem; } .tip img { width: 36px; height: auto; } }

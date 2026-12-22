@@ -141,6 +141,11 @@ const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSy
 let days = JSON.parse(store.get('days') ?? 'null') ?? streak.seedFromProgress(progress);
 // The last variations played to the end, for the Progress page (see lib/history.js). Synced in settings.
 let history = hist.mergeHistory(JSON.parse(store.get('history') ?? '[]'), []);
+// First-visit tour: 'on' until it's finished or skipped. The start card opens it, the tips run in the drill (see showTip).
+let tour = store.get('tour') ?? (Object.keys(progress).length || history.length ? 'done' : 'on');
+let tip = 0; // the tip showing, or the next one to show
+const setTour = (v) => { tour = v; store.set('tour', v); };
+setTour(tour); // so a reload in the middle of the tour, with some progress by then, still has it
 /** Count one move played now (right, wrong or hinted) toward today's streak. */
 function countMove() {
   days = streak.bump(days, Date.now());
@@ -406,14 +411,16 @@ function startEl() {
     b.onclick = onclick;
     return b;
   };
-  if (last) {
+  if (last && tour !== 'on') {
     const h = history[0];
     const what = h.name === last.name ? '' : `${d.shortName(h.name, last.name)} · `;
     sec.classList.add('resume');
     sec.append(card(`▶ Continue: ${last.name}`, `${what}${h.fill ? `${Math.round(h.fill * 100)}% mastered` : 'walked through once'} · as ${Cap(h.side)}`,
       () => startDrill(last, h.side), 'go'));
   } else {
-    sec.innerHTML = '<h2>New here? Start with one of these</h2>';
+    sec.innerHTML = tour === 'on'
+      ? '<h2>Learn openings by playing them</h2><p>Pick one to start. You\'ll get a few quick tips as you play.</p>'
+      : '<h2>New here? Start with one of these</h2>';
     sec.append(...STARTERS.map((x) => {
       const g = groups.find((y) => y.name === x.name);
       return g && card(x.name, x.line, () => startDrill(g.root, x.color));
@@ -492,6 +499,16 @@ $('export').onclick = () => {
   URL.revokeObjectURL(a.href);
 };
 $('import-btn').onclick = () => $('import').click();
+$('menu-tour').onclick = () => {
+  $('menu').hidePopover();
+  setTour('on');
+  tip = 0;
+  hideTip();
+  $('search').value = ''; // the start card is left out while searching
+  show('picker');
+  renderList();
+  window.scrollTo(0, 0);
+};
 $('menu-backup').onclick = () => { $('menu').hidePopover(); openAccount(); };
 $('import').onchange = async (e) => {
   const file = e.target.files[0];
@@ -911,6 +928,7 @@ function step() {
   // Done at the variation's end, after your reply if it ends on the opponent's move and the book has one.
   if (!node.c || path.length > target.path.length || (path.length === target.path.length && !userTurn)) {
     render(false);
+    hideTip();
     $('hint-btn').disabled = true;
     $('moves').textContent = '';
     $('hint-text').textContent = '';
@@ -952,7 +970,8 @@ function step() {
       setStatus(`${ok}${announce ? `${announce}${announce.endsWith('\n') ? '' : '\n'}` : ''}Your move.`, ok ? 'good' : '');
     }
     announce = '';
-    return showHint(fresh);
+    showHint(fresh);
+    return showTip();
   }
   const planned = target.path[path.length];
   const san = d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]
@@ -1018,6 +1037,7 @@ function onUserMove(orig, dest) {
     $('hint-text').textContent = '';
     lastMove = [m.from, m.to];
     path.push(m.san);
+    if (!$('tip').hidden) tip++; // each tip lasts one move
     cg.setAutoShapes(lastNoteShapes());
     if (path.length <= target.path.length && m.san !== target.path[path.length - 1]) {
       target = chooseTarget(path);
@@ -1043,6 +1063,40 @@ function onUserMove(orig, dest) {
   render(true);
   cg.setAutoShapes(arrowsFor(allowed));
 }
+
+/*
+ * The tour's tips: one per move of yours, over the board's title, so it's learned by playing and never blocks
+ * a move. style.css outlines what each tip is about, from #drill's data-tip.
+ */
+const TIPS = [
+  () => (hinted ? ['Follow the green arrow', 'Drag the piece, or tap it and then its new square.']
+    : ['Your move', 'Play the next move of the opening. Stuck? Tap Hint.']),
+  () => ['Learn the reasons', 'The yellow box gives the reason for each move.'],
+  () => ['Look back', '◀ ▶ step through the moves. Stuck? ▶ plays yours for you.'],
+  () => ['Finish and repeat', 'The next time there are no arrows. What you remember builds mastery.'],
+];
+/** On your turn: show the current tip, or end the tour after the last one. */
+function showTip() {
+  if (tour !== 'on') return;
+  if (tip >= TIPS.length) return endTour();
+  const [title, text] = TIPS[tip]();
+  $('tip').querySelector('strong').textContent = title;
+  $('tip').querySelector('.text').textContent = text;
+  $('tip').querySelector('.count').textContent = `${tip + 1} of ${TIPS.length}`;
+  $('tip-end').textContent = tip === TIPS.length - 1 ? 'Got it' : 'Skip';
+  $('tip').hidden = false;
+  $('drill').dataset.tip = tip + 1;
+}
+// Declarations, not consts: called from code above this part of the module.
+function hideTip() {
+  $('tip').hidden = true;
+  delete $('drill').dataset.tip;
+}
+function endTour() {
+  setTour('done');
+  hideTip();
+}
+$('tip-end').onclick = endTour;
 
 /*
  * Move review: ◀ steps back through the moves played this run, ▶ forward again. ▶ at the current position
@@ -1464,6 +1518,7 @@ async function sync() {
       if (!$('drill').hidden) renderDrillStar();
     }
     if (countChanged(merged, progress)) {
+      if (!Object.keys(progress).length) endTour(); // a new device for someone who has played before
       progress = merged;
       store.set('progress', JSON.stringify(progress));
       renderRankBtn();
