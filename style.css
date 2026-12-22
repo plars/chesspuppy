@@ -443,7 +443,6 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
 /* Top of the openings list: continue, or first openings for someone new. */
 .start { margin: .5rem 0 1.25rem; }
 .start h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
-.start h2 + p { margin: -.35rem 0 .6rem; }
 #openings .start-btn { display: flex; border: 1px solid var(--line); flex-direction: column; align-items: flex-start; gap: .15rem; width: 100%;
   margin-bottom: .5rem; padding: .7rem 1rem; text-align: left; border-radius: 10px; }
 .start-btn strong { font-size: 1.1rem; }
@@ -467,20 +466,31 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
 .picker-head #hint { margin: 0 0 .25rem; }
 :root:has(#picker:not([hidden])) { scroll-padding-top: calc(var(--topbar-h, 0px) + var(--head-h, 0px) + .5rem); }
 
-/* First-visit tour: the pup's speech bubble sits over the drill's title, right above the board, and covers no square. */
-.tip { position: absolute; bottom: calc(100% + 10px); left: 0; right: 0; z-index: 5; display: flex; gap: .7rem; align-items: flex-start;
-  padding: .6rem .8rem; border: 2px solid #f2c040; border-radius: 12px; background: var(--bg); box-shadow: 0 6px 20px rgb(0 0 0 / .3); }
-.tip::after { content: ''; position: absolute; bottom: -9px; left: 1.6rem; width: 14px; height: 14px; transform: rotate(45deg);
-  background: var(--bg); border: solid #f2c040; border-width: 0 2px 2px 0; }
-.tip img { flex: none; }
-.tip > div { flex: 1; min-width: 0; }
-.tip p { margin: 0; }
-.tip .head { display: flex; gap: .6rem; align-items: baseline; }
-.tip .head strong { flex: 1; }
-.tip .count { font-size: .85rem; white-space: nowrap; }
-.tip button { position: relative; min-height: 0; padding: .1rem .6rem; font-size: .85rem; white-space: nowrap; }
-.tip button::after { content: ''; position: absolute; inset: -.6rem; } /* finger-sized hit area */
-#drill[data-tip="2"] #status, #drill[data-tip="3"] .move-nav button, #drill[data-tip="4"] #target {
-  outline: 3px solid #f2c040; outline-offset: 4px; border-radius: 6px; }
-#drill[data-tip="3"] .move-nav button { outline-offset: 0; }
-@media (max-width: 420px) { .tip { gap: .5rem; padding: .5rem .6rem; } .tip img { width: 36px; height: auto; } }
+/* The tour: the pup's speech bubble, placed by app.js (placeTour), and a yellow outline on what it's about. */
+.tour { position: fixed; inset: auto; margin: 0; width: min(25rem, calc(100vw - 16px)); gap: .7rem; padding: .6rem .8rem; overflow: visible;
+  border: 2px solid #f2c040; border-radius: 12px; background: var(--bg); color: var(--fg); text-align: left; font-size: 1rem;
+  box-shadow: 0 6px 24px rgb(0 0 0 / .45); }
+.tour:popover-open { display: flex; align-items: flex-start; }
+.tour::after { content: ''; position: absolute; left: 1.6rem; width: 14px; height: 14px; transform: rotate(45deg);
+  background: var(--bg); border: 0 solid #f2c040; }
+.tour[data-side=""]::after { content: none; }
+.tour[data-side="above"]::after { bottom: -9px; border-width: 0 2px 2px 0; }
+.tour[data-side="below"]::after { top: -9px; border-width: 2px 0 0 2px; }
+.tour img { flex: none; width: 49px; height: auto; margin: 0; }
+.tour > div { flex: 1; min-width: 0; }
+.tour p { margin: 0; }
+.tour .foot { display: flex; align-items: center; gap: .5rem; margin-top: .3rem; font-size: .9rem; }
+.tour button { position: relative; min-height: 30px; padding: 0 .75rem; font-size: .9rem; white-space: nowrap; }
+.tour button::after { content: ''; position: absolute; inset: -.5rem -.25rem; } /* finger-sized hit area */
+#tour-skip { padding: 0 .25rem; border: 0; color: var(--muted); text-decoration: underline; margin-right: auto; }
+#tour-count { margin-right: .25rem; }
+#tour-skip[hidden] ~ #tour-back { margin-left: auto; }
+.tour .go { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+[data-tour] { outline: 3px solid #f2c040 !important; outline-offset: 3px; border-radius: 6px; }
+.move-nav button[data-tour] { outline-offset: 0; }
+#openings .start-btn.tour-btn { grid-column: 1 / -1; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: .6rem; }
+#openings .tour-btn strong { flex: none; }
+/* The bubble sits above the sign-in window and says what its intro says. */
+#sign-in-dialog:has(.tour) { margin-top: 190px; }
+#sign-in-dialog:has(.tour) > img, #sign-in-dialog:has(.tour) > h2 + p { display: none; }
+@media (max-width: 420px) { .tour { gap: .5rem; padding: .5rem .6rem; } .tour img { width: 36px; } }

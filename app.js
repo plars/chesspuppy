@@ -141,9 +141,9 @@ const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSy
 let days = JSON.parse(store.get('days') ?? 'null') ?? streak.seedFromProgress(progress);
 // The last variations played to the end, for the Progress page (see lib/history.js). Synced in settings.
 let history = hist.mergeHistory(JSON.parse(store.get('history') ?? '[]'), []);
-// First-visit tour: 'on' until it's finished or skipped. The start card opens it, the tips run in the drill (see showTip).
+// The site tour (see goTo): 'on', for someone new, until it's finished or skipped.
 let tour = store.get('tour') ?? (Object.keys(progress).length || history.length ? 'done' : 'on');
-let tip = 0; // the tip showing, or the next one to show
+let tourDrill = false; // the tour has a line on the board to come back to
 const setTour = (v) => { tour = v; store.set('tour', v); };
 setTour(tour); // so a reload in the middle of the tour, with some progress by then, still has it
 /** Count one move played now (right, wrong or hinted) toward today's streak. */
@@ -418,9 +418,8 @@ function startEl() {
     sec.append(card(`▶ Continue: ${last.name}`, `${what}${h.fill ? `${Math.round(h.fill * 100)}% mastered` : 'walked through once'} · as ${Cap(h.side)}`,
       () => startDrill(last, h.side), 'go'));
   } else {
-    sec.innerHTML = tour === 'on'
-      ? '<h2>Learn openings by playing them</h2><p>Pick one to start. You\'ll get a few quick tips as you play.</p>'
-      : '<h2>New here? Start with one of these</h2>';
+    sec.innerHTML = `<h2>${tour === 'on' ? 'Learn openings by playing them' : 'New here? Start with one of these'}</h2>`;
+    if (tour === 'on') sec.append(card('▶ Take the tour', 'About a minute', () => goTo(0), 'go tour-btn'));
     sec.append(...STARTERS.map((x) => {
       const g = groups.find((y) => y.name === x.name);
       return g && card(x.name, x.line, () => startDrill(g.root, x.color));
@@ -501,12 +500,8 @@ $('export').onclick = () => {
 $('import-btn').onclick = () => $('import').click();
 $('menu-tour').onclick = () => {
   $('menu').hidePopover();
-  setTour('on');
-  tip = 0;
-  hideTip();
-  const [first] = STARTERS; // straight to a board: on the list, nothing would seem to happen
-  startDrill(groups.find((g) => g.name === first.name).root, first.color);
-  window.scrollTo(0, 0);
+  tourDrill = false;
+  goTo(0);
 };
 $('menu-backup').onclick = () => { $('menu').hidePopover(); openAccount(); };
 $('import').onchange = async (e) => {
@@ -651,6 +646,11 @@ function show(view) {
   const h = $(view).querySelector('h1, h2');
   h.tabIndex = -1;
   h.focus({ preventScroll: true });
+  // Someone new picking an opening starts the tour at the board; leaving the tour's screen ends it.
+  if (stop === null ? tour === 'on' && view === 'drill' : stopAt(stop).view !== view) {
+    if (view === 'drill' && !stop) goTo(1);
+    else endTour();
+  }
 }
 
 function startDrill(o, color, pick = null) {
@@ -927,7 +927,6 @@ function step() {
   // Done at the variation's end, after your reply if it ends on the opponent's move and the book has one.
   if (!node.c || path.length > target.path.length || (path.length === target.path.length && !userTurn)) {
     render(false);
-    hideTip();
     $('hint-btn').disabled = true;
     $('moves').textContent = '';
     $('hint-text').textContent = '';
@@ -962,16 +961,15 @@ function step() {
     missed = false;
     hinted = false;
     // First time through a variation (not every move of it played yet): hints on, with the moves explained.
-    // The tour shows them too: its tips are about them.
-    const fresh = tour === 'on' || !$('hints').checked && !d.variationState(tree, target.path, side, P(), Date.now()).learned;
+    // The tour shows them too: it talks about them.
+    const fresh = stop !== null || !$('hints').checked && !d.variationState(tree, target.path, side, P(), Date.now()).learned;
     // Keep a deviation callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'deviation') {
       const ok = $('status').className === 'good' ? `${statusText()}\n` : '';
       setStatus(`${ok}${announce ? `${announce}${announce.endsWith('\n') ? '' : '\n'}` : ''}Your move.`, ok ? 'good' : '');
     }
     announce = '';
-    showHint(fresh);
-    return showTip();
+    return showHint(fresh);
   }
   const planned = target.path[path.length];
   const san = d.keyOf(replay.slice(0, path.length)) === d.keyOf(path) && replay[path.length]
@@ -1037,13 +1035,14 @@ function onUserMove(orig, dest) {
     $('hint-text').textContent = '';
     lastMove = [m.from, m.to];
     path.push(m.san);
-    if (!$('tip').hidden) tip++; // each tip lasts one move
     cg.setAutoShapes(lastNoteShapes());
     if (path.length <= target.path.length && m.san !== target.path[path.length - 1]) {
       target = chooseTarget(path);
       $('moves').textContent += `${$('moves').textContent ? ' · ' : ''}Now heading for ${target.name}.`;
     }
-    return step();
+    step();
+    if (STOPS[stop]?.play) goTo(stop + 1);
+    return;
   }
   chess.undo();
   // Any other move is a miss, even one that's book in another line: it isn't the one being practiced.
@@ -1065,37 +1064,116 @@ function onUserMove(orig, dest) {
 }
 
 /*
- * The tour's tips: one per move of yours, over the board's title, so it's learned by playing and never blocks
- * a move. style.css outlines what each tip is about, from #drill's data-tip.
+ * The tour: one speech bubble that walks through the site, opening each screen it talks about. A stop names its
+ * view, what to outline (`ring`), and where the bubble goes (`at`: the first spot that fits, else the last).
+ * On the board it sits over the title, so it never covers a square.
  */
-const TIPS = [
-  ['Follow the green arrow', 'Drag the piece, or tap it and then its new square.'],
-  ['Learn the reasons', 'The yellow box gives the reason for each move.'],
-  ['Look back', '◀ ▶ step through the moves. Stuck? ▶ plays yours for you.'],
-  ['Finish and repeat', 'The next time there are no arrows. What you remember builds mastery.'],
+const OVER_BOARD = [['#board', 'above']];
+const STOPS = [
+  { view: 'picker', ring: '.picker-head', at: [['.picker-head', 'below']],
+    title: 'Pick an opening', text: 'Search by name or browse the list. Tap ☆ to keep a favorite at the top.' },
+  { view: 'drill', play: true, at: OVER_BOARD, // playing the move goes on to the next stop
+    title: 'Follow the green arrow', text: 'Drag the piece, or tap it and then its new square.' },
+  { view: 'drill', ring: '#status', at: OVER_BOARD,
+    title: 'Learn the reasons', text: 'The yellow box gives the reason for each move.' },
+  { view: 'drill', ring: '.move-nav button', at: OVER_BOARD,
+    title: 'Look back', text: '◀ ▶ step through the moves. Stuck? ▶ plays yours for you.' },
+  { view: 'drill', ring: '#lines', at: [['.lines-head', 'above']],
+    title: 'Learn every line', text: 'The most common lines come first, and a bar shows how well you know each one. Tap a line to play it.' },
+  { view: 'progress', ring: '#rank, #rank-btn', at: [['#rank', 'below']],
+    title: 'Climb the ranks', text: 'Get positions right without hints to climb from Pawn to King. The piece in the top bar opens this page.' },
+  { view: 'progress', ring: '#streak', at: [['#streak', 'below'], ['#streak', 'above']],
+    title: 'Come back tomorrow', text: 'Play a little each day to build a streak. Moves come back for review when you\'re about to forget them.' },
+  { menu: true, ring: '#menu', at: [['#menu', 'below'], ['#menu label:last-of-type', 'below']],
+    title: 'Make it yours', text: 'Keep hints on, turn sounds off, or let the opponent surprise you. ☰ opens this menu.' },
+  { signIn: true, at: [['#sign-in-dialog', 'above']], next: 'Not now',
+    title: 'Keep your progress', text: 'Sign in for free: your progress follows you to every device, and clearing this browser won\'t lose it. '
+      + 'Everything works without an account too.' },
+  { view: 'drill', at: OVER_BOARD, next: 'Start playing',
+    title: 'Your turn', text: 'Finish this line, then repeat it without arrows. To see the tour again, open ☰.' },
 ];
-/** On your turn: show the current tip, or end the tour after the last one. */
-function showTip() {
-  if (tour !== 'on') return;
-  if (tip >= TIPS.length) return endTour();
-  const [title, text] = TIPS[tip];
-  $('tip').querySelector('strong').textContent = title;
-  $('tip').querySelector('.text').textContent = text;
-  $('tip').querySelector('.count').textContent = `${tip + 1} of ${TIPS.length}`;
-  $('tip-end').textContent = tip === TIPS.length - 1 ? 'Got it' : 'Skip';
-  $('tip').hidden = false;
-  $('drill').dataset.tip = tip + 1;
+const SIGNED_IN = { ring: '#nav-account', at: [['#nav-account', 'below']],
+  title: 'You\'re signed in', text: 'Your progress, favorites and settings follow you to every device where you sign in.' };
+let stop = null; // the stop showing, or null when the tour isn't running
+const stopAt = (n) => (STOPS[n]?.signIn && session ? SIGNED_IN : STOPS[n]);
+
+/** Show stop `n`, opening its screen. */
+function goTo(n) {
+  stop = n;
+  const s = stopAt(n);
+  const bubble = $('tour');
+  closeForTour();
+  if (s.view === 'picker' && $('picker').hidden) { show('picker'); renderList(); }
+  if (s.view === 'progress') { renderProgress(); show('progress'); }
+  if (s.view === 'drill' && $('drill').hidden) {
+    if (tourDrill) show('drill'); // back to the line the tour began
+    else startDrill(groups.find((g) => g.name === STARTERS[0].name).root, STARTERS[0].color);
+  }
+  if (s.view === 'drill') tourDrill = true;
+  if (s.menu) { $('menu').popover = 'manual'; $('menu').showPopover(); } // 'auto' would close on a tap on the bubble
+  if (s.signIn) {
+    setTour('done'); // signing in may leave the page: don't offer the tour again on the way back
+    openSignIn();
+    signInDialog.append(bubble); // a modal dialog blocks everything outside it
+  }
+  $('tour-title').textContent = s.title;
+  $('tour-text').textContent = s.text;
+  $('tour-count').textContent = `${n + 1} of ${STOPS.length}`;
+  $('tour-back').hidden = !n;
+  $('tour-skip').hidden = n === STOPS.length - 1;
+  $('tour-next').textContent = s.next ?? 'Next';
+  if (s.ring) for (const el of document.querySelectorAll(s.ring)) el.dataset.tour = '';
+  bubble.showPopover();
+  if (s.view) window.scrollTo(0, 0);
+  const at = document.querySelector(s.at[0][0]);
+  if (s.view && at.getBoundingClientRect().top > innerHeight * 0.6) at.scrollIntoView({ block: 'center' });
+  for (const [sel] of s.at) tourSizes.observe(document.querySelector(sel));
+  placeTour();
+  $('tour-next').focus({ preventScroll: true });
 }
-// Declarations, not consts: called from code above this part of the module.
-function hideTip() {
-  $('tip').hidden = true;
-  delete $('drill').dataset.tip;
+/** Put away what the last stop opened. */
+function closeForTour() {
+  const bubble = $('tour');
+  if (bubble.matches(':popover-open')) bubble.hidePopover();
+  document.body.append(bubble);
+  tourSizes.disconnect();
+  for (const el of document.querySelectorAll('[data-tour]')) delete el.dataset.tour;
+  if ($('menu').popover === 'manual') { $('menu').hidePopover(); $('menu').popover = 'auto'; }
+  if (signInDialog.open) signInDialog.close();
 }
 function endTour() {
+  stop = null;
   setTour('done');
-  hideTip();
+  closeForTour();
 }
-$('tip-end').onclick = endTour;
+function placeTour() {
+  if (stop === null) return;
+  const bubble = $('tour');
+  const w = bubble.offsetWidth, h = bubble.offsetHeight, gap = 12, edge = 8;
+  let box, side, top;
+  for (const [sel, where] of stopAt(stop).at) {
+    box = document.querySelector(sel).getBoundingClientRect();
+    side = where;
+    top = where === 'above' ? box.top - h - gap : box.bottom + gap;
+    if (top >= edge && top + h <= innerHeight - edge) break;
+  }
+  const fits = Math.max(edge, Math.min(top, innerHeight - h - edge));
+  // On the board, sliding off the top as the page scrolls is right: clamping would cover squares.
+  bubble.style.top = `${stopAt(stop).at === OVER_BOARD ? top : fits}px`;
+  bubble.style.left = `${Math.max(edge, Math.min(box.left, document.documentElement.clientWidth - w - edge))}px`;
+  bubble.dataset.side = fits === top ? side : '';
+}
+const tourSizes = new ResizeObserver(placeTour); // e.g. the sign-in window grows when its buttons load
+window.addEventListener('resize', placeTour);
+window.addEventListener('scroll', placeTour, { passive: true });
+$('tour-back').onclick = () => goTo(stop - 1);
+$('tour-skip').onclick = endTour;
+$('tour-next').onclick = () => {
+  const n = stop;
+  if (n === STOPS.length - 1) return endTour();
+  if (STOPS[n].play) navForward(); // plays the arrow's move, which goes on by itself
+  if (stop === n) goTo(n + 1);
+};
 
 /*
  * Move review: ◀ steps back through the moves played this run, ▶ forward again. ▶ at the current position
@@ -1517,7 +1595,7 @@ async function sync() {
       if (!$('drill').hidden) renderDrillStar();
     }
     if (countChanged(merged, progress)) {
-      if (!Object.keys(progress).length) endTour(); // a new device for someone who has played before
+      if (!Object.keys(progress).length) setTour('done'); // a new device for someone who has played before
       progress = merged;
       store.set('progress', JSON.stringify(progress));
       renderRankBtn();
@@ -1655,6 +1733,7 @@ codeForm.onsubmit = async (e) => {
   if (error) return signInNote(`That code didn't work: ${error.message}`);
   signInDialog.close();
 };
+signInDialog.addEventListener('close', () => { if (stopAt(stop)?.signIn) goTo(stop + 1); }); // the tour goes on
 signInDialog.querySelector('.close').onclick = () => signInDialog.close();
 signInDialog.onclick = (e) => { if (e.target === signInDialog) signInDialog.close(); }; // click on the backdrop
 

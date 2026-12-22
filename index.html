@@ -162,13 +162,6 @@
     </header>
     <div class="layout">
       <div class="board-wrap coords">
-        <div id="tip" class="tip" role="status" hidden>
-          <img src="assets/pup-nav.png?v=dev" alt="" width="49" height="44">
-          <div>
-            <p class="head"><strong></strong><span class="count muted"></span><button id="tip-end" type="button"></button></p>
-            <p class="text"></p>
-          </div>
-        </div>
         <div id="board" class="board" role="img" aria-label="Chessboard"></div>
         <div class="move-nav">
           <button id="nav-back" type="button" aria-label="Previous move" title="Previous move (←)" disabled>◀</button>
@@ -212,5 +205,14 @@
       </section>
     </div>
   </main>
+  <div id="tour" class="tour" popover="manual" role="dialog" aria-labelledby="tour-title" aria-describedby="tour-text">
+    <img src="assets/pup-nav.png?v=dev" alt="" width="49" height="44">
+    <div>
+      <strong id="tour-title"></strong>
+      <p id="tour-text"></p>
+      <p class="foot"><span id="tour-count" class="muted"></span><button id="tour-skip" type="button">Skip</button>
+        <button id="tour-back" type="button">Back</button><button id="tour-next" type="button" class="go"></button></p>
+    </div>
+  </div>
 </body>
 </html>
