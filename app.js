@@ -411,7 +411,7 @@ function startEl() {
     b.onclick = onclick;
     return b;
   };
-  if (last && tour !== 'on') {
+  if (last) {
     const h = history[0];
     const what = h.name === last.name ? '' : `${d.shortName(h.name, last.name)} · `;
     sec.classList.add('resume');
@@ -504,9 +504,8 @@ $('menu-tour').onclick = () => {
   setTour('on');
   tip = 0;
   hideTip();
-  $('search').value = ''; // the start card is left out while searching
-  show('picker');
-  renderList();
+  const [first] = STARTERS; // straight to a board: on the list, nothing would seem to happen
+  startDrill(groups.find((g) => g.name === first.name).root, first.color);
   window.scrollTo(0, 0);
 };
 $('menu-backup').onclick = () => { $('menu').hidePopover(); openAccount(); };
@@ -963,7 +962,8 @@ function step() {
     missed = false;
     hinted = false;
     // First time through a variation (not every move of it played yet): hints on, with the moves explained.
-    const fresh = !$('hints').checked && !d.variationState(tree, target.path, side, P(), Date.now()).learned;
+    // The tour shows them too: its tips are about them.
+    const fresh = tour === 'on' || !$('hints').checked && !d.variationState(tree, target.path, side, P(), Date.now()).learned;
     // Keep a deviation callout; otherwise say what the opponent played (after "Nf3 ✓" if that's showing).
     if ($('status').className !== 'deviation') {
       const ok = $('status').className === 'good' ? `${statusText()}\n` : '';
@@ -1069,17 +1069,16 @@ function onUserMove(orig, dest) {
  * a move. style.css outlines what each tip is about, from #drill's data-tip.
  */
 const TIPS = [
-  () => (hinted ? ['Follow the green arrow', 'Drag the piece, or tap it and then its new square.']
-    : ['Your move', 'Play the next move of the opening. Stuck? Tap Hint.']),
-  () => ['Learn the reasons', 'The yellow box gives the reason for each move.'],
-  () => ['Look back', '◀ ▶ step through the moves. Stuck? ▶ plays yours for you.'],
-  () => ['Finish and repeat', 'The next time there are no arrows. What you remember builds mastery.'],
+  ['Follow the green arrow', 'Drag the piece, or tap it and then its new square.'],
+  ['Learn the reasons', 'The yellow box gives the reason for each move.'],
+  ['Look back', '◀ ▶ step through the moves. Stuck? ▶ plays yours for you.'],
+  ['Finish and repeat', 'The next time there are no arrows. What you remember builds mastery.'],
 ];
 /** On your turn: show the current tip, or end the tour after the last one. */
 function showTip() {
   if (tour !== 'on') return;
   if (tip >= TIPS.length) return endTour();
-  const [title, text] = TIPS[tip]();
+  const [title, text] = TIPS[tip];
   $('tip').querySelector('strong').textContent = title;
   $('tip').querySelector('.text').textContent = text;
   $('tip').querySelector('.count').textContent = `${tip + 1} of ${TIPS.length}`;
