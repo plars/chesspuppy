@@ -63,12 +63,13 @@ the opponent does not always follow the main line, and you must know the book re
    the opening of the last variation played (from the history), or for someone new, three first openings
    (Italian Game as White, Caro-Kann and Slav as Black). A search lists openings whose own name matches first.
    The top bar, "Play as" and the search box stay in place; only the list under them scrolls.
-   **Site tour** (`tour` in localStorage, `on`/`done`, not synced; `STOPS` in app.js): one speech bubble walks through 10
-   stops, opening each screen: the openings list, a first move on the board, the reasons, ◀ ▶, the variations panel, ranks,
-   streaks, the settings menu, the sign-in window (what an account is for; signed in, the account button instead), and
-   back to the board. What it's about is outlined in yellow; Back, Next and Skip; it never covers the board. Someone with
-   no progress is offered it on the start card, and picking an opening instead starts it at the board. Leaving the tour's
-   screen ends it. "Take the tour" in the ☰ menu runs it again. Arrows are on while it runs.
+   **Site tour** (`STOPS` in app.js): one speech bubble walks through 6 stops, opening each screen: the openings list, a
+   first move on the board, the reasons and ◀ ▶, ranks and streaks, the settings menu, and the sign-in window (what an
+   account is for; signed in, the account button instead), then back to the board. What it's about is outlined in yellow;
+   it never covers the board. "Skip tour" is on every stop but the last, whose "Start playing" does the same. It starts by itself once, on the
+   first visit of someone with no progress (`tour` = `done` in localStorage after that, not synced); picking an opening
+   at the first stop carries on with that opening. Leaving the tour's screen ends it. "Take the tour" in the ☰ menu runs
+   it again. Arrows are on while it runs.
 2. **Drill**: each run heads for one named **variation**, shown as "Goal: …" (named relative to the picked opening, which stays the page title; the
    subtitle names the position reached, "Now: Giuoco Piano (C50)"): half-learned
    ones first, then due reviews, then new ones, in the panel's order, without repeating one

@@ -141,11 +141,9 @@ const save = () => { store.set('progress', JSON.stringify(progress)); scheduleSy
 let days = JSON.parse(store.get('days') ?? 'null') ?? streak.seedFromProgress(progress);
 // The last variations played to the end, for the Progress page (see lib/history.js). Synced in settings.
 let history = hist.mergeHistory(JSON.parse(store.get('history') ?? '[]'), []);
-// The site tour (see goTo): 'on', for someone new, until it's finished or skipped.
-let tour = store.get('tour') ?? (Object.keys(progress).length || history.length ? 'done' : 'on');
+// The site tour (see goTo) starts by itself once, on a new player's first visit.
+const firstVisit = store.get('tour') !== 'done' && !Object.keys(progress).length && !history.length;
 let tourDrill = false; // the tour has a line on the board to come back to
-const setTour = (v) => { tour = v; store.set('tour', v); };
-setTour(tour); // so a reload in the middle of the tour, with some progress by then, still has it
 /** Count one move played now (right, wrong or hinted) toward today's streak. */
 function countMove() {
   days = streak.bump(days, Date.now());
@@ -418,8 +416,7 @@ function startEl() {
     sec.append(card(`▶ Continue: ${last.name}`, `${what}${h.fill ? `${Math.round(h.fill * 100)}% mastered` : 'walked through once'} · as ${Cap(h.side)}`,
       () => startDrill(last, h.side), 'go'));
   } else {
-    sec.innerHTML = `<h2>${tour === 'on' ? 'Learn openings by playing them' : 'New here? Start with one of these'}</h2>`;
-    if (tour === 'on') sec.append(card('▶ Take the tour', 'About a minute', () => goTo(0), 'go tour-btn'));
+    sec.innerHTML = '<h2>New here? Start with one of these</h2>';
     sec.append(...STARTERS.map((x) => {
       const g = groups.find((y) => y.name === x.name);
       return g && card(x.name, x.line, () => startDrill(g.root, x.color));
@@ -646,9 +643,9 @@ function show(view) {
   const h = $(view).querySelector('h1, h2');
   h.tabIndex = -1;
   h.focus({ preventScroll: true });
-  // Someone new picking an opening starts the tour at the board; leaving the tour's screen ends it.
-  if (stop === null ? tour === 'on' && view === 'drill' : stopAt(stop).view !== view) {
-    if (view === 'drill' && !stop) goTo(1);
+  // Picking an opening at the tour's first stop goes on to the board; leaving its screen any other way ends it.
+  if (stop !== null && stopAt(stop).view !== view) {
+    if (view === 'drill' && stop === 0) goTo(1);
     else endTour();
   }
 }
@@ -1071,26 +1068,18 @@ function onUserMove(orig, dest) {
 const OVER_BOARD = [['#board', 'above']];
 const STOPS = [
   { view: 'picker', ring: '.picker-head', at: [['.picker-head', 'below']],
-    title: 'Pick an opening', text: 'Search by name or browse the list. Tap ☆ to keep a favorite at the top.' },
+    title: 'Welcome to ChessPuppy', text: 'Learn openings by playing them. Pick one from the list, or search by name.' },
   { view: 'drill', play: true, at: OVER_BOARD, // playing the move goes on to the next stop
     title: 'Follow the green arrow', text: 'Drag the piece, or tap it and then its new square.' },
-  { view: 'drill', ring: '#status', at: OVER_BOARD,
-    title: 'Learn the reasons', text: 'The yellow box gives the reason for each move.' },
-  { view: 'drill', ring: '.move-nav button', at: OVER_BOARD,
-    title: 'Look back', text: '◀ ▶ step through the moves. Stuck? ▶ plays yours for you.' },
-  { view: 'drill', ring: '#lines', at: [['.lines-head', 'above']],
-    title: 'Learn every line', text: 'The most common lines come first, and a bar shows how well you know each one. Tap a line to play it.' },
-  { view: 'progress', ring: '#rank, #rank-btn', at: [['#rank', 'below']],
-    title: 'Climb the ranks', text: 'Get positions right without hints to climb from Pawn to King. The piece in the top bar opens this page.' },
-  { view: 'progress', ring: '#streak', at: [['#streak', 'below'], ['#streak', 'above']],
-    title: 'Come back tomorrow', text: 'Play a little each day to build a streak. Moves come back for review when you\'re about to forget them.' },
+  { view: 'drill', ring: '#status, .move-nav button', at: OVER_BOARD,
+    title: 'Learn the reasons', text: 'Every move is explained. ◀ ▶ take you back for another look.' },
+  { view: 'progress', ring: '#rank, #streak, #rank-btn', at: [['#streak', 'below']],
+    title: 'Climb the ranks', text: 'Get moves right without hints to climb from Pawn to King. Play daily to build a streak.' },
   { menu: true, ring: '#menu', at: [['#menu', 'below'], ['#menu label:last-of-type', 'below']],
-    title: 'Make it yours', text: 'Keep hints on, turn sounds off, or let the opponent surprise you. ☰ opens this menu.' },
-  { signIn: true, at: [['#sign-in-dialog', 'above']], next: 'Not now',
-    title: 'Keep your progress', text: 'Sign in for free: your progress follows you to every device, and clearing this browser won\'t lose it. '
+    title: 'Make it yours', text: 'Keep hints on, turn sounds off, or take this tour again. It\'s all under ☰.' },
+  { signIn: true, at: [['#sign-in-dialog', 'above']], next: 'Start playing',
+    title: 'Keep your progress', text: 'Sign in for free to have it on every device, even if you clear this browser. '
       + 'Everything works without an account too.' },
-  { view: 'drill', at: OVER_BOARD, next: 'Start playing',
-    title: 'Your turn', text: 'Finish this line, then repeat it without arrows. To see the tour again, open ☰.' },
 ];
 const SIGNED_IN = { ring: '#nav-account', at: [['#nav-account', 'below']],
   title: 'You\'re signed in', text: 'Your progress, favorites and settings follow you to every device where you sign in.' };
@@ -1100,6 +1089,7 @@ const stopAt = (n) => (STOPS[n]?.signIn && session ? SIGNED_IN : STOPS[n]);
 /** Show stop `n`, opening its screen. */
 function goTo(n) {
   stop = n;
+  store.set('tour', 'done'); // offered once; the ☰ menu has it from then on
   const s = stopAt(n);
   const bubble = $('tour');
   closeForTour();
@@ -1112,7 +1102,6 @@ function goTo(n) {
   if (s.view === 'drill') tourDrill = true;
   if (s.menu) { $('menu').popover = 'manual'; $('menu').showPopover(); } // 'auto' would close on a tap on the bubble
   if (s.signIn) {
-    setTour('done'); // signing in may leave the page: don't offer the tour again on the way back
     openSignIn();
     signInDialog.append(bubble); // a modal dialog blocks everything outside it
   }
@@ -1143,8 +1132,12 @@ function closeForTour() {
 }
 function endTour() {
   stop = null;
-  setTour('done');
   closeForTour();
+}
+/** Finished or skipped: from the progress page the tour opened, back to the line it began. */
+function leaveTour() {
+  endTour();
+  if (tourDrill && !$('progress').hidden) show('drill');
 }
 function placeTour() {
   if (stop === null) return;
@@ -1167,10 +1160,10 @@ const tourSizes = new ResizeObserver(placeTour); // e.g. the sign-in window grow
 window.addEventListener('resize', placeTour);
 window.addEventListener('scroll', placeTour, { passive: true });
 $('tour-back').onclick = () => goTo(stop - 1);
-$('tour-skip').onclick = endTour;
+$('tour-skip').onclick = leaveTour;
 $('tour-next').onclick = () => {
   const n = stop;
-  if (n === STOPS.length - 1) return endTour();
+  if (n === STOPS.length - 1) return leaveTour();
   if (STOPS[n].play) navForward(); // plays the arrow's move, which goes on by itself
   if (stop === n) goTo(n + 1);
 };
@@ -1595,7 +1588,6 @@ async function sync() {
       if (!$('drill').hidden) renderDrillStar();
     }
     if (countChanged(merged, progress)) {
-      if (!Object.keys(progress).length) setTour('done'); // a new device for someone who has played before
       progress = merged;
       store.set('progress', JSON.stringify(progress));
       renderRankBtn();
@@ -1733,7 +1725,7 @@ codeForm.onsubmit = async (e) => {
   if (error) return signInNote(`That code didn't work: ${error.message}`);
   signInDialog.close();
 };
-signInDialog.addEventListener('close', () => { if (stopAt(stop)?.signIn) goTo(stop + 1); }); // the tour goes on
+signInDialog.addEventListener('close', () => { if (STOPS[stop]?.signIn) leaveTour(); }); // the tour's last stop
 signInDialog.querySelector('.close').onclick = () => signInDialog.close();
 signInDialog.onclick = (e) => { if (e.target === signInDialog) signInDialog.close(); }; // click on the backdrop
 
@@ -1925,3 +1917,4 @@ if (returningUser || params.has('code') || params.has('error')) {
 }
 
 renderList();
+if (firstVisit && !returningUser && !params.has('code') && !params.has('error')) goTo(0);
