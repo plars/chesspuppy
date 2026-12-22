@@ -1081,7 +1081,7 @@ const STOPS = [
     title: 'Keep your progress', text: 'Sign in for free to have it on every device, even if you clear this browser. '
       + 'Everything works without an account too.' },
 ];
-const SIGNED_IN = { ring: '#nav-account', at: [['#nav-account', 'below']],
+const SIGNED_IN = { ring: '#nav-account', at: [['#nav-account', 'below']], next: 'Start playing',
   title: 'You\'re signed in', text: 'Your progress, favorites and settings follow you to every device where you sign in.' };
 let stop = null; // the stop showing, or null when the tour isn't running
 const stopAt = (n) => (STOPS[n]?.signIn && session ? SIGNED_IN : STOPS[n]);
@@ -1153,7 +1153,9 @@ function placeTour() {
   const fits = Math.max(edge, Math.min(top, innerHeight - h - edge));
   // On the board, sliding off the top as the page scrolls is right: clamping would cover squares.
   bubble.style.top = `${stopAt(stop).at === OVER_BOARD ? top : fits}px`;
-  bubble.style.left = `${Math.max(edge, Math.min(box.left, document.documentElement.clientWidth - w - edge))}px`;
+  const left = Math.max(edge, Math.min(box.left, document.documentElement.clientWidth - w - edge));
+  bubble.style.left = `${left}px`;
+  bubble.style.setProperty('--tail', `${Math.max(24, Math.min(box.left - left + Math.min(box.width / 2, 33) - 9, w - 40))}px`);
   bubble.dataset.side = fits === top ? side : '';
 }
 const tourSizes = new ResizeObserver(placeTour); // e.g. the sign-in window grows when its buttons load

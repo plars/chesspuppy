@@ -471,7 +471,7 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
   border: 2px solid #f2c040; border-radius: 12px; background: var(--bg); color: var(--fg); text-align: left; font-size: 1rem;
   box-shadow: 0 6px 24px rgb(0 0 0 / .45); }
 .tour:popover-open { display: flex; align-items: flex-start; }
-.tour::after { content: ''; position: absolute; left: 1.6rem; width: 14px; height: 14px; transform: rotate(45deg);
+.tour::after { content: ''; position: absolute; left: var(--tail); width: 14px; height: 14px; transform: rotate(45deg);
   background: var(--bg); border: 0 solid #f2c040; }
 .tour[data-side=""]::after { content: none; }
 .tour[data-side="above"]::after { bottom: -9px; border-width: 0 2px 2px 0; }
