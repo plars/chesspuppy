@@ -1062,16 +1062,17 @@ function onUserMove(orig, dest) {
 
 /*
  * The tour: one speech bubble that walks through the site, opening each screen it talks about. A stop names its
- * view, what to outline (`ring`), and where the bubble goes (`at`: the first spot that fits, else the last).
+ * view, what to outline (`ring`), and where the bubble goes (`at`: the first spot that fits, else the last; the welcome
+ * has none and is a card mid-screen). The page is dimmed but for `lit`, or what's outlined.
  * On the board it sits over the title, so it never covers a square.
  */
 const OVER_BOARD = [['#board', 'above']];
 const STOPS = [
-  { view: 'picker', ring: '.picker-head', at: [['.picker-head', 'below']],
-    title: 'Welcome to ChessPuppy', text: 'Learn openings by playing them. Pick one from the list, or search by name.' },
-  { view: 'drill', play: true, at: OVER_BOARD, // playing the move goes on to the next stop
+  { view: 'picker', at: [], next: 'Show me around',
+    title: 'Welcome to ChessPuppy!', text: 'Learn chess openings by playing them. Take a quick tour, or skip it and pick an opening.' },
+  { view: 'drill', play: true, lit: '.board-wrap', at: OVER_BOARD, // playing the move goes on to the next stop
     title: 'Follow the green arrow', text: 'Drag the piece, or tap it and then its new square.' },
-  { view: 'drill', ring: '#status, .move-nav button', at: OVER_BOARD,
+  { view: 'drill', ring: '#status, .move-nav button', lit: '.board-wrap, #status', at: OVER_BOARD,
     title: 'Learn the reasons', text: 'Every move is explained. ◀ ▶ take you back for another look.' },
   { view: 'progress', ring: '#rank, #streak, #rank-btn', at: [['#streak', 'below']],
     title: 'Climb the ranks', text: 'Get moves right without hints to climb from Pawn to King. Play daily to build a streak.' },
@@ -1114,9 +1115,10 @@ function goTo(n) {
   if (s.ring) for (const el of document.querySelectorAll(s.ring)) el.dataset.tour = '';
   bubble.showPopover();
   if (s.view) window.scrollTo(0, 0);
-  const at = document.querySelector(s.at[0][0]);
-  if (s.view && at.getBoundingClientRect().top > innerHeight * 0.6) at.scrollIntoView({ block: 'center' });
+  const at = s.at.length && document.querySelector(s.at[0][0]);
+  if (at && s.view && at.getBoundingClientRect().top > innerHeight * 0.6) at.scrollIntoView({ block: 'center' });
   for (const [sel] of s.at) tourSizes.observe(document.querySelector(sel));
+  for (const el of litNow()) tourSizes.observe(el);
   placeTour();
   $('tour-next').focus({ preventScroll: true });
 }
@@ -1139,9 +1141,20 @@ function leaveTour() {
   endTour();
   if (tourDrill && !$('progress').hidden) show('drill');
 }
+const litNow = () => { const s = stopAt(stop), lit = s.lit ?? s.ring; return lit ? [...document.querySelectorAll(lit)] : []; };
 function placeTour() {
   if (stop === null) return;
   const bubble = $('tour');
+  // The dimming is the bubble's ::backdrop, with a hole cut around each thing the stop is about.
+  bubble.style.setProperty('--holes', `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z${litNow().map((el) => {
+    const r = el.getBoundingClientRect(), pad = 6;
+    return `M${r.left - pad} ${r.top - pad}H${r.right + pad}V${r.bottom + pad}H${r.left - pad}Z`;
+  }).join('')}")`);
+  if (!stopAt(stop).at.length) {
+    bubble.style.top = bubble.style.left = '';
+    bubble.dataset.side = 'center';
+    return;
+  }
   const w = bubble.offsetWidth, h = bubble.offsetHeight, gap = 12, edge = 8;
   let box, side, top;
   for (const [sel, where] of stopAt(stop).at) {

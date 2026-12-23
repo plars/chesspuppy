@@ -63,10 +63,10 @@ the opponent does not always follow the main line, and you must know the book re
    the opening of the last variation played (from the history), or for someone new, three first openings
    (Italian Game as White, Caro-Kann and Slav as Black). A search lists openings whose own name matches first.
    The top bar, "Play as" and the search box stay in place; only the list under them scrolls.
-   **Site tour** (`STOPS` in app.js): one speech bubble walks through 6 stops, opening each screen: the openings list, a
+   **Site tour** (`STOPS` in app.js): a welcome card mid-screen, then a speech bubble that opens each screen it talks about (6 stops in all): a
    first move on the board, the reasons and ◀ ▶, ranks and streaks, the settings menu, and the sign-in window (what an
-   account is for; signed in, the account button instead), then back to the board. What it's about is outlined in yellow;
-   it never covers the board. "Skip tour" is on every stop but the last, whose "Start playing" does the same. It starts by itself once, on the
+   account is for; signed in, the account button instead), then back to the board. What it's about is outlined in yellow
+   and the rest of the page is dimmed; the bubble is cream in both themes and never covers the board. "Skip tour" is on every stop but the last, whose "Start playing" does the same. It starts by itself once, on the
    first visit of someone with no progress (`tour` = `done` in localStorage after that, not synced); picking an opening
    at the first stop carries on with that opening. Leaving the tour's screen ends it. "Take the tour" in the ☰ menu runs
    it again. Arrows are on while it runs.

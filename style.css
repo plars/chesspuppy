@@ -469,11 +469,25 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
 /* The tour: the pup's speech bubble, placed by app.js (placeTour), and a yellow outline on what it's about. */
 .tour { position: fixed; inset: auto; margin: 0; width: min(25rem, calc(100vw - 16px)); gap: .7rem; padding: .6rem .8rem; overflow: visible;
   border: 2px solid #f2c040; border-radius: 12px; background: var(--bg); color: var(--fg); text-align: left; font-size: 1rem;
-  box-shadow: 0 6px 24px rgb(0 0 0 / .45); }
+  box-shadow: 0 6px 24px rgb(0 0 0 / .45);
+  /* cream in both themes, so it never looks like part of the page */
+  color-scheme: light; --bg: #fff4d6; --fg: #2a2622; --muted: #665d50; --line: #b9ac91; --accent: #2e7d32; --dim: rgb(0 0 0 / .7); }
+/* Older browsers don't pass variables to ::backdrop: no dimming there, rather than dimming the board too. */
+.tour::backdrop { background: var(--dim, transparent); clip-path: var(--holes); }
+#sign-in-dialog .tour::backdrop { display: none; } /* that window dims the page itself */
+/* The welcome: a card in the middle of the screen. */
+.tour[data-side="center"] { inset: 0; margin: auto; height: fit-content; padding: 1.5rem; text-align: center; font-size: 1.1rem; }
+.tour[data-side="center"]:popover-open { flex-direction: column; align-items: center; }
+.tour[data-side="center"] img { width: 110px; }
+.tour[data-side="center"] strong { font-size: 1.5rem; }
+.tour[data-side="center"] .foot { flex-direction: column-reverse; gap: 1rem; margin-top: 1.2rem; }
+.tour[data-side="center"] #tour-count { display: none; }
+.tour[data-side="center"] #tour-skip { margin: 0; }
+.tour[data-side="center"] .go { min-height: 48px; padding: 0 1.5rem; font-size: 1.1rem; }
 .tour:popover-open { display: flex; align-items: flex-start; }
 .tour::after { content: ''; position: absolute; left: var(--tail); width: 14px; height: 14px; transform: rotate(45deg);
   background: var(--bg); border: 0 solid #f2c040; }
-.tour[data-side=""]::after { content: none; }
+.tour:is([data-side=""], [data-side="center"])::after { content: none; }
 .tour[data-side="above"]::after { bottom: -9px; border-width: 0 2px 2px 0; }
 .tour[data-side="below"]::after { top: -9px; border-width: 2px 0 0 2px; }
 .tour img { flex: none; width: 49px; height: auto; margin: 0; }
