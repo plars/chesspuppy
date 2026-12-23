@@ -1082,11 +1082,11 @@ const STOPS = [
     title: 'Climb the ranks', text: 'Get moves right without hints to climb from Pawn to King. Play daily to build a streak.' },
   { menu: true, ring: '#menu', at: [['#menu', 'below'], ['#menu label:last-of-type', 'below']],
     title: 'Settings', text: 'Keep hints on, turn sounds off, or take this tour again. It\'s all under ☰.' },
-  { signIn: true, at: [['#sign-in-dialog', 'above']], next: 'Pick an opening',
+  { signIn: true, at: [['#sign-in-dialog', 'above']], next: 'Start playing',
     title: 'Keep your progress', text: 'Sign in for free to have it on every device, even if you clear this browser. '
       + 'Everything works without an account too.' },
 ];
-const SIGNED_IN = { ring: '#nav-account', at: [['#nav-account', 'below']], next: 'Pick an opening',
+const SIGNED_IN = { ring: '#nav-account', at: [['#nav-account', 'below']], next: 'Start playing',
   title: 'You\'re signed in', text: 'Your progress, favorites and settings follow you to every device where you sign in.' };
 let stop = null; // the stop showing, or null when the tour isn't running
 const stopAt = (n) => (STOPS[n]?.signIn && session ? SIGNED_IN : STOPS[n]);
