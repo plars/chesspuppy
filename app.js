@@ -146,6 +146,7 @@ const firstVisit = store.get('tour') !== 'done' && !Object.keys(progress).length
 let tourDrill = false; // the tour has a line on the board to come back to
 /** Count one move played now (right, wrong or hinted) toward today's streak. */
 function countMove() {
+  if (stop !== null) return; // the tour's board is a demo
   days = streak.bump(days, Date.now());
   store.set('days', JSON.stringify(days));
 }
@@ -643,11 +644,7 @@ function show(view) {
   const h = $(view).querySelector('h1, h2');
   h.tabIndex = -1;
   h.focus({ preventScroll: true });
-  // Picking an opening at the tour's first stop goes on to the board; leaving its screen any other way ends it.
-  if (stop !== null && stopAt(stop).view !== view) {
-    if (view === 'drill' && stop === 0) goTo(1);
-    else endTour();
-  }
+  if (stop !== null && stopAt(stop).view !== view) endTour(); // left the tour's screen, e.g. by picking an opening
 }
 
 function startDrill(o, color, pick = null) {
@@ -942,10 +939,12 @@ function step() {
     if (!celebrated) {
       celebrated = true;
       const key = tree.k ? `${tree.k} ${d.keyOf(target.path)}` : d.keyOf(target.path);
-      history = hist.addRun(history, { id: `${side} ${key}`, t: Date.now(), name: target.name, side, key,
-        root: root.key ?? d.keyOf(root.path), fill: Math.round(m.fill * 100) / 100, weak: !!m.weak });
-      store.set('history', JSON.stringify(history));
-      scheduleSync();
+      if (stop === null) { // the tour's board is a demo
+        history = hist.addRun(history, { id: `${side} ${key}`, t: Date.now(), name: target.name, side, key,
+          root: root.key ?? d.keyOf(root.path), fill: Math.round(m.fill * 100) / 100, weak: !!m.weak });
+        store.set('history', JSON.stringify(history));
+        scheduleSync();
+      }
       celebrate(m.fill ? 'Variation complete! 🎉' : 'Walkthrough complete! 🎉', `${target.name}\n${how.replace(/^Walkthrough done\. /, '')}`);
     }
     return setStatus(`${deviation}End of variation: ${target.name}\n${how}\n${singleLine()
@@ -1006,6 +1005,13 @@ function arrowsFor(sans, pos = chess) {
   });
 }
 
+/** Save a position's new grade, unless it was played in the tour: that board is a demo. */
+function record(key, entry) {
+  if (stop !== null) return;
+  P()[key] = entry;
+  save();
+}
+
 function onUserMove(orig, dest) {
   const m = chess.move({ from: orig, to: dest, promotion: 'q' });
   const allowed = allowedMoves();
@@ -1013,11 +1019,9 @@ function onUserMove(orig, dest) {
     const key = d.keyOf(path);
     countMove();
     if (!hinted && !missed) { // a retry after a miss was graded already, with the miss
-      P()[key] = d.grade(P()[key], true, Date.now());
-      save();
+      record(key, d.grade(P()[key], true, Date.now()));
     } else if (!P()[key]) { // a hinted answer isn't recall: just note the move as seen ("Learned")
-      P()[key] = d.seenWithHint(P()[key], Date.now());
-      save();
+      record(key, d.seenWithHint(P()[key], Date.now()));
     } else save(); // nothing new for the position, but today's move count changed
     const others = inTrunk() ? [] : allowed.filter((s) => s !== m.san);
     $('moves').textContent = others.length ? `Also book here: ${labelMoves(others)}` : '';
@@ -1045,7 +1049,7 @@ function onUserMove(orig, dest) {
   // Any other move is a miss, even one that's book in another line: it isn't the one being practiced.
   const key = d.keyOf(path);
   countMove();
-  if (!missed) P()[key] = d.grade(P()[key], false, Date.now()); // one miss per move, however many tries
+  if (!missed) record(key, d.grade(P()[key], false, Date.now())); // one miss per move, however many tries
   missed = true;
   inRow = 0;
   save();
@@ -1078,11 +1082,11 @@ const STOPS = [
     title: 'Climb the ranks', text: 'Get moves right without hints to climb from Pawn to King. Play daily to build a streak.' },
   { menu: true, ring: '#menu', at: [['#menu', 'below'], ['#menu label:last-of-type', 'below']],
     title: 'Settings', text: 'Keep hints on, turn sounds off, or take this tour again. It\'s all under ☰.' },
-  { signIn: true, at: [['#sign-in-dialog', 'above']], next: 'Start playing',
+  { signIn: true, at: [['#sign-in-dialog', 'above']], next: 'Pick an opening',
     title: 'Keep your progress', text: 'Sign in for free to have it on every device, even if you clear this browser. '
       + 'Everything works without an account too.' },
 ];
-const SIGNED_IN = { ring: '#nav-account', at: [['#nav-account', 'below']], next: 'Start playing',
+const SIGNED_IN = { ring: '#nav-account', at: [['#nav-account', 'below']], next: 'Pick an opening',
   title: 'You\'re signed in', text: 'Your progress, favorites and settings follow you to every device where you sign in.' };
 let stop = null; // the stop showing, or null when the tour isn't running
 const stopAt = (n) => (STOPS[n]?.signIn && session ? SIGNED_IN : STOPS[n]);
@@ -1136,10 +1140,12 @@ function endTour() {
   stop = null;
   closeForTour();
 }
-/** Finished or skipped: from the progress page the tour opened, back to the line it began. */
+/** Finished or skipped: back to the openings list. */
 function leaveTour() {
   endTour();
-  if (tourDrill && !$('progress').hidden) show('drill');
+  show('picker');
+  renderList();
+  window.scrollTo(0, 0);
 }
 const litNow = () => { const s = stopAt(stop), lit = s.lit ?? s.ring; return lit ? [...document.querySelectorAll(lit)] : []; };
 function placeTour() {
@@ -1759,7 +1765,8 @@ async function signIn(provider) {
 
 let returnTo = 'picker'; // the view the account page's back button returns to
 function openAccount() {
-  if ($('account-page').hidden) returnTo = ['picker', 'progress', 'drill'].find((v) => !$(v).hidden) ?? 'picker';
+  if (stop !== null) returnTo = 'picker'; // not back to the tour's demo board
+  else if ($('account-page').hidden) returnTo = ['picker', 'progress', 'drill'].find((v) => !$(v).hidden) ?? 'picker';
   show('account-page');
   window.scrollTo(0, 0);
 }

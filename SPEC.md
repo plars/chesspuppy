@@ -65,10 +65,10 @@ the opponent does not always follow the main line, and you must know the book re
    The top bar, "Play as" and the search box stay in place; only the list under them scrolls.
    **Site tour** (`STOPS` in app.js): a welcome card mid-screen, then a speech bubble that opens each screen it talks about (6 stops in all): a
    first move on the board, the reasons and ◀ ▶, ranks and streaks, the settings menu, and the sign-in window (what an
-   account is for; signed in, the account button instead), then back to the board. What it's about is outlined in yellow
-   and the rest of the page is dimmed; the bubble is cream in both themes and never covers the board. "Skip tour" is on every stop but the last, whose "Start playing" does the same. It starts by itself once, on the
-   first visit of someone with no progress (`tour` = `done` in localStorage after that, not synced); picking an opening
-   at the first stop carries on with that opening. Leaving the tour's screen ends it. "Take the tour" in the ☰ menu runs
+   account is for; signed in, the account button instead), then back to the openings list. What it's about is outlined in yellow
+   and the rest of the page is dimmed; the bubble is cream in both themes and never covers the board. "Skip tour" is on every stop but the last, whose "Pick an opening" does the same. It starts by itself once, on the
+   first visit of someone with no progress (`tour` = `done` in localStorage after that, not synced); its
+   board is a demo: moves there never count toward progress, streaks or history. Leaving the tour's screen, or picking an opening, ends it. "Take the tour" in the ☰ menu runs
    it again. Arrows are on while it runs.
 2. **Drill**: each run heads for one named **variation**, shown as "Goal: …" (named relative to the picked opening, which stays the page title; the
    subtitle names the position reached, "Now: Giuoco Piano (C50)"): half-learned
