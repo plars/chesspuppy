@@ -1077,7 +1077,7 @@ const STOPS = [
   { view: 'progress', ring: '#rank, #streak, #rank-btn', at: [['#streak', 'below']],
     title: 'Climb the ranks', text: 'Get moves right without hints to climb from Pawn to King. Play daily to build a streak.' },
   { menu: true, ring: '#menu', at: [['#menu', 'below'], ['#menu label:last-of-type', 'below']],
-    title: 'Make it yours', text: 'Keep hints on, turn sounds off, or take this tour again. It\'s all under ☰.' },
+    title: 'Settings', text: 'Keep hints on, turn sounds off, or take this tour again. It\'s all under ☰.' },
   { signIn: true, at: [['#sign-in-dialog', 'above']], next: 'Start playing',
     title: 'Keep your progress', text: 'Sign in for free to have it on every device, even if you clear this browser. '
       + 'Everything works without an account too.' },
