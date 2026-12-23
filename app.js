@@ -1078,7 +1078,7 @@ const STOPS = [
     title: 'Follow the green arrow', text: 'Drag the piece, or tap it and then its new square.' },
   { view: 'drill', ring: '#status, .move-nav button', lit: '.board-wrap, #status', at: OVER_BOARD,
     title: 'Learn the reasons', text: 'Every move is explained. ◀ ▶ take you back for another look.' },
-  { view: 'progress', ring: '#rank, #streak, #rank-btn', at: [['#streak', 'below']],
+  { view: 'progress', ring: '#rank, #streak, #rank-btn', at: [['#rank', 'above']],
     title: 'Climb the ranks', text: 'Get moves right without hints to climb from Pawn to King. Play daily to build a streak.' },
   { menu: true, ring: '#menu', at: [['#menu', 'below'], ['#menu label:last-of-type', 'below']],
     title: 'Settings', text: 'Keep hints on, turn sounds off, or take this tour again. It\'s all under ☰.' },
