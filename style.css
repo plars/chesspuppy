@@ -504,6 +504,7 @@ dialog.signin:focus { outline: none; } /* focused on open so no button starts hi
 .move-nav button[data-tour] { outline-offset: 0; }
 /* Room above the rank card for its bubble, which stays near the top like the stops before it. */
 #rank[data-tour] { margin-top: 110px; }
+#menu[data-tour] { top: 205px; max-height: calc(100vh - 215px); overflow: auto; }
 /* The bubble sits above the sign-in window and says what its intro says. */
 #sign-in-dialog:has(.tour) { margin-top: 190px; }
 #sign-in-dialog:has(.tour) > img, #sign-in-dialog:has(.tour) > h2 + p { display: none; }
