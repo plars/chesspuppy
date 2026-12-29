@@ -138,7 +138,11 @@ the opponent does not always follow the main line, and you must know the book re
    position by latest answer. Supabase is loaded only for people who sign in. Database setup:
    `supabase/schema.sql` (row-level security, row size cap, self-service account deletion);
    `.github/workflows/keepalive.yml` pings it every 3 days so the free project isn't paused.
-6. **Pages**: About ChessPuppy (`about.html`), Privacy, Terms.
+6. **Usage counts**: hourly totals of page loads, drills started (first move of a run) and drills finished, split by
+   signed in or not. No IDs, cookies or browser storage; the tour, local copies and the return from signing in aren't
+   counted. `countEvent` in `app.js` calls `count_event` (`supabase/schema.sql`), which accepts only those names;
+   `tests/count-event.sh` checks that callers can't store or read anything else (needs podman; not run in CI).
+7. **Pages**: About ChessPuppy (`about.html`), Privacy, Terms.
 
 ## Out of scope
 

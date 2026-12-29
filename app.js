@@ -147,6 +147,7 @@ let tourDrill = false; // the tour has a line on the board to come back to
 /** Count one move played now (right, wrong or hinted) toward today's streak. */
 function countMove() {
   if (stop !== null) return; // the tour's board is a demo
+  if (!runCounted) { runCounted = true; countEvent('drill_start'); }
   days = streak.bump(days, Date.now());
   store.set('days', JSON.stringify(days));
 }
@@ -702,10 +703,12 @@ function chooseTarget(from) {
  * opponent repeats its moves.
  */
 let celebrated = false; // this run's end was celebrated already (step can run again at the end)
+let runCounted = false; // this run's first move was counted already (see countEvent)
 let runStart = null; // { key, fill }: the target's mastery when the run began, for the change shown at the end
 function newLine(again = false, pick = null) {
   hideCelebration();
   celebrated = false;
+  runCounted = false;
   replay = again ? path : [];
   if (pick) played.add(d.keyOf(pick.path));
   if (!again) target = pick ? { name: pick.name, eco: pick.eco, path: pick.path } : chooseTarget(opening.path);
@@ -944,6 +947,7 @@ function step() {
           root: root.key ?? d.keyOf(root.path), fill: Math.round(m.fill * 100) / 100, weak: !!m.weak });
         store.set('history', JSON.stringify(history));
         scheduleSync();
+        countEvent('drill_finish');
       }
       celebrate(m.fill ? 'Variation complete! 🎉' : 'Walkthrough complete! 🎉', `${target.name}\n${how.replace(/^Walkthrough done\. /, '')}`);
     }
@@ -1538,6 +1542,23 @@ const SB_KEY = 'sb_publishable_izy_yJ9-VTpFVZ668DLOvQ_wsaZ_Nhm'; // publishable 
 const SITE = isTestSite ? 'test' : 'main';
 let sb, session, syncTimer, syncing = false, syncAgain = false;
 
+/**
+ * Add one to this hour's total for 'page_load', 'drill_start' or 'drill_finish' (see count_event in
+ * supabase/schema.sql). Sends no ID; a signed-in player's token is only used to count them as signed in.
+ */
+async function countEvent(event) {
+  if (location.hostname !== 'chesspuppy.com') return; // not local copies or forks
+  try {
+    const token = (await sb?.auth.getSession())?.data.session?.access_token;
+    await fetch(`${SB_URL}/rest/v1/rpc/count_event`, {
+      method: 'POST',
+      keepalive: true, // still sent if the page is closing
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
+      body: JSON.stringify({ p_site: SITE, p_event: event }),
+    });
+  } catch { /* a missed count doesn't matter to the player */ }
+}
+
 function touchSettings() {
   store.set('settingsT', String(Date.now()));
   scheduleSync();
@@ -1933,9 +1954,14 @@ if (returningUser || params.has('code') || params.has('error')) {
   renderAccount();
   initAuth()
     .catch((err) => renderAccount(`Sign-in unavailable: ${err.message}`))
-    .finally(() => { authPending = false; renderNav(); });
+    .finally(() => {
+      authPending = false;
+      renderNav();
+      if (!params.has('code') && !params.has('error')) countEvent('page_load'); // not the return from signing in
+    });
 } else {
   renderAccount();
+  countEvent('page_load');
 }
 
 renderList();
