@@ -414,7 +414,7 @@ function startEl() {
   const due = d.dueReview(book, groups, progress, Date.now(), mine());
   const reviewCard = () => due.items.length && card('↻ Review due',
     `${plural(due.due, 'move')} across ${plural(due.items.length, 'variation')} · ${plural(due.openings, 'opening')}`,
-    () => startReview('picker'), 'review');
+    () => openReview('picker'), 'review');
   if (last) {
     const h = history[0];
     const what = h.name === last.name ? '' : `${d.shortName(h.name, last.name)} · `;
@@ -547,7 +547,7 @@ let pendingMove; // timer for the opponent's delayed reply
 let replay = []; // opponent moves to repeat after "Start over"
 let announce = ''; // the opponent's last move in words, e.g. "Black played 2... Nc6.", for the status (read by screen readers)
 let played = new Set(); // variations started this drill session, by key
-let review = null; // due review session: { items, i, from } (see startReview)
+let review = null; // due review session: { items, i, from } (see openReview)
 let target; // the variation this run heads for, { name, eco, path }; its path always extends `path`
 const DEVIATION_CHANCE = 0.35; // per opponent move that has other book replies
 
@@ -647,7 +647,7 @@ function showHint(force = false) {
 }
 
 function show(view) {
-  for (const v of ['picker', 'progress', 'drill', 'account-page']) $(v).hidden = view !== v;
+  for (const v of ['picker', 'progress', 'review-page', 'drill', 'account-page']) $(v).hidden = view !== v;
   // Screen readers stay on the button that was pressed (now hidden): take them to the new view's heading.
   const h = $(view).querySelector('h1, h2');
   h.tabIndex = -1;
@@ -657,6 +657,7 @@ function show(view) {
 
 function startDrill(o, color, pick = null, keepReview = false) {
   if (!keepReview) review = null;
+  $('back').textContent = review ? '← Review list' : '← Openings';
   root = opening = o;
   tree = o.tree ?? book;
   played = new Set();
@@ -713,30 +714,81 @@ function chooseTarget(from) {
 let celebrated = false; // this run's end was celebrated already (step can run again at the end)
 let runCounted = false; // this run's first move was counted already (see countEvent)
 let runStart = null; // { key, fill }: the target's mastery when the run began, for the change shown at the end
-/** Due review across openings: drill each variation the queue picked, then go back to where it started. */
-function startReview(from) {
-  const { items } = d.dueReview(book, groups, progress, Date.now(), mine());
-  if (!items.length) {
-    if (from === 'progress') { renderProgress(); show('progress'); } else renderList();
-    return;
+/** The review list: what's due, by opening, everything ticked. With nothing due, back to where it was opened. */
+function openReview(from) {
+  review = null;
+  const { items, due } = d.dueReview(book, groups, progress, Date.now(), mine());
+  const leave = () => { if (from === 'progress') { renderProgress(); show('progress'); } else { show('picker'); renderList(); } };
+  if (!items.length) return leave();
+  $('review-back').textContent = from === 'progress' ? '← Your progress' : '← Openings';
+  $('review-back').onclick = leave;
+  $('review-count').textContent = `${plural(due, 'move')} due across ${plural(items.length, 'variation')}.`;
+  const checkbox = (label, text, sub) => {
+    label.innerHTML = '<input type="checkbox" checked><span><strong></strong><small class="muted"></small></span>';
+    label.className = 'toggle';
+    label.querySelector('strong').textContent = text;
+    label.querySelector('small').textContent = sub;
+    return label.firstChild;
+  };
+  const boxes = new Map(); // item -> its checkbox
+  const updates = [];
+  const update = () => {
+    const n = items.filter((i) => boxes.get(i).checked).length;
+    for (const f of updates) f();
+    $('review-start').disabled = !n;
+    $('review-start').textContent = n ? `Start review (${plural(n, 'variation')})` : 'Pick something to review';
+    $('review-all').textContent = n === items.length ? 'Select none' : 'Select all';
+  };
+  const byOpening = new Map();
+  for (const i of items) {
+    const k = `${i.opening.name} ${i.side}`;
+    byOpening.set(k, [...(byOpening.get(k) ?? []), i]);
   }
-  review = { items, i: 0, from };
-  startReviewItem();
+  const total = (list) => list.reduce((n, i) => n + i.due.length, 0);
+  $('review-list').replaceChildren(...[...byOpening.values()].sort((a, b) => total(b) - total(a)).map((list) => {
+    const { opening: o, side: color } = list[0];
+    const li = document.createElement('li');
+    const head = li.appendChild(document.createElement('label'));
+    const all = checkbox(head, o.name, `as ${Cap(color)} · ${plural(total(list), 'move')} due`);
+    all.onchange = () => { for (const i of list) boxes.get(i).checked = all.checked; update(); };
+    const ul = li.appendChild(document.createElement('ul'));
+    for (const i of list) {
+      const row = ul.appendChild(document.createElement('li')).appendChild(document.createElement('label'));
+      // Which moves, by number only: naming them would give away the answers.
+      const nums = i.due.map((k) => Math.floor(d.pathOf(k).length / 2) + 1);
+      const box = checkbox(row, i.pick.name === o.name ? 'Main line' : d.shortName(i.pick.name, o.name),
+        `${nums.length === 1 ? 'move' : 'moves'} ${nums.join(', ')}`);
+      box.onchange = update;
+      boxes.set(i, box);
+    }
+    updates.push(() => {
+      const n = list.filter((i) => boxes.get(i).checked).length;
+      all.checked = n === list.length;
+      all.indeterminate = n > 0 && n < list.length;
+    });
+    return li;
+  }));
+  $('review-all').onclick = () => {
+    const on = items.some((i) => !boxes.get(i).checked);
+    for (const b of boxes.values()) b.checked = on;
+    update();
+  };
+  $('review-start').onclick = () => {
+    review = { items: [...byOpening.values()].flat().filter((i) => boxes.get(i).checked), i: 0, from };
+    startReviewItem();
+  };
+  update();
+  show('review-page');
+  window.scrollTo(0, 0);
 }
 function startReviewItem() {
   const item = review.items[review.i];
   startDrill(item.opening.root, item.side, item.pick, true);
 }
-function finishReview() {
-  const from = review.from;
-  review = null;
-  if (from === 'progress') { renderProgress(); show('progress'); } else { show('picker'); renderList(); }
-  window.scrollTo(0, 0);
-}
 function nextVariation() {
   if (!review) return newLine();
   if (review.i + 1 < review.items.length) { review.i++; return startReviewItem(); }
-  finishReview();
+  openReview(review.from); // what's still due, if anything
 }
 /** Label for the "Next" button: walks the review's due variations, or the opening's variations. */
 function nextLabel() {
@@ -843,7 +895,7 @@ function renderLines() {
     if (said.length) btn.querySelector('.nm').after(Object.assign(document.createElement('span'),
       { className: 'sr-only', textContent: ` (${said.join(', ')})` }));
     // Drill this variation now; "Next variation" then carries on through the whole opening.
-    btn.onclick = () => { review = null; opening = root; newLine(false, item === root ? null : item); };
+    btn.onclick = () => { review = null; $('back').textContent = '← Openings'; opening = root; newLine(false, item === root ? null : item); };
     return btn;
   };
   const build = (item, movesFrom) => {
@@ -1328,8 +1380,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' && !$('nav-fwd').disabled) { e.preventDefault(); navForward(); }
 });
 
-$('back').onclick = () => { review = null; show('picker'); renderList(); };
-$('progress-back').onclick = $('back').onclick;
+$('progress-back').onclick = () => { show('picker'); renderList(); };
+$('back').onclick = () => (review ? openReview(review.from) : $('progress-back').onclick());
 $('rank-btn').onclick = () => { renderProgress(); show('progress'); window.scrollTo(0, 0); };
 
 /** Each opening family the player has started: variations started, out of total, and average mastery. */
@@ -1448,7 +1500,7 @@ function renderProgress() {
   $('review-due').hidden = !due.items.length;
   if (due.items.length) {
     $('review-due').textContent = `↻ Review ${plural(due.due, 'due move')} across ${plural(due.items.length, 'variation')}`;
-    $('review-due').onclick = () => startReview('progress');
+    $('review-due').onclick = () => openReview('progress');
   }
 
   // Nudge toward the opening closest to being mastered (ops is sorted by mastery, highest first).
@@ -1847,7 +1899,7 @@ async function signIn(provider) {
 let returnTo = 'picker'; // the view the account page's back button returns to
 function openAccount() {
   if (stop !== null) returnTo = 'picker'; // not back to the tour's demo board
-  else if ($('account-page').hidden) returnTo = ['picker', 'progress', 'drill'].find((v) => !$(v).hidden) ?? 'picker';
+  else if ($('account-page').hidden) returnTo = ['picker', 'progress', 'review-page', 'drill'].find((v) => !$(v).hidden) ?? 'picker';
   show('account-page');
   window.scrollTo(0, 0);
 }

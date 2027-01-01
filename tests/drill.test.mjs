@@ -261,7 +261,7 @@ D10\tSlav Defense\t1. d4 d5 2. c4 c6`));
   const r = d.dueReview(t, groups, progress, later);
   assert.equal(r.due, 4);
   assert.equal(r.openings, 1);
-  assert.deepEqual(r.items.map((i) => [i.opening.name, i.side, i.pick.name, i.due]),
+  assert.deepEqual(r.items.map((i) => [i.opening.name, i.side, i.pick.name, i.due.length]),
     [['Italian Game', 'white', 'Italian Game: Giuoco Piano', 4]]);
   // the line already played wins over one with new moves, and over one that leaves it with another move of yours
   const played = { 'e4 e5 Nf3 Nc6': ok, 'e4 e5 Nf3 Nc6 Bc4 Nf6': d.seenWithHint(undefined, 0) };
@@ -282,6 +282,6 @@ C44\tPachman Gambit\t1. e4 e5 2. Nf3 Nc6 3. b4`));
   // the same opening practiced as Black is reviewed as Black
   const black = d.dueReview(t, groups, { d4: ok, 'd4 d5 c4': ok }, later);
   assert.equal(black.due, 2);
-  assert.deepEqual(black.items.map((i) => [i.opening.name, i.side, i.pick.name, i.due]),
+  assert.deepEqual(black.items.map((i) => [i.opening.name, i.side, i.pick.name, i.due.length]),
     [['Slav Defense', 'black', 'Slav Defense', 2]]);
 });

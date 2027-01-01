@@ -128,6 +128,12 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; } /* focused o
 #my-openings .meter { max-width: 20rem; margin-top: .35rem; }
 /* Progress page: rank card, stat tiles, mastery ladder */
 #progress h3 { margin: 1.5rem 0 .5rem; }
+.review-list, .review-list ul { list-style: none; margin: 0; padding: 0; }
+.review-list > li { margin-top: 1rem; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 10px; }
+.review-list ul { padding-left: 1.75rem; }
+.review-list ul strong { font-weight: 400; }
+.review-list .toggle { margin: 0; }
+.review-list small { display: block; }
 .meter { display: block; height: .5rem; border-radius: 1rem; background: rgb(127 127 127 / .25); overflow: hidden; }
 .meter { position: relative; }
 .meter > span { position: absolute; inset: 0 auto 0 0; display: block; height: 100%; border-radius: inherit; background: var(--accent); }

@@ -92,6 +92,20 @@
     <ul id="weak"></ul>
   </main>
 
+  <main id="review-page" hidden>
+    <header class="bar">
+      <button id="review-back" type="button"></button>
+      <h2>Review due</h2>
+    </header>
+    <p><strong id="review-count"></strong> Moves you got right without a hint come back for review, a few days later
+      at first, then after longer and longer breaks. Pick what to practice now; the rest stays here.</p>
+    <div class="actions">
+      <button id="review-start" type="button" class="go"></button>
+      <button id="review-all" type="button"></button>
+    </div>
+    <ul id="review-list" class="review-list"></ul>
+  </main>
+
   <dialog id="sign-in-dialog" class="signin" aria-labelledby="sign-in-heading" autofocus>
     <button type="button" class="close" aria-label="Close">×</button>
     <img src="assets/pup-nav.png?v=dev" alt="" width="64" height="58">
