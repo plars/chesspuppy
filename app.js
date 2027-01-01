@@ -412,7 +412,7 @@ function startEl() {
     return b;
   };
   const due = d.dueReview(book, groups, progress, Date.now(), mine());
-  const reviewCard = () => due.items.length && card('↻ Review due',
+  const reviewCard = () => due.items.length && card('↻ Review queue',
     `${plural(due.due, 'move')} across ${plural(due.items.length, 'variation')} · ${plural(due.openings, 'opening')}`,
     () => openReview('picker'), 'review');
   if (last) {
@@ -657,7 +657,7 @@ function show(view) {
 
 function startDrill(o, color, pick = null, keepReview = false) {
   if (!keepReview) review = null;
-  $('back').textContent = review ? '← Review list' : '← Openings';
+  $('back').textContent = review ? '← Review queue' : '← Openings';
   root = opening = o;
   tree = o.tree ?? book;
   played = new Set();
@@ -714,7 +714,7 @@ function chooseTarget(from) {
 let celebrated = false; // this run's end was celebrated already (step can run again at the end)
 let runCounted = false; // this run's first move was counted already (see countEvent)
 let runStart = null; // { key, fill }: the target's mastery when the run began, for the change shown at the end
-/** The review list: what's due, by opening, everything ticked. With nothing due, back to where it was opened. */
+/** The review queue: what's due, by opening, everything ticked. With nothing due, back to where it was opened. */
 function openReview(from) {
   review = null;
   const { items, due } = d.dueReview(book, groups, progress, Date.now(), mine());
@@ -722,7 +722,7 @@ function openReview(from) {
   if (!items.length) return leave();
   $('review-back').textContent = from === 'progress' ? '← Your progress' : '← Openings';
   $('review-back').onclick = leave;
-  $('review-count').textContent = `${plural(due, 'move')} due across ${plural(items.length, 'variation')}.`;
+  $('review-count').textContent = `${plural(due, 'move')} to review across ${plural(items.length, 'variation')}.`;
   const checkbox = (label, text, sub) => {
     label.innerHTML = '<input type="checkbox" checked><span><strong></strong><small class="muted"></small></span>';
     label.className = 'toggle';
@@ -749,7 +749,7 @@ function openReview(from) {
     const { opening: o, side: color } = list[0];
     const li = document.createElement('li');
     const head = li.appendChild(document.createElement('label'));
-    const all = checkbox(head, o.name, `as ${Cap(color)} · ${plural(total(list), 'move')} due`);
+    const all = checkbox(head, o.name, `as ${Cap(color)} · ${plural(total(list), 'move')} to review`);
     all.onchange = () => { for (const i of list) boxes.get(i).checked = all.checked; update(); };
     const ul = li.appendChild(document.createElement('ul'));
     for (const i of list) {
@@ -794,7 +794,7 @@ function nextVariation() {
 function nextLabel() {
   if (review) {
     const left = review.items.length - review.i - 1;
-    return left ? `Next due (${left} left)` : 'Finish review';
+    return left ? `Next in queue (${left} left)` : 'Finish review';
   }
   return singleLine() ? 'Drill again' : 'Next variation';
 }
@@ -1051,7 +1051,7 @@ function step() {
     }
     const tips = review
       ? review.i + 1 < review.items.length
-        ? '"Next due" moves on; "Start over" repeats this one.'
+        ? '"Next in queue" moves on; "Start over" repeats this one.'
         : '"Finish review" ends the review; "Start over" repeats this one.'
       : singleLine()
         ? 'It\'s the only variation here: "Drill again" repeats it.'
@@ -1499,7 +1499,7 @@ function renderProgress() {
   const due = d.dueReview(book, groups, progress, Date.now(), mine());
   $('review-due').hidden = !due.items.length;
   if (due.items.length) {
-    $('review-due').textContent = `↻ Review ${plural(due.due, 'due move')} across ${plural(due.items.length, 'variation')}`;
+    $('review-due').textContent = `↻ Review queue: ${plural(due.due, 'move')} across ${plural(due.items.length, 'variation')}`;
     $('review-due').onclick = () => openReview('progress');
   }
 
